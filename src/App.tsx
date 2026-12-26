@@ -83,24 +83,12 @@ function checkInitialOwnerMode(): boolean {
   }
 }
 
-function checkInitialDriveOpen(): boolean {
-  try {
-    return new URLSearchParams(window.location.search).get('drive') === '1';
-  } catch {
-    return false;
-  }
-}
-
 export default function App() {
   const [edition, setEdition] = useState<EditionId>(getInitialEdition);
   const [contentState, setContentState] = useState(getInitialContent);
-  const [ownerMode, setOwnerMode] = useState<boolean>(
-    () => checkInitialDriveOpen() || checkInitialOwnerMode()
-  );
-  const [editorOpen, setEditorOpen] = useState<boolean>(() => checkInitialDriveOpen());
-  const [editorTab, setEditorTab] = useState<EditorTab>(() =>
-    checkInitialDriveOpen() ? 'drive' : 'profile'
-  );
+  const [ownerMode, setOwnerMode] = useState<boolean>(checkInitialOwnerMode);
+  const [editorOpen, setEditorOpen] = useState<boolean>(false);
+  const [editorTab, setEditorTab] = useState<EditorTab>('profile');
 
   const [expandedRoleId, setExpandedRoleId] = useState<string>(
     () => getInitialContent().data.experience[0]?.id ?? ''

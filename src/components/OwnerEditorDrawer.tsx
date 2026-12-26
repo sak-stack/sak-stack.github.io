@@ -16,9 +16,7 @@ import type {
   ExperienceItem,
   PortfolioContent,
 } from '../data/portfolioData';
-import { GoogleDriveTab } from './GoogleDriveTab';
-
-export type EditorTab = 'profile' | 'metrics' | 'journey' | 'clients' | 'credentials' | 'drive';
+export type EditorTab = 'profile' | 'metrics' | 'journey' | 'clients' | 'credentials';
 
 interface OwnerEditorDrawerProps {
   open: boolean;
@@ -222,7 +220,6 @@ export function OwnerEditorDrawer({
               ['journey', 'Journey'],
               ['clients', 'Clients'],
               ['credentials', 'Credentials'],
-              ['drive', 'Google Drive'],
             ] as [EditorTab, string][]
           ).map(([id, label]) => (
             <button
@@ -667,9 +664,6 @@ export function OwnerEditorDrawer({
             </div>
           )}
 
-          {tab === 'drive' && (
-            <GoogleDriveTab content={content} onApplyContent={onChange} />
-          )}
         </div>
 
         {/* Footer Actions */}

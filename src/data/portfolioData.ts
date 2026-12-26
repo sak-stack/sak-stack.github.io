@@ -46,6 +46,7 @@ export interface PhoneEntry {
 export interface ProfileData {
   name: string;
   initials: string;
+  avatarUrl?: string;
   handle: string;
   title: string;
   role: string;

@@ -303,6 +303,15 @@ export function OwnerEditorDrawer({
                 </div>
               </div>
               <div>
+                <label className={LABEL_CLASS}>Profile Picture URL (GitHub avatar or image link)</label>
+                <input
+                  className={INPUT_CLASS}
+                  placeholder="https://avatars.githubusercontent.com/u/219034945?v=4"
+                  value={content.profile.avatarUrl ?? ''}
+                  onChange={(e) => updateProfile('avatarUrl', e.target.value)}
+                />
+              </div>
+              <div>
                 <label className={LABEL_CLASS}>Executive Title</label>
                 <input
                   className={INPUT_CLASS}

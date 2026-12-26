@@ -5,15 +5,27 @@ import { SpotlightCard } from './SpotlightCard';
 
 interface OrbitalShowcaseProps {
   initials: string;
+  avatarUrl?: string;
+  brandName?: string;
   domains: DomainItem[];
 }
 
-export function OrbitalShowcase({ initials, domains }: OrbitalShowcaseProps) {
+export function OrbitalShowcase({
+  initials,
+  avatarUrl,
+  brandName = 'Profile',
+  domains,
+}: OrbitalShowcaseProps) {
   const [activeId, setActiveId] = useState<string>(domains[0]?.id ?? '');
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [autoCycle, setAutoCycle] = useState(true);
   const [hovered, setHovered] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [avatarUrl]);
 
   const visibleDomains = domains.slice(0, 6);
   const activeDomain = visibleDomains.find((d) => d.id === activeId) ?? visibleDomains[0];
@@ -191,13 +203,29 @@ export function OrbitalShowcase({ initials, domains }: OrbitalShowcaseProps) {
 
             {/* Centerpiece floating chromatic glass core */}
             <div className="animate-float-gentle prism-frame absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-36 sm:w-36">
-              <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[var(--surface-solid)]/92 text-center backdrop-blur-xl">
-                <span className="text-prism font-display text-4xl font-semibold italic tracking-wide">
-                  {initials}
-                </span>
-                <span className="mt-1 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                  {activeDomain.index} / 0{visibleDomains.length}
-                </span>
+              <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-full bg-[var(--surface-solid)]/92 text-center backdrop-blur-xl">
+                {avatarUrl && !imgFailed ? (
+                  <>
+                    <img
+                      src={avatarUrl}
+                      alt={brandName}
+                      onError={() => setImgFailed(true)}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute bottom-1.5 rounded-full bg-black/55 px-2 py-0.5 font-mono-tabular text-[10px] font-medium text-white backdrop-blur-sm">
+                      {activeDomain.index} / 0{visibleDomains.length}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-prism font-display text-4xl font-semibold italic tracking-wide">
+                      {initials}
+                    </span>
+                    <span className="mt-1 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                      {activeDomain.index} / 0{visibleDomains.length}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 

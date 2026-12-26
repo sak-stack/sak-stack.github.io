@@ -272,18 +272,20 @@
 }
 
 /* Luminous chromatic border wrapper for hero / closing glass plates */
-.prism-frame {
-  position: relative;
-  padding: 1.5px;
-  border-radius: 1.65rem;
-  background: conic-gradient(
-    from var(--frame-angle, 0deg),
-    var(--accent),
-    var(--accent-2),
-    var(--accent-3),
-    var(--accent)
-  );
-  animation: frame-rotate 14s linear infinite;
+@layer components {
+  .prism-frame {
+    position: relative;
+    padding: 2px;
+    border-radius: 1.65rem;
+    background: conic-gradient(
+      from var(--frame-angle, 0deg),
+      var(--accent),
+      var(--accent-2),
+      var(--accent-3),
+      var(--accent)
+    );
+    animation: frame-rotate 14s linear infinite;
+  }
 }
 
 @property --frame-angle {

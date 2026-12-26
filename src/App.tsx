@@ -97,9 +97,16 @@ export default function App() {
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [scrollY, setScrollY] = useState(0);
+  const [heroAvatarFailed, setHeroAvatarFailed] = useState(false);
 
   const content = contentState.data;
   const profile = content.profile;
+  const avatarUrl =
+    profile.avatarUrl === undefined ? DEFAULT_CONTENT.profile.avatarUrl : profile.avatarUrl;
+
+  useEffect(() => {
+    setHeroAvatarFailed(false);
+  }, [avatarUrl]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-edition', edition);
@@ -256,13 +263,33 @@ export default function App() {
               >
                 <div className="animate-float-gentle prism-frame w-full max-w-[348px]">
                   <SpotlightCard className="glass-plane rounded-[1.56rem] p-7">
-                    <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-4">
-                      <span className="text-prism font-display text-4xl font-semibold italic">
-                        {profile.initials}
-                      </span>
-                      <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                        {profile.handle}
-                      </span>
+                    <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="prism-frame h-14 w-14 shrink-0 rounded-full">
+                          <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[var(--surface-solid)]">
+                            {avatarUrl && !heroAvatarFailed ? (
+                              <img
+                                src={avatarUrl}
+                                alt={profile.name}
+                                onError={() => setHeroAvatarFailed(true)}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-prism font-display text-lg font-semibold italic">
+                                {profile.initials}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="min-w-0">
+                          <span className="block truncate font-display text-lg font-semibold leading-tight text-[var(--ink)]">
+                            {profile.initials}
+                          </span>
+                          <span className="block truncate font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                            {profile.handle}
+                          </span>
+                        </div>
+                      </div>
                     </div>
 
                   <dl className="mt-5 space-y-3 text-[13px]">
@@ -401,7 +428,12 @@ export default function App() {
               </p>
             </div>
 
-            <OrbitalShowcase initials={profile.initials} domains={content.domains} />
+            <OrbitalShowcase
+              initials={profile.initials}
+              avatarUrl={avatarUrl}
+              brandName={profile.name}
+              domains={content.domains}
+            />
           </section>
 
           {/* ==============================================================

@@ -30,7 +30,15 @@ jobs:
         run: npm install
 
       - name: Build site
-        run: npm run build
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          OWNER_PAGES_REPO: ${{ github.repository_owner }}.github.io
+        run: |
+          if [ "$REPO_NAME" = "$OWNER_PAGES_REPO" ]; then
+            VITE_BASE="/" npm run build
+          else
+            VITE_BASE="/$REPO_NAME/" npm run build
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

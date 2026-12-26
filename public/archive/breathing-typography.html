@@ -1,0 +1,900 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>sak-stack — breathing typography</title>
+
+  <!-- Variable Font: Fraunces (opsz, wght, SOFT, WONK) + Inter for micro-UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ------------------------------------------------------------
+       1. Design Tokens & Themes (Obsidian default / Paper light)
+    ------------------------------------------------------------ */
+    :root {
+      --bg: #0c0c0b;
+      --fg: #edeae2;
+      --fg-muted: rgba(237, 234, 226, 0.42);
+      --fg-subtle: rgba(237, 234, 226, 0.16);
+      --accent: #f3d6a4;
+      --glow: rgba(243, 214, 164, 0.55);
+      --surface: rgba(18, 18, 16, 0.86);
+      --border: rgba(237, 234, 226, 0.12);
+      --ripple-color: rgba(243, 214, 164, 0.32);
+
+      --font-display: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html[data-theme="paper"] {
+      --bg: #f4f1ea;
+      --fg: #181715;
+      --fg-muted: rgba(24, 23, 21, 0.45);
+      --fg-subtle: rgba(24, 23, 21, 0.12);
+      --accent: #8c5a2b;
+      --glow: rgba(140, 90, 43, 0.32);
+      --surface: rgba(244, 241, 234, 0.90);
+      --border: rgba(24, 23, 21, 0.12);
+      --ripple-color: rgba(140, 90, 43, 0.24);
+    }
+
+    /* ------------------------------------------------------------
+       2. Base Reset & Stark Minimalist Canvas
+    ------------------------------------------------------------ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-display);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.7s var(--ease-out-expo), color 0.7s var(--ease-out-expo);
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* Subtle organic grain overlay for tactile depth */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.035;
+      background-image: radial-gradient(var(--fg) 0.5px, transparent 0.5px);
+      background-size: 4px 4px;
+    }
+
+    /* ------------------------------------------------------------
+       3. Ripple Canvas Layer
+    ------------------------------------------------------------ */
+    #ripple-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ------------------------------------------------------------
+       4. Main Editorial Stage
+    ------------------------------------------------------------ */
+    main.stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(2rem, 7vw, 6.5rem);
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .identity {
+      font-family: var(--font-ui);
+      font-size: clamp(0.75rem, 1vw, 0.85rem);
+      letter-spacing: 0.22em;
+      text-transform: lowercase;
+      color: var(--fg-muted);
+      margin-bottom: clamp(1.5rem, 4vh, 2.75rem);
+      display: inline-block;
+      transition: color 0.4s ease;
+    }
+
+    .poetic-block {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 4.6vw, 4.25rem);
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      font-weight: 320;
+      font-variation-settings: "opsz" 72, "SOFT" 40, "WONK" 0;
+      max-width: 22ch;
+    }
+
+    .poetic-line {
+      display: block;
+      margin-bottom: 0.14em;
+    }
+
+    .poetic-line.secondary {
+      margin-top: clamp(1.2rem, 3.2vh, 2.4rem);
+      font-size: clamp(1.25rem, 2.5vw, 2.15rem);
+      line-height: 1.5;
+      color: var(--fg-muted);
+      max-width: 34ch;
+    }
+
+    /* Individual animated glyph wrapper */
+    .glyph {
+      display: inline-block;
+      will-change: transform, font-variation-settings, opacity, text-shadow;
+      transform-origin: 50% 65%;
+      transition: color 0.25s ease;
+    }
+
+    .word-group {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    /* Interactive embedded words/links */
+    .interactive-word {
+      position: relative;
+      display: inline-block;
+      color: var(--fg);
+      cursor: pointer;
+      text-decoration: none;
+      border-bottom: 1px solid var(--fg-subtle);
+      padding-bottom: 0.04em;
+      transition: border-color 0.4s var(--ease-out-expo), color 0.4s ease;
+    }
+
+    .interactive-word:hover,
+    .interactive-word:focus-visible {
+      border-bottom-color: var(--accent);
+      color: var(--accent);
+      outline: none;
+    }
+
+    /* ------------------------------------------------------------
+       5. Subtle Corner Controls & Bottom Hint
+    ------------------------------------------------------------ */
+    .controls {
+      position: fixed;
+      top: clamp(1.25rem, 3vw, 2rem);
+      right: clamp(1.25rem, 3vw, 2.25rem);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: lowercase;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      padding: 0.35rem 0.2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn:focus-visible {
+      color: var(--fg);
+      outline: none;
+    }
+
+    .ctrl-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      opacity: 0.85;
+      transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
+    }
+
+    .ctrl-btn[aria-pressed="false"] .ctrl-dot {
+      background-color: var(--fg-muted);
+      opacity: 0.35;
+    }
+
+    .hint {
+      position: fixed;
+      bottom: clamp(1.25rem, 3vh, 2rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: lowercase;
+      color: var(--fg-muted);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0.75;
+      transition: opacity 1.4s var(--ease-out-expo), transform 1.4s var(--ease-out-expo);
+    }
+
+    .hint.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, 6px);
+    }
+
+    /* ------------------------------------------------------------
+       6. Minimal Floating Context Card (for interactive words)
+    ------------------------------------------------------------ */
+    .context-card {
+      position: fixed;
+      bottom: clamp(1.5rem, 4vw, 2.75rem);
+      right: clamp(1.5rem, 4vw, 2.75rem);
+      width: min(380px, calc(100vw - 3rem));
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1.6rem;
+      z-index: 20;
+      font-family: var(--font-ui);
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+    }
+
+    .context-card.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .context-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.75rem;
+    }
+
+    .context-card-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .context-card-close {
+      background: none;
+      border: none;
+      color: var(--fg-muted);
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      padding: 0.25rem;
+      transition: color 0.25s ease;
+    }
+
+    .context-card-close:hover {
+      color: var(--fg);
+    }
+
+    .context-card-body {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--fg);
+      opacity: 0.88;
+    }
+
+    .context-card-body a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid var(--fg-subtle);
+      transition: border-color 0.25s ease;
+    }
+
+    .context-card-body a:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    .context-card-meta {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--fg-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <!-- Expanding harmonic ripple visual layer -->
+  <canvas id="ripple-canvas" aria-hidden="true"></canvas>
+
+  <!-- Unobtrusive corner controls -->
+  <header class="controls" aria-label="Site controls">
+    <button
+      id="sound-toggle"
+      class="ctrl-btn"
+      type="button"
+      aria-pressed="true"
+      aria-label="Toggle harmonic sound"
+    >
+      <span class="ctrl-dot" aria-hidden="true"></span>
+      <span id="sound-label">sound on</span>
+    </button>
+
+    <button
+      id="theme-toggle"
+      class="ctrl-btn"
+      type="button"
+      aria-label="Switch color theme"
+    >
+      <span id="theme-label">paper</span>
+    </button>
+  </header>
+
+  <!-- Stark, spacious poetic typography stage -->
+  <main class="stage" id="stage">
+    <div class="identity" data-breathe>sak-stack</div>
+
+    <div class="poetic-block" id="poetic-block">
+      <span class="poetic-line" data-split>words bend to the wind,</span>
+      <span class="poetic-line" data-split>settle into quiet breath,</span>
+      <span class="poetic-line" data-split>and answer when touched.</span>
+
+      <span class="poetic-line secondary">
+        <span data-split>explore </span>
+        <button class="interactive-word" type="button" data-card="about" data-split>about</button>
+        <span data-split>, </span>
+        <button class="interactive-word" type="button" data-card="experiments" data-split>experiments</button>
+        <span data-split>, </span>
+        <button class="interactive-word" type="button" data-card="notes" data-split>notes</button>
+        <span data-split>, </span>
+        <button class="interactive-word" type="button" data-card="contact" data-split>contact</button>
+        <span data-split>, or </span>
+        <a
+          class="interactive-word"
+          href="https://github.com/sak-stack"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-card-chord="true"
+          data-split
+        >github</a><span data-split>.</span>
+      </span>
+    </div>
+  </main>
+
+  <!-- Barely-there interaction hint -->
+  <div class="hint" id="hint">move fast to bend &middot; pause to breathe &middot; click to resonate</div>
+
+  <!-- Minimal floating context card -->
+  <aside class="context-card" id="context-card" aria-live="polite" aria-hidden="true">
+    <div class="context-card-header">
+      <h2 class="context-card-title" id="card-title">about</h2>
+      <button class="context-card-close" id="card-close" type="button" aria-label="Close card">close</button>
+    </div>
+    <div class="context-card-body" id="card-body"></div>
+    <div class="context-card-meta">
+      <span id="card-meta-left">sak-stack.github.io</span>
+      <span id="card-meta-right">esc to close</span>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ------------------------------------------------------------
+         1. Configuration & Poetic Card Content
+      ------------------------------------------------------------ */
+      const CARD_CONTENT = {
+        about: {
+          title: "about",
+          body: "An independent digital studio and quiet playground built by <strong>sak-stack</strong>. Focused on tactile interfaces, generative typography, and zero-dependency web craft.",
+          meta: "obsidian · living canvas"
+        },
+        experiments: {
+          title: "experiments",
+          body: "Small studies in browser-native physics, Web Audio synthesis, and variable-font choreography. This page itself is an experiment in treating text as a living, resonant instrument.",
+          meta: "no frameworks · 60fps"
+        },
+        notes: {
+          title: "notes",
+          body: "Occasional reflections on slowing down the web, designing without clutter, and letting silence and negative space carry as much weight as pixels.",
+          meta: "field notes"
+        },
+        contact: {
+          title: "contact",
+          body: 'Find ongoing work and open-source sketches on <a href="https://github.com/sak-stack" target="_blank" rel="noopener noreferrer">github.com/sak-stack</a>, or say hello through a pull request or issue.',
+          meta: "open channel"
+        }
+      };
+
+      // Lush, consonant harmonic chord voicings (pentatonic / maj9 / add9 in Hz)
+      const CHORD_LIBRARY = [
+        [220.00, 277.18, 329.63, 415.30, 493.88], // A maj9
+        [196.00, 246.94, 293.66, 369.99, 440.00], // G maj9
+        [174.61, 220.00, 261.63, 329.63, 392.00], // F maj9
+        [261.63, 329.63, 392.00, 493.88, 587.33], // C maj9
+        [246.94, 293.66, 369.99, 440.00, 554.37]  // B min9
+      ];
+
+      /* ------------------------------------------------------------
+         2. DOM References & State
+      ------------------------------------------------------------ */
+      const root = document.documentElement;
+      const canvas = document.getElementById("ripple-canvas");
+      const ctx = canvas.getContext("2d");
+      const soundToggle = document.getElementById("sound-toggle");
+      const soundLabel = document.getElementById("sound-label");
+      const themeToggle = document.getElementById("theme-toggle");
+      const themeLabel = document.getElementById("theme-label");
+      const hintEl = document.getElementById("hint");
+
+      const contextCard = document.getElementById("context-card");
+      const cardTitle = document.getElementById("card-title");
+      const cardBody = document.getElementById("card-body");
+      const cardMeta = document.getElementById("card-meta-left");
+      const cardClose = document.getElementById("card-close");
+
+      let soundEnabled = true;
+      let hasInteracted = false;
+      let audioCtx = null;
+      let chordIndex = 0;
+
+      // Pointer & velocity physics state
+      const pointer = {
+        x: window.innerWidth * 0.5,
+        y: window.innerHeight * 0.5,
+        lastX: window.innerWidth * 0.5,
+        lastY: window.innerHeight * 0.5,
+        vx: 0,
+        vy: 0,
+        speed: 0,
+        smoothVx: 0,
+        smoothVy: 0,
+        smoothSpeed: 0,
+        lastMoveTime: performance.now()
+      };
+
+      // Active expanding visual ripples
+      const ripples = [];
+
+      // Array of every individually animated character glyph
+      const glyphs = [];
+
+      /* ------------------------------------------------------------
+         3. Split Text Into Individually Animated Glyphs
+      ------------------------------------------------------------ */
+      function splitTextNodes() {
+        const targets = document.querySelectorAll("[data-split]");
+        let globalIndex = 0;
+
+        targets.forEach((el) => {
+          const rawText = el.textContent;
+          if (!rawText) return;
+
+          el.textContent = "";
+          const fragment = document.createDocumentFragment();
+
+          // Preserve non-breaking word groups for natural line wrapping
+          const tokens = rawText.split(/(\s+)/);
+          tokens.forEach((token) => {
+            if (!token) return;
+
+            if (/^\s+$/.test(token)) {
+              const space = document.createTextNode(" ");
+              fragment.appendChild(space);
+              return;
+            }
+
+            const wordSpan = document.createElement("span");
+            wordSpan.className = "word-group";
+
+            for (const char of token) {
+              const span = document.createElement("span");
+              span.className = "glyph";
+              span.textContent = char;
+              wordSpan.appendChild(span);
+
+              glyphs.push({
+                el: span,
+                index: globalIndex++,
+                phase: globalIndex * 0.32,
+                x: 0,
+                y: 0,
+                // Spring state for smooth organic motion
+                skew: 0,
+                scaleX: 1,
+                scaleY: 1,
+                weight: 320,
+                offsetX: 0,
+                offsetY: 0,
+                glow: 0
+              });
+            }
+
+            fragment.appendChild(wordSpan);
+          });
+
+          el.appendChild(fragment);
+        });
+      }
+
+      // Cache screen positions of each glyph on resize / layout
+      function measureGlyphs() {
+        glyphs.forEach((g) => {
+          const rect = g.el.getBoundingClientRect();
+          g.x = rect.left + rect.width * 0.5;
+          g.y = rect.top + rect.height * 0.5;
+        });
+      }
+
+      /* ------------------------------------------------------------
+         4. Canvas Sizing
+      ------------------------------------------------------------ */
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        measureGlyphs();
+      }
+
+      /* ------------------------------------------------------------
+         5. Web Audio API — Soft Synthesized Harmonic Chord
+      ------------------------------------------------------------ */
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playHarmonicChord(clickX, clickY) {
+        if (!soundEnabled) return;
+        const ac = ensureAudioContext();
+        if (!ac) return;
+
+        const now = ac.currentTime;
+        const freqs = CHORD_LIBRARY[chordIndex % CHORD_LIBRARY.length];
+        chordIndex++;
+
+        // Gentle vertical pitch mapping (top = slightly brighter, bottom = warmer)
+        const heightRatio = 1 - Math.max(0, Math.min(1, clickY / window.innerHeight));
+        const cutoff = 520 + heightRatio * 1450;
+
+        // Master low-pass filter to keep every tone lush and silky
+        const filter = ac.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(cutoff * 0.65, now);
+        filter.frequency.exponentialRampToValueAtTime(cutoff, now + 0.35);
+        filter.frequency.exponentialRampToValueAtTime(280, now + 3.2);
+        filter.Q.setValueAtTime(1.1, now);
+
+        // Soft master gain envelope
+        const masterGain = ac.createGain();
+        masterGain.gain.setValueAtTime(0.0001, now);
+        masterGain.gain.exponentialRampToValueAtTime(0.11, now + 0.14);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+
+        filter.connect(masterGain);
+        masterGain.connect(ac.destination);
+
+        // Optional stereo pan based on horizontal click position
+        let destinationNode = filter;
+        if (ac.createStereoPanner) {
+          const panner = ac.createStereoPanner();
+          const pan = (clickX / window.innerWidth) * 2 - 1;
+          panner.pan.setValueAtTime(pan * 0.45, now);
+          panner.connect(filter);
+          destinationNode = panner;
+        }
+
+        // Layer soft sine + subtle triangle overtones with micro-detune
+        freqs.forEach((freq, i) => {
+          const osc = ac.createOscillator();
+          const noteGain = ac.createGain();
+
+          osc.type = i % 2 === 0 ? "sine" : "triangle";
+          const detuneCents = (Math.random() - 0.5) * 7;
+          osc.frequency.setValueAtTime(freq, now);
+          osc.detune.setValueAtTime(detuneCents, now);
+
+          const startDelay = i * 0.032; // Gentle arpeggiated bloom
+          const amp = (i === 0 ? 0.42 : 0.24) / freqs.length * 2.2;
+
+          noteGain.gain.setValueAtTime(0.0001, now + startDelay);
+          noteGain.gain.exponentialRampToValueAtTime(amp, now + startDelay + 0.18);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, now + startDelay + 3.2);
+
+          osc.connect(noteGain);
+          noteGain.connect(destinationNode);
+
+          osc.start(now + startDelay);
+          osc.stop(now + startDelay + 3.5);
+        });
+      }
+
+      /* ------------------------------------------------------------
+         6. Visual Ripple Spawner
+      ------------------------------------------------------------ */
+      function spawnRipple(x, y, triggerAudio = true) {
+        const maxRadius = Math.hypot(window.innerWidth, window.innerHeight) * 0.65;
+        ripples.push({
+          x,
+          y,
+          radius: 8,
+          maxRadius,
+          speed: 340, // px/sec
+          life: 1.0
+        });
+
+        if (triggerAudio) {
+          playHarmonicChord(x, y);
+        }
+      }
+
+      /* ------------------------------------------------------------
+         7. First Interaction & Hint Fade
+      ------------------------------------------------------------ */
+      function registerInteraction() {
+        if (hasInteracted) return;
+        hasInteracted = true;
+        hintEl.classList.add("is-hidden");
+      }
+
+      /* ------------------------------------------------------------
+         8. Event Listeners (Pointer, Touch, Controls, Cards)
+      ------------------------------------------------------------ */
+      function updatePointerPosition(clientX, clientY) {
+        pointer.x = clientX;
+        pointer.y = clientY;
+        pointer.lastMoveTime = performance.now();
+        registerInteraction();
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        updatePointerPosition(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener("pointerdown", (e) => {
+        // Don't spawn background ripple when pressing UI chrome buttons
+        if (e.target.closest(".controls") || e.target.closest(".context-card")) {
+          return;
+        }
+        updatePointerPosition(e.clientX, e.clientY);
+        spawnRipple(e.clientX, e.clientY, true);
+      });
+
+      // Sound toggle
+      soundToggle.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+        soundLabel.textContent = soundEnabled ? "sound on" : "sound off";
+        if (soundEnabled) {
+          ensureAudioContext();
+          spawnRipple(window.innerWidth * 0.85, 42, true);
+        }
+      });
+
+      // Theme toggle (Obsidian / Paper)
+      themeToggle.addEventListener("click", () => {
+        const current = root.getAttribute("data-theme");
+        const next = current === "obsidian" ? "paper" : "obsidian";
+        root.setAttribute("data-theme", next);
+        themeLabel.textContent = next === "obsidian" ? "paper" : "obsidian";
+        spawnRipple(window.innerWidth * 0.92, 42, true);
+      });
+
+      // Interactive poetic words -> subtle context card
+      function openCard(key) {
+        const info = CARD_CONTENT[key];
+        if (!info) return;
+        cardTitle.textContent = info.title;
+        cardBody.innerHTML = info.body;
+        cardMeta.textContent = info.meta;
+        contextCard.classList.add("is-open");
+        contextCard.setAttribute("aria-hidden", "false");
+      }
+
+      function closeCard() {
+        contextCard.classList.remove("is-open");
+        contextCard.setAttribute("aria-hidden", "true");
+      }
+
+      document.querySelectorAll("[data-card]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const key = btn.getAttribute("data-card");
+          openCard(key);
+          const rect = btn.getBoundingClientRect();
+          spawnRipple(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, true);
+          e.stopPropagation();
+        });
+      });
+
+      cardClose.addEventListener("click", closeCard);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeCard();
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      /* ------------------------------------------------------------
+         9. Main 60fps Animation Loop
+      ------------------------------------------------------------ */
+      let lastFrameTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        const timeSec = now * 0.001;
+
+        // 9a. Compute raw & smoothed pointer velocity ("wind")
+        const rawVx = (pointer.x - pointer.lastX) / Math.max(dt, 0.008);
+        const rawVy = (pointer.y - pointer.lastY) / Math.max(dt, 0.008);
+        pointer.lastX = pointer.x;
+        pointer.lastY = pointer.y;
+
+        const lerpWind = 1 - Math.exp(-dt * 9.5);
+        pointer.smoothVx += (rawVx - pointer.smoothVx) * lerpWind;
+        pointer.smoothVy += (rawVy - pointer.smoothVy) * lerpWind;
+
+        const clampedVx = Math.max(-1800, Math.min(1800, pointer.smoothVx));
+        const clampedVy = Math.max(-1800, Math.min(1800, pointer.smoothVy));
+        const targetSpeed = Math.hypot(clampedVx, clampedVy);
+        pointer.smoothSpeed += (targetSpeed - pointer.smoothSpeed) * (1 - Math.exp(-dt * 8));
+
+        // Normalized wind energy [0..1]
+        const windEnergy = Math.min(1, pointer.smoothSpeed / 1150);
+
+        // Idle breathing intensity ramps up smoothly when the user pauses
+        const idleSeconds = (now - pointer.lastMoveTime) / 1000;
+        const breathStrength = 0.45 + 0.55 * Math.min(1, Math.max(0, (idleSeconds - 0.35) / 1.4));
+
+        // 9b. Update & draw expanding visual ripples on canvas
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        const rippleColor = getComputedStyle(root).getPropertyValue("--ripple-color").trim();
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.radius += r.speed * dt;
+          r.life = Math.max(0, 1 - r.radius / r.maxRadius);
+
+          if (r.life <= 0.005) {
+            ripples.splice(i, 1);
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = rippleColor;
+          ctx.globalAlpha = r.life * r.life * 0.85;
+          ctx.lineWidth = 1 + r.life * 1.4;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // 9c. Update each character glyph with wind, breathing & ripple illumination
+        const springRate = 1 - Math.exp(-dt * 11.5);
+        const glowColor = getComputedStyle(root).getPropertyValue("--glow").trim();
+
+        for (let i = 0; i < glyphs.length; i++) {
+          const g = glyphs[i];
+
+          // Idle sinusoidal breathing wave
+          const breatheWave = Math.sin(timeSec * 1.35 + g.phase * 0.55);
+          const breatheWeight = 320 + breatheWave * 95 * breathStrength;
+          const breatheScale = 1 + breatheWave * 0.022 * breathStrength;
+
+          // Distance from pointer modulates local wind strength
+          const dx = g.x - pointer.x;
+          const dy = g.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          const proximity = Math.max(0, 1 - dist / 460);
+          const localWind = windEnergy * (0.28 + 0.72 * proximity);
+
+          // Target wind deformation
+          const targetSkew = (-clampedVx / 1800) * 20 * (0.35 + 0.65 * proximity);
+          const targetScaleX = 1 + localWind * 0.16;
+          const targetScaleY = breatheScale - localWind * 0.07;
+          const targetOffsetX = (clampedVx / 1800) * 10 * proximity;
+          const targetOffsetY = (clampedVy / 1800) * 6 * proximity;
+
+          // Ripple wave illumination passing through the glyph
+          let rippleHit = 0;
+          for (let j = 0; j < ripples.length; j++) {
+            const r = ripples[j];
+            const rd = Math.hypot(g.x - r.x, g.y - r.y);
+            const band = Math.abs(rd - r.radius);
+            if (band < 75) {
+              const intensity = (1 - band / 75) * r.life;
+              if (intensity > rippleHit) rippleHit = intensity;
+            }
+          }
+
+          const targetWeight = Math.min(820, Math.max(180, breatheWeight + localWind * 140 + rippleHit * 380));
+          const targetGlow = Math.min(1, rippleHit * 1.15);
+
+          // Smooth spring interpolation
+          g.skew += (targetSkew - g.skew) * springRate;
+          g.scaleX += (targetScaleX + rippleHit * 0.1 - g.scaleX) * springRate;
+          g.scaleY += (targetScaleY + rippleHit * 0.12 - g.scaleY) * springRate;
+          g.offsetX += (targetOffsetX - g.offsetX) * springRate;
+          g.offsetY += (targetOffsetY - rippleHit * 3.5 - g.offsetY) * springRate;
+          g.weight += (targetWeight - g.weight) * springRate;
+          g.glow += (targetGlow - g.glow) * (1 - Math.exp(-dt * 12));
+
+          // Apply transforms and variable font axes
+          g.el.style.transform =
+            `translate3d(${g.offsetX.toFixed(2)}px, ${g.offsetY.toFixed(2)}px, 0) ` +
+            `skewX(${g.skew.toFixed(2)}deg) ` +
+            `scale(${g.scaleX.toFixed(3)}, ${g.scaleY.toFixed(3)})`;
+
+          g.el.style.fontVariationSettings =
+            `"wght" ${g.weight.toFixed(0)}, "opsz" 72, "SOFT" ${(40 + g.glow * 60).toFixed(0)}, "WONK" 0`;
+
+          if (g.glow > 0.04) {
+            g.el.style.textShadow = `0 0 ${(g.glow * 22).toFixed(1)}px ${glowColor}`;
+          } else {
+            g.el.style.textShadow = "none";
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      /* ------------------------------------------------------------
+         10. Initialize
+      ------------------------------------------------------------ */
+      window.addEventListener("load", () => {
+        splitTextNodes();
+        resizeCanvas();
+        // Re-measure once webfonts finish loading for accurate ripple hits
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(measureGlyphs);
+        }
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
+

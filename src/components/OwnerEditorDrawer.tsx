@@ -6,13 +6,17 @@ import {
   Lock,
   Plus,
   RotateCcw,
+  Star,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import type {
+  AwardItem,
+  CertificationItem,
   ClientItem,
   ClientSector,
+  EducationItem,
   ExperienceItem,
   PortfolioContent,
 } from '../data/portfolioData';
@@ -40,6 +44,14 @@ const CLIENT_SECTORS: ClientSector[] = [
   'Telecom & Media',
   'Consumer & Retail',
   'Healthcare & Life Sciences',
+];
+
+const CERT_GROUPS = [
+  'Cloud & Architecture',
+  'Governance & Risk',
+  'Leadership & Delivery',
+  'Data & Emerging',
+  'Foundations',
 ];
 
 export function OwnerEditorDrawer({
@@ -162,6 +174,37 @@ export function OwnerEditorDrawer({
     const entry: ClientItem = { name: clean, sector: newClientSector };
     onChange({ ...content, clients: [entry, ...content.clients] });
     setNewClientName('');
+  };
+
+  const handleAddCertification = () => {
+    const newCert: CertificationItem = {
+      name: 'New Certification',
+      issuer: 'Issuing Organization',
+      group: CERT_GROUPS[0],
+      featured: true,
+    };
+    onChange({ ...content, certifications: [newCert, ...content.certifications] });
+    flashNote('Added certification at top (featured).');
+  };
+
+  const handleAddAward = () => {
+    const newAward: AwardItem = {
+      year: String(new Date().getFullYear()),
+      title: 'New Honor or Award',
+      org: 'Organization',
+    };
+    onChange({ ...content, awards: [newAward, ...content.awards] });
+    flashNote('Added award at top.');
+  };
+
+  const handleAddEducation = () => {
+    const newEdu: EducationItem = {
+      year: String(new Date().getFullYear()),
+      degree: 'New Degree or Program',
+      institution: 'Institution',
+    };
+    onChange({ ...content, education: [newEdu, ...content.education] });
+    flashNote('Added academic entry at top.');
   };
 
   return (
@@ -584,55 +627,137 @@ export function OwnerEditorDrawer({
 
           {tab === 'credentials' && (
             <div className="space-y-6">
+              {/* Certifications */}
               <div className="space-y-3">
-                <h3 className="text-[13px] font-semibold text-[var(--ink)]">Certifications</h3>
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-[13px] font-semibold text-[var(--ink)]">
+                      Certifications ({content.certifications.length})
+                    </h3>
+                    <p className="text-[11px] text-[var(--ink-muted)]">
+                      Starred items appear in the default Featured view.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddCertification}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Certification</span>
+                  </button>
+                </div>
                 {content.certifications.map((cert, idx) => (
+                  <div
+                    key={idx}
+                    className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 p-3"
+                  >
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center">
+                      <input
+                        className={`${INPUT_CLASS} sm:col-span-7`}
+                        placeholder="Certification name"
+                        value={cert.name}
+                        onChange={(e) => {
+                          const next = [...content.certifications];
+                          next[idx] = { ...next[idx], name: e.target.value };
+                          onChange({ ...content, certifications: next });
+                        }}
+                      />
+                      <input
+                        className={`${INPUT_CLASS} sm:col-span-5`}
+                        placeholder="Issuer"
+                        value={cert.issuer}
+                        onChange={(e) => {
+                          const next = [...content.certifications];
+                          next[idx] = { ...next[idx], issuer: e.target.value };
+                          onChange({ ...content, certifications: next });
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <select
+                        className={`${INPUT_CLASS} w-auto min-w-[190px] py-1.5 text-[12px]`}
+                        aria-label={`Category for ${cert.name}`}
+                        value={cert.group}
+                        onChange={(e) => {
+                          const next = [...content.certifications];
+                          next[idx] = { ...next[idx], group: e.target.value };
+                          onChange({ ...content, certifications: next });
+                        }}
+                      >
+                        {!CERT_GROUPS.includes(cert.group) && (
+                          <option value={cert.group}>{cert.group}</option>
+                        )}
+                        {CERT_GROUPS.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = [...content.certifications];
+                            next[idx] = { ...next[idx], featured: !next[idx].featured };
+                            onChange({ ...content, certifications: next });
+                          }}
+                          aria-pressed={cert.featured}
+                          title={cert.featured ? 'Featured on main view' : 'Show only under View All'}
+                          className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors ${
+                            cert.featured
+                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                              : 'border-[var(--border)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                          }`}
+                        >
+                          <Star
+                            className={`h-3 w-3 ${cert.featured ? 'fill-current' : ''}`}
+                            aria-hidden="true"
+                          />
+                          <span>{cert.featured ? 'Featured' : 'Feature'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...content,
+                              certifications: content.certifications.filter((_, i) => i !== idx),
+                            })
+                          }
+                          aria-label={`Delete ${cert.name}`}
+                          className="cursor-pointer p-1.5 text-[var(--ink-muted)] hover:text-red-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Awards */}
+              <div className="space-y-3 border-t border-[var(--border)] pt-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-[13px] font-semibold text-[var(--ink)]">
+                    Awards ({content.awards.length})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={handleAddAward}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Award</span>
+                  </button>
+                </div>
+                {content.awards.map((award, idx) => (
                   <div
                     key={idx}
                     className="grid grid-cols-1 gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 p-3 sm:grid-cols-12 sm:items-center"
                   >
                     <input
-                      className={`${INPUT_CLASS} sm:col-span-6`}
-                      value={cert.name}
-                      onChange={(e) => {
-                        const next = [...content.certifications];
-                        next[idx] = { ...next[idx], name: e.target.value };
-                        onChange({ ...content, certifications: next });
-                      }}
-                    />
-                    <input
-                      className={`${INPUT_CLASS} sm:col-span-4`}
-                      value={cert.issuer}
-                      onChange={(e) => {
-                        const next = [...content.certifications];
-                        next[idx] = { ...next[idx], issuer: e.target.value };
-                        onChange({ ...content, certifications: next });
-                      }}
-                    />
-                    <div className="flex items-center justify-end gap-2 sm:col-span-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChange({
-                            ...content,
-                            certifications: content.certifications.filter((_, i) => i !== idx),
-                          })
-                        }
-                        aria-label={`Delete ${cert.name}`}
-                        className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="space-y-3 border-t border-[var(--border)] pt-5">
-                <h3 className="text-[13px] font-semibold text-[var(--ink)]">Awards</h3>
-                {content.awards.map((award, idx) => (
-                  <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                    <input
                       className={`${INPUT_CLASS} sm:col-span-2`}
+                      placeholder="Year"
                       value={award.year}
                       onChange={(e) => {
                         const next = [...content.awards];
@@ -641,7 +766,8 @@ export function OwnerEditorDrawer({
                       }}
                     />
                     <input
-                      className={`${INPUT_CLASS} sm:col-span-6`}
+                      className={`${INPUT_CLASS} sm:col-span-5`}
+                      placeholder="Award title"
                       value={award.title}
                       onChange={(e) => {
                         const next = [...content.awards];
@@ -651,6 +777,7 @@ export function OwnerEditorDrawer({
                     />
                     <input
                       className={`${INPUT_CLASS} sm:col-span-4`}
+                      placeholder="Organization"
                       value={award.org}
                       onChange={(e) => {
                         const next = [...content.awards];
@@ -658,6 +785,90 @@ export function OwnerEditorDrawer({
                         onChange({ ...content, awards: next });
                       }}
                     />
+                    <div className="flex justify-end sm:col-span-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange({
+                            ...content,
+                            awards: content.awards.filter((_, i) => i !== idx),
+                          })
+                        }
+                        aria-label={`Delete ${award.title}`}
+                        className="cursor-pointer p-1.5 text-[var(--ink-muted)] hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Academics */}
+              <div className="space-y-3 border-t border-[var(--border)] pt-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-[13px] font-semibold text-[var(--ink)]">
+                    Academics ({content.education.length})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={handleAddEducation}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Academic</span>
+                  </button>
+                </div>
+                {content.education.map((edu, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-1 gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 p-3 sm:grid-cols-12 sm:items-center"
+                  >
+                    <input
+                      className={`${INPUT_CLASS} sm:col-span-2`}
+                      placeholder="Year"
+                      value={edu.year}
+                      onChange={(e) => {
+                        const next = [...content.education];
+                        next[idx] = { ...next[idx], year: e.target.value };
+                        onChange({ ...content, education: next });
+                      }}
+                    />
+                    <input
+                      className={`${INPUT_CLASS} sm:col-span-5`}
+                      placeholder="Degree or program"
+                      value={edu.degree}
+                      onChange={(e) => {
+                        const next = [...content.education];
+                        next[idx] = { ...next[idx], degree: e.target.value };
+                        onChange({ ...content, education: next });
+                      }}
+                    />
+                    <input
+                      className={`${INPUT_CLASS} sm:col-span-4`}
+                      placeholder="Institution"
+                      value={edu.institution}
+                      onChange={(e) => {
+                        const next = [...content.education];
+                        next[idx] = { ...next[idx], institution: e.target.value };
+                        onChange({ ...content, education: next });
+                      }}
+                    />
+                    <div className="flex justify-end sm:col-span-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange({
+                            ...content,
+                            education: content.education.filter((_, i) => i !== idx),
+                          })
+                        }
+                        aria-label={`Delete ${edu.degree}`}
+                        className="cursor-pointer p-1.5 text-[var(--ink-muted)] hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

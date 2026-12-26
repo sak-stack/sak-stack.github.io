@@ -68,9 +68,9 @@ export function CredentialsVault({
       {tab === 'certifications' && (
         <div className="animate-fade-in space-y-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {visibleCerts.map((cert) => (
+            {visibleCerts.map((cert, idx) => (
               <div
-                key={cert.name}
+                key={`${cert.name}-${idx}`}
                 className="glass-plane-quiet flex flex-col justify-between rounded-xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
               >
                 <div>
@@ -107,9 +107,9 @@ export function CredentialsVault({
       {/* Honors & Awards View */}
       {tab === 'awards' && (
         <div className="animate-fade-in glass-plane rounded-2xl divide-y divide-[var(--border)] px-6 md:px-8">
-          {awards.map((award) => (
+          {awards.map((award, idx) => (
             <div
-              key={`${award.year}-${award.title}`}
+              key={`${award.year}-${award.title}-${idx}`}
               className="grid grid-cols-1 gap-2 py-5 md:grid-cols-12 md:items-baseline md:gap-6"
             >
               <span className="font-mono-tabular text-[13px] text-[var(--accent)] md:col-span-2">
@@ -129,9 +129,9 @@ export function CredentialsVault({
       {/* Academics View */}
       {tab === 'academics' && (
         <div className="animate-fade-in grid grid-cols-1 gap-5 md:grid-cols-3">
-          {education.map((edu) => (
+          {education.map((edu, idx) => (
             <div
-              key={edu.degree}
+              key={`${edu.degree}-${idx}`}
               className="glass-plane flex flex-col justify-between rounded-2xl p-6"
             >
               <div>

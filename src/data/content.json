@@ -3,340 +3,328 @@
     "name": "Srinivas Arun Komandoor",
     "initials": "SAK",
     "handle": "sak-stack.github.io",
-    "role": "Senior IT Consultant · Transformation Leader · Enterprise Architect",
-    "headlineLead": "Connecting business ambition to",
-    "headlineEmphasis": "executable change.",
-    "summary": "Consulting-oriented transformation leader with 20+ years translating complex business priorities into practical technology strategies, client propositions, and delivery approaches. International, cross-industry experience spanning advisory, solution shaping, enterprise modernization, and stakeholder alignment.",
-    "location": "Europe & Global Mandates",
-    "experienceYears": "25+ Years",
-    "focus": "Advisory & Modernization",
-    "languages": "English",
+    "title": "Senior Managing Consultant — Information Technology",
+    "role": "IT Consultant · Delivery Leadership · Enterprise Architect · Digital Transformation Leader",
+    "headlineLead": "Translating business ambition into",
+    "headlineEmphasis": "resilient reality.",
+    "summary": "Senior IT thought leader with 20+ years uniting enterprise architecture, platform engineering, and delivery accountability across Banking, Consulting, Life Sciences, Healthcare, Offshore Development, and Oil & Refineries. Trusted to guide C-suite roadmaps, regulatory resilience, and multi-year global transformations from blueprint through post-go-live operations.",
+    "location": "Europe & International",
+    "experienceYears": "20+ Years",
+    "focus": "Advisory, Architecture & T&T",
+    "languages": ["English", "Hindi", "Telugu", "Kannada", "Tamil"],
     "email": "komandooru.arun@gmail.com",
     "phones": [
-      { "region": "Poland", "number": "+48 798 000 106" },
-      { "region": "India", "number": "+91 961 129 2019" }
+      { "region": "Lithuania (EU)", "number": "+370 61161466" },
+      { "region": "India", "number": "+91 96112 92019" }
     ],
     "linkedin": "https://www.linkedin.com/in/srinivasarunkomandoor/",
     "github": "https://github.com/sak-stack",
     "website": "https://sak-stack.github.io",
-    "heroImage": "src/assets/images/hero_architecture_atrium_1798298266932.jpg",
-    "ctaTitle": "Ready to shape your next transformation?",
-    "ctaSubtitle": "Available for enterprise architecture advisory, modernization strategy, client proposition shaping, and executive technology leadership.",
+    "ctaTitle": "Shaping a complex transformation?",
+    "ctaSubtitle": "Available for Senior Managing Consulting, Enterprise Architecture advisory, platform strategy, regulatory modernization, and global Transition & Transformation leadership.",
     "marquee": [
-      "Enterprise Modernization",
-      "Executive IT Advisory",
-      "Solution Shaping",
-      "Multi-Cloud Architecture",
-      "Stakeholder Alignment",
-      "Target Operating Models",
-      "Delivery Confidence",
-      "Lasting Business Outcomes"
+      "Platform Capabilities",
+      "Digital Transformation",
+      "Enterprise Architecture",
+      "Golden Paths & Self-Service",
+      "DORA · GDPR · HIPAA · 21 CFR Part 11",
+      "SAP & Oracle ERP Migrations",
+      "FinOps & Value Realization",
+      "Tribe Operating Models",
+      "Delivery & Service Quality"
     ]
   },
-  "impactMetrics": [
+  "metrics": [
     {
-      "value": "$180M+",
-      "label": "Transformation Value",
-      "detail": "Cumulative business impact delivered"
+      "value": "$3B+",
+      "label": "Client TCV Delivered",
+      "detail": "Across 50+ global T&T client engagements"
     },
     {
-      "value": "28+",
-      "label": "Enterprise Programs",
-      "detail": "Global banking, retail & telecom leaders"
+      "value": "$1B+",
+      "label": "Flagship Migrations",
+      "detail": "Leading strategic cloud & ERP transitions"
     },
     {
-      "value": "99.99%",
-      "label": "Platform Availability",
-      "detail": "Across regulated multi-cloud estates"
+      "value": "50+",
+      "label": "Enterprise Clients",
+      "detail": "Banking, Aviation, Retail, Energy & Healthcare"
     },
     {
-      "value": "40%",
-      "label": "Avg. Cloud Savings",
-      "detail": "Through FinOps & workload rightsizing"
+      "value": "20+",
+      "label": "Years IT Leadership",
+      "detail": "Kyndryl, IBM, Synowledge, Mobile Aspects & NuNet"
     }
   ],
-  "architectureLayers": [
+  "domains": [
     {
-      "id": "strategy",
+      "id": "platform",
       "index": "01",
-      "title": "Digital Transformation Strategy",
-      "shortTitle": "Strategy & TOM",
-      "domain": "Executive Layer",
-      "description": "Aligning C-suite roadmaps, legacy modernization sequencing, target operating models, and vendor ecosystems directly to measurable P&L outcomes.",
-      "deliverables": [
-        "Board-ready modernization blueprints",
-        "Target operating models & pod design",
-        "M&A technical due diligence",
-        "Multi-year program governance"
-      ],
-      "linkedCaseId": "retail-composable",
-      "linkedCaseLabel": "ERP-to-Composable Cloud Platform",
-      "elevationIndex": 3
+      "shortLabel": "Platform Strategy",
+      "title": "Platform Capabilities & Golden Paths",
+      "summary": "Treating internal platform offerings as products where developers are the customers — translating business strategy and regulatory constraints into self-service capabilities.",
+      "highlights": [
+        "Service catalogue entries, golden paths & automated environment provisioning",
+        "CI/CD & runtime scaffolding with embedded security, compliance & FinOps",
+        "Final arbiter of prioritization across Engineering, Product, Risk & FinOps",
+        "Onboarding criteria, mandatory vs. optional capabilities & lifecycle ownership"
+      ]
     },
     {
-      "id": "ai-data",
+      "id": "transformation",
       "index": "02",
-      "title": "AI-Ready Data & Integration",
-      "shortTitle": "Data & Event Mesh",
-      "domain": "Intelligence Layer",
-      "description": "Architecting event-driven API meshes, federated data products, and enterprise GenAI foundations governed by strict auditability and latency SLAs.",
-      "deliverables": [
-        "Federated data mesh contracts",
-        "Lakehouse & streaming pipelines",
-        "Governed LLM retrieval gateways",
-        "Domain API & event gateways"
-      ],
-      "linkedCaseId": "telecom-datamesh",
-      "linkedCaseLabel": "AI-Ready Enterprise Data Mesh",
-      "elevationIndex": 2
+      "shortLabel": "T&T Leadership",
+      "title": "End-to-End Transition & Transformation",
+      "summary": "Full accountability for greenfield, brownfield, data, and legacy ERP modernization (SAP, Oracle) — preserving business continuity through operational readiness.",
+      "highlights": [
+        "Target-state strategy, assessments, wave planning & risk management",
+        "Strategic multi-cloud programs exceeding $1B TCV individually",
+        "SAP & Oracle ERP workload transitions from on-premises to cloud",
+        "Stakeholder & executive alignment across Europe, Asia & the Americas"
+      ]
     },
     {
-      "id": "governance",
+      "id": "delivery",
       "index": "03",
-      "title": "Security, Governance & FinOps",
-      "shortTitle": "Zero-Trust & FinOps",
-      "domain": "Control Plane",
-      "description": "Embedding zero-trust guardrails, ISO 27001 and EU DORA compliance automation, and real-time unit-economics governance across engineering organizations.",
-      "deliverables": [
-        "Policy-as-code guardrails",
-        "EU DORA & SOC 2 readiness",
-        "Executive FinOps Centers of Excellence",
-        "Federated enterprise IAM"
-      ],
-      "linkedCaseId": "energy-landingzone",
-      "linkedCaseLabel": "Zero-Trust Hybrid Landing Zone",
-      "elevationIndex": 1
+      "shortLabel": "Operating Model",
+      "title": "Tribe Operating Models & Delivery Quality",
+      "summary": "Designing accountable squad structures and global support models so build-to-run and squad-to-squad handoffs remain auditable, explicit, and outcome-driven.",
+      "highlights": [
+        "End-to-end application ownership across build, enhance & Day-2 run",
+        "IPC, RCA & defect prevention aligned to SLA, SLO & KPI commitments",
+        "Capacity, resource & cross-matrix team leadership across geographies",
+        "Continuous improvement, automation & decision-making telemetry"
+      ]
     },
     {
-      "id": "cloud",
+      "id": "compliance",
       "index": "04",
-      "title": "Enterprise Cloud Architecture",
-      "shortTitle": "Multi-Cloud Core",
-      "domain": "Foundation Layer",
-      "description": "Designing resilient AWS, Azure, and GCP landing zones, hybrid connectivity, disaster recovery, and regulated workload migration blueprints.",
-      "deliverables": [
-        "Active-active AWS & Azure estates",
-        "Automated Terraform landing zones",
-        "6R migration wave factories",
-        "Multi-region disaster recovery"
-      ],
-      "linkedCaseId": "banking-multicloud",
-      "linkedCaseLabel": "Global Multi-Cloud Core Modernization",
-      "elevationIndex": 0
-    }
-  ],
-  "skillGroups": [
-    {
-      "title": "Cloud & Infrastructure",
-      "items": [
-        "AWS Solutions",
-        "Microsoft Azure",
-        "Google Cloud",
-        "Kubernetes / AKS / EKS",
-        "Terraform / IaC",
-        "Landing Zones",
-        "Multi-Region DR"
+      "shortLabel": "DORA & Risk",
+      "title": "Cyber Resilience & Regulatory Governance",
+      "summary": "Embedding security, auditability, and privacy directly into engineering workflows for highly regulated banking, aviation, healthcare, and life sciences institutions.",
+      "highlights": [
+        "EU DORA operational resilience & GDPR compliance engineering",
+        "HIPAA, 21 CFR Part 11, Annex 11 GMP & IQ/OQ validation",
+        "ISO 27001, ISO 9001, PCI DSS & SOX control alignment",
+        "CGEIT & DSCI Certified Privacy Lead Assessor (DCPLA) governance"
       ]
     },
     {
-      "title": "Strategy & Frameworks",
-      "items": [
-        "TOGAF 10",
-        "Enterprise Architecture",
-        "ITIL 4",
-        "FinOps Foundation",
-        "SAFe / Agile Scaling",
-        "M&A Tech Due Diligence",
-        "Target Operating Models"
+      "id": "finops",
+      "index": "05",
+      "shortLabel": "FinOps & P&L",
+      "title": "Financial Governance & Value Realization",
+      "summary": "Connecting every technical decision to commercial clarity — owning full TCO, ROI business cases, subscriptions, and run-cost transparency across the lifecycle.",
+      "highlights": [
+        "Business-case development for infra, licenses, transitions & run costs",
+        "O2O, O2C & business-unit P&L ownership ($2M–$4M managed portfolios)",
+        "Proven turnaround from $250K budget deficit to +$125K positive variance",
+        "Pre-sales shaping across RFI, RFP, RFQ & SOW contract governance"
       ]
     },
     {
-      "title": "Security, Data & APIs",
-      "items": [
-        "Zero-Trust Architecture",
-        "ISO 27001 & SOC 2",
-        "DORA Compliance",
-        "API Gateway & Mesh",
-        "Snowflake / Databricks",
-        "Event-Driven Systems",
-        "Enterprise GenAI"
+      "id": "architecture",
+      "index": "06",
+      "shortLabel": "Multi-Cloud",
+      "title": "Hybrid & Multi-Cloud Architecture",
+      "summary": "Architecting pragmatic, resilient cloud and enterprise integration ecosystems across Azure, Google Cloud, AWS, Red Hat OpenShift, and traditional data centers.",
+      "highlights": [
+        "Microsoft Azure Solutions Architect Expert & Google Cloud Digital Leader",
+        "Red Hat OpenShift, IBM Cloud Paks & containerized modernization",
+        "Site Reliability Engineering (SRE) & Disaster Recovery as a Service",
+        "TOGAF 9 Enterprise Architecture & Design Thinking practitioner"
       ]
-    }
-  ],
-  "caseStudies": [
-    {
-      "id": "banking-multicloud",
-      "index": "Plate 01",
-      "category": "Cloud",
-      "metric": "$42M Saved / yr",
-      "client": "Tier-1 European Bank",
-      "title": "Global Multi-Cloud Core Modernization",
-      "summary": "Transformed a rigid mainframe-adjacent banking estate into an active-active AWS & Azure platform while maintaining strict regulatory uptime.",
-      "challenge": "Aging infrastructure caused escalating licensing fees, 9-month feature lead times, and growing regulatory scrutiny around single-vendor concentration risk.",
-      "approach": "Co-authored the board-level Cloud Exit & Dual-Vendor Blueprint, deployed automated landing zones with policy-as-code, sequenced 140+ applications using a 6R wave factory, and built real-time FinOps telemetry per business unit.",
-      "outcomes": [
-        "$42M annualized infrastructure and legacy licensing cost reduction achieved 5 months ahead of plan.",
-        "Deployment lead time dropped from 14 weeks to under 3 days across core digital channels.",
-        "Zero customer-facing P1 outages during 22 consecutive migration waves."
-      ],
-      "disciplines": ["AWS", "Azure", "Terraform", "FinOps", "DORA"],
-      "image": "src/assets/images/case_banking_monolith_1798298267701.jpg",
-      "imageAlt": "Granite and brushed steel European institutional colonnade in overcast daylight",
-      "plateNote": "European Financial District · Multi-Cloud Core"
-    },
-    {
-      "id": "retail-composable",
-      "index": "Plate 02",
-      "category": "Transformation",
-      "metric": "6x Release Speed",
-      "client": "Global Omnichannel Retailer",
-      "title": "ERP-to-Composable Cloud Platform",
-      "summary": "Decoupled a 17-year-old monolithic ERP into a resilient event-driven commerce architecture ahead of peak international expansion.",
-      "challenge": "Tightly coupled legacy customizations froze seasonal releases and caused costly checkout slowdowns during high-traffic campaigns across 12 countries.",
-      "approach": "Introduced a strangler-fig API gateway layer, decoupled inventory, pricing, and orders into domain microservices, established joint business-IT product pods, and led executive change management across 220 stakeholders.",
-      "outcomes": [
-        "Handled 85,000 peak orders per minute with 99.99% availability during Black Friday.",
-        "6x increase in release velocity enabling weekly regional launches.",
-        "18% uplift in digital conversion rate attributed to sub-200ms API response times."
-      ],
-      "disciplines": ["Composable Architecture", "API Mesh", "Operating Model", "Event-Driven"],
-      "image": "src/assets/images/case_retail_geometry_1798298268958.jpg",
-      "imageAlt": "Modular limestone and timber architectural pavilion with parallel skylight geometry",
-      "plateNote": "12 Markets · Composable Commerce Topology"
-    },
-    {
-      "id": "energy-landingzone",
-      "index": "Plate 03",
-      "category": "Governance",
-      "metric": "4 hrs vs 6 wks",
-      "client": "Multinational Energy Group",
-      "title": "Zero-Trust Hybrid Landing Zone",
-      "summary": "Unified 14 regional cloud environments under a single automated security, identity, and compliance control plane.",
-      "challenge": "Fragmented regional IT teams spun up inconsistent cloud accounts, creating shadow IT risk, ballooning egress fees, and slow audit cycles.",
-      "approach": "Engineered a golden-path landing zone framework with centralized identity, micro-segmented networking, immutable audit logging, and self-service guardrails for 40+ engineering teams.",
-      "outcomes": [
-        "Reduced compliant environment provisioning time from 6 weeks to 4 hours.",
-        "Achieved 100% automated policy compliance coverage across 1,400+ cloud accounts.",
-        "Passed external ISO 27001 & SOC 2 Type II audits with zero major non-conformities."
-      ],
-      "disciplines": ["Zero-Trust", "Landing Zones", "ISO 27001", "IAM"],
-      "image": "src/assets/images/case_energy_horizon_1798298266983.jpg",
-      "imageAlt": "Linear concrete causeway and offshore energy transmission towers in misty sea dawn",
-      "plateNote": "14 Regions · Unified Control Plane"
-    },
-    {
-      "id": "telecom-datamesh",
-      "index": "Plate 04",
-      "category": "AI & Data",
-      "metric": "$19M Uplift",
-      "client": "Fortune 500 Telecom",
-      "title": "AI-Ready Enterprise Data Mesh",
-      "summary": "Consolidated 11 siloed analytical warehouses into a governed data product platform powering predictive churn and GenAI copilot workflows.",
-      "challenge": "Data teams spent 70% of capacity reconciling inconsistent batch extracts, stalling executive AI initiatives and delaying commercial pricing decisions.",
-      "approach": "Defined federated data ownership contracts, deployed lakehouse architecture with automated lineage and PII masking, and launched a governed LLM retrieval gateway for customer-service operations.",
-      "outcomes": [
-        "Generated $19M incremental annual revenue through real-time churn prevention models.",
-        "Cut executive reporting latency from 72 hours to near-real-time streaming.",
-        "Reduced average support handle time by 28% with audited AI-assisted knowledge search."
-      ],
-      "disciplines": ["Data Mesh", "Snowflake", "GenAI Governance", "Streaming"],
-      "image": "src/assets/images/case_telecom_prism_1798298268613.jpg",
-      "imageAlt": "Precision stacked borosilicate glass plates and dark anodized aluminum fins",
-      "plateNote": "11 Warehouses Consolidated · Governed Mesh"
     }
   ],
   "experience": [
     {
-      "id": "apex",
-      "role": "Principal IT Consultant — Cloud & Transformation",
-      "company": "Apex Global Advisory",
-      "location": "International",
-      "period": "2022 — Present",
-      "summary": "Lead advisor owning multi-year digital modernization portfolios for international financial services, energy, and telecom enterprises ($15M–$65M program budgets).",
-      "bullets": [
-        "Spearheaded a 3-year core banking cloud migration across AWS & Azure, retiring 140+ legacy servers and unlocking $42M in annualized operational savings.",
-        "Established an executive FinOps Center of Excellence adopted by 18 product lines, cutting non-production cloud spend by 38% inside two quarters.",
-        "Guided C-suite steering committees on EU DORA operational resilience, reducing critical audit findings from 19 to 0 ahead of regulatory deadline.",
-        "Mentored a cross-functional practice of 26 solutions architects and delivery leads across Europe."
+      "id": "kyndryl-ibm",
+      "period": "2015 — Present",
+      "role": "Senior Managing Consultant — Information Technology",
+      "company": "Kyndryl · IBM",
+      "location": "Europe & Global",
+      "progression": [
+        "Senior Managing Consultant — IT (Current)",
+        "Senior Manager — IT Architecture, Delivery & CX",
+        "Red Hat Synergy Business Partner & CoE Lead",
+        "Program Manager — Cloud & T&T"
       ],
-      "focusAreas": ["AWS & Azure", "Executive Advisory", "FinOps", "DORA"]
+      "summary": "Translating enterprise strategy, product goals, and regulatory mandates into durable platform capabilities, self-service developer ecosystems, and end-to-end Transition & Transformation outcomes across 50+ global clients ($3B+ cumulative TCV).",
+      "highlights": [
+        "Translate business strategy, product goals, and regulatory constraints into prioritized platform capabilities and measurable outcomes: faster time-to-market, lower operational overhead, stronger compliance posture, and cost transparency.",
+        "Define internal product self-service capabilities — service catalogue entries, golden paths, automated environment provisioning, and standardized CI/CD & runtime scaffolding with embedded security, compliance, and FinOps visibility.",
+        "Act as SPOC and final prioritization arbiter across Engineering Home, Platform Engineering, Application, Product, FinOps, Security, and Risk Compliance teams.",
+        "Own end-to-end application lifecycle, service quality (IPC, RCA, known-error prevention, SLA/SLO/KPI), and Tribe Operating Models ensuring auditable build→run and squad→squad transitions.",
+        "Lead end-to-end Transition & Transformation (greenfield, brownfield, SAP & Oracle ERP migrations, data transitions) including flagship programs exceeding $1B TCV.",
+        "Embed cyber and regulatory compliance covering DORA, GDPR, HIPAA, 21 CFR Part 11, Annex 11 GMP, ISO 27001, and PCI DSS across delivery ecosystems.",
+        "Drive financial governance and value realization — leading TCO, ROI, and business cases across infrastructure, licensing, subscriptions, transition, and post-go-live run costs."
+      ],
+      "disciplines": ["Azure", "GCP", "AWS", "OpenShift", "DORA", "SAP & Oracle ERP", "FinOps", "Tribe Model"]
     },
     {
-      "id": "meridian",
-      "role": "Lead Enterprise Cloud Architect",
-      "company": "Meridian Digital Consulting",
-      "location": "EMEA / Hybrid",
-      "period": "2018 — 2022",
-      "summary": "Directed technical architecture, pre-sales discovery, and post-merger platform consolidation for Fortune 500 transformation engagements across EMEA.",
-      "bullets": [
-        "Architected a unified hybrid landing zone spanning 14 global regions with automated policy-as-code, slashing new environment provisioning from 6 weeks to 4 hours.",
-        "Led technical due diligence for 4 cross-border acquisitions valued at $1.2B+, mapping integration risk, licensing synergies, and 100-day stabilization plans.",
-        "Transitioned monolithic retail ERP workloads to a composable API-first architecture supporting 85K peak orders per minute with 99.99% uptime."
-      ],
-      "focusAreas": ["Hybrid Cloud", "M&A Tech DD", "TOGAF", "Composable ERP"]
-    },
-    {
-      "id": "northstar",
-      "role": "Senior Solutions Architect",
-      "company": "Northstar Systems Group",
-      "location": "UK & Europe",
-      "period": "2015 — 2018",
-      "summary": "Designed enterprise integration platforms, cloud-native data pipelines, and DevSecOps automation standards for regulated insurance and healthcare clients.",
-      "bullets": [
-        "Migrated 45 mission-critical customer servicing applications to containerized cloud workloads, improving release frequency by 6x and cutting rollback incidents by 72%.",
-        "Built an automated compliance-and-security blueprint aligned to ISO 27001, accelerating external client onboarding cycles by 55%.",
-        "Partnered directly with VP Engineering leaders to coach 90+ developers and ops engineers on cloud resilience and observability."
-      ],
-      "focusAreas": ["Kubernetes", "DevSecOps", "ISO 27001", "Integration"]
-    },
-    {
-      "id": "vanguard",
-      "role": "IT Infrastructure & Integration Consultant",
-      "company": "Vanguard Tech Partners",
-      "location": "International",
+      "id": "synowledge",
       "period": "2012 — 2015",
-      "summary": "Delivered data center consolidations, identity modernization, and high-availability network designs for public-sector and banking institutions.",
-      "bullets": [
-        "Consolidated 5 legacy data centers into 2 active-active facilities with zero unplanned downtime, reducing annual colocation costs by £3.1M.",
-        "Implemented federated enterprise IAM and SSO across 18,000 employees and third-party contractors."
+      "role": "Senior IT Manager",
+      "company": "Synowledge PV Services (now Bioclinica)",
+      "location": "Global (5 Data Center Sites)",
+      "progression": ["Senior IT Manager — Management, Development & Operations"],
+      "summary": "Directed global IT infrastructure, 5 international data centers, regulatory compliance audits, and product software engineering support for pharmaceutical and pharmacovigilance clients.",
+      "highlights": [
+        "Managed $2M–$4M annual P&L over 4 years — turning around a department from a $250K prior-year budget deficit to a +$125K positive variance in the first year through cost controls and vendor restructuring.",
+        "Supported Sales on RFI, RFQ, and SOW creation, client infrastructure integration reviews, and solution designs aligned to enterprise client requirements.",
+        "Led ISO 27001 and 21 CFR Part 11 business/IT audits and executed IQ & OQ validation for regulated Life Sciences client applications (Lupin, Teva, Baxter).",
+        "Operated 5 global data centers covering blade servers, firewalls, routers, VoIP, and Symantec Endpoint Protection while mentoring managers and nurturing product development teams."
       ],
-      "focusAreas": ["Data Center", "Enterprise IAM", "High Availability"]
+      "disciplines": ["ISO 27001", "21 CFR Part 11", "IQ / OQ", "P&L Ownership", "Global Data Centers"]
+    },
+    {
+      "id": "mobile-aspects",
+      "period": "2007 — 2012",
+      "role": "IT Manager",
+      "company": "Mobile Aspects",
+      "location": "India & US Healthcare",
+      "progression": ["IT Manager — Infrastructure, Product Support & Implementations"],
+      "summary": "Led cross-geo IT infrastructure, hospital client integrations, server virtualization, and automation scripting supporting clinical RFID and healthcare product deployments.",
+      "highlights": [
+        "Delivered client infrastructure integration and product rollouts for major US hospitals including Massachusetts General Hospital, Hospital of the University of Pennsylvania, King's Daughters Medical Center, and Defense Hospitals.",
+        "Automated health monitoring (HFAT scripts) and deployed an automated Active Directory upgrade across 3,500 Windows XP workstations.",
+        "Consolidated server estates with VMware 3.5 and Xen Servers, upgraded Exchange 5.5 to 2003, and deployed multi-domain Active Directory with monitoring via PRTG, Cacti, and Nagios.",
+        "Successfully commissioned wireless networking infrastructure for an international cricket match (India vs. Sri Lanka) serving players and media."
+      ],
+      "disciplines": ["Healthcare IT", "Active Directory", "VMware & Xen", "Automation", "Hospital Integrations"]
+    },
+    {
+      "id": "nunet",
+      "period": "2006 — 2007",
+      "role": "IT Network Lead",
+      "company": "NuNet Technologies",
+      "location": "India",
+      "progression": ["IT Network Lead — Operations & Hosting Platforms"],
+      "summary": "Established hosted development platforms, automated maintenance scripts, and early-adopter Microsoft partner technology deployments supporting offshore product teams.",
+      "highlights": [
+        "Managed core IT infrastructure, service operations, and technical escalations for offshore software development teams.",
+        "Built semi-dedicated and dedicated hosting platforms for developer teams implementing B2B and B2C client solutions.",
+        "Tested and deployed emerging Microsoft technologies under the Microsoft partnership program."
+      ],
+      "disciplines": ["Windows Servers", "Hosted Platforms", "Scripting", "Microsoft Partner"]
+    },
+    {
+      "id": "foundations",
+      "period": "1999 — 2004",
+      "role": "Early Foundations — Systems & Law",
+      "company": "Diyar United · LiveTech · AP High Courts",
+      "location": "Kuwait & India",
+      "progression": [
+        "Novell Administrator — Diyar United Company (2003–2004)",
+        "Systems Administrator — LiveTech Solutions (2002)",
+        "Advocate, Civil Suits — AP High Courts & City Civil Courts (1999–2001)"
+      ],
+      "summary": "Rare cross-disciplinary foundation pairing legal reasoning and contract discipline with hands-on systems engineering — the root of today's governance-first executive advisory.",
+      "highlights": [
+        "Practiced civil litigation as an Advocate for 2 years, building lifelong precision in regulatory interpretation, contracts, and executive advocacy.",
+        "Transitioned into enterprise systems administration across Novell NetWare, Linux, and Microsoft ecosystems."
+      ],
+      "disciplines": ["Civil Law", "Governance Mindset", "Novell NetWare", "Systems Engineering"]
     }
+  ],
+  "clients": [
+    { "name": "ABN AMRO", "sector": "Banking & Insurance" },
+    { "name": "Luminor Bank AS", "sector": "Banking & Insurance" },
+    { "name": "BNP Paribas", "sector": "Banking & Insurance" },
+    { "name": "TSB UK", "sector": "Banking & Insurance" },
+    { "name": "Bank of the Philippine Islands", "sector": "Banking & Insurance" },
+    { "name": "Poste Italiane SpA", "sector": "Banking & Insurance" },
+    { "name": "FCA Bank", "sector": "Banking & Insurance" },
+    { "name": "Ageas", "sector": "Banking & Insurance" },
+    { "name": "Swiss Re", "sector": "Banking & Insurance" },
+    { "name": "SAB Holding", "sector": "Banking & Insurance" },
+
+    { "name": "Dassault Aviation", "sector": "Aviation & Logistics" },
+    { "name": "MAERSK LINE", "sector": "Aviation & Logistics" },
+    { "name": "CMA CGM", "sector": "Aviation & Logistics" },
+    { "name": "IAG", "sector": "Aviation & Logistics" },
+    { "name": "Manchester Airport Group", "sector": "Aviation & Logistics" },
+    { "name": "SMRT", "sector": "Aviation & Logistics" },
+    { "name": "Meggitt", "sector": "Aviation & Logistics" },
+
+    { "name": "ARA Petroleum", "sector": "Energy & Industry" },
+    { "name": "Egyptian Refining Company", "sector": "Energy & Industry" },
+    { "name": "Egypt Cement", "sector": "Energy & Industry" },
+    { "name": "Chemanol", "sector": "Energy & Industry" },
+    { "name": "TAQA", "sector": "Energy & Industry" },
+    { "name": "SOCAR", "sector": "Energy & Industry" },
+    { "name": "Schneider Electric", "sector": "Energy & Industry" },
+    { "name": "Tata Steel", "sector": "Energy & Industry" },
+    { "name": "Adani Enterprises Ltd.", "sector": "Energy & Industry" },
+    { "name": "Asian Paints", "sector": "Energy & Industry" },
+    { "name": "DyStar Singapore Pte Ltd.", "sector": "Energy & Industry" },
+    { "name": "Swiss Krono", "sector": "Energy & Industry" },
+    { "name": "Exyte", "sector": "Energy & Industry" },
+    { "name": "Adama Agan Ltd.", "sector": "Energy & Industry" },
+    { "name": "Hadi Hamad Al-Hammam", "sector": "Energy & Industry" },
+    { "name": "Saudi Business Machine Ltd.", "sector": "Energy & Industry" },
+
+    { "name": "Bharti Airtel", "sector": "Telecom & Media" },
+    { "name": "Vodafone Idea Ltd", "sector": "Telecom & Media" },
+    { "name": "Kantar", "sector": "Telecom & Media" },
+    { "name": "FNAC Darty", "sector": "Telecom & Media" },
+    { "name": "Arnoldo Mondadori Editore", "sector": "Telecom & Media" },
+
+    { "name": "Coca-Cola", "sector": "Consumer & Retail" },
+    { "name": "Philip Morris International", "sector": "Consumer & Retail" },
+    { "name": "Danone", "sector": "Consumer & Retail" },
+    { "name": "Dixons Car Phone", "sector": "Consumer & Retail" },
+    { "name": "City Football Group", "sector": "Consumer & Retail" },
+    { "name": "J Garcia Carrion", "sector": "Consumer & Retail" },
+    { "name": "Apleona", "sector": "Consumer & Retail" },
+    { "name": "CIC TMG", "sector": "Consumer & Retail" },
+    { "name": "PT Bluebirds Group", "sector": "Consumer & Retail" },
+    { "name": "Digi-infofabrica", "sector": "Consumer & Retail" },
+    { "name": "Meghna Group", "sector": "Consumer & Retail" },
+    { "name": "YHI Corporation", "sector": "Consumer & Retail" },
+
+    { "name": "Teva Pharmaceuticals", "sector": "Healthcare & Life Sciences" },
+    { "name": "Lupin Limited", "sector": "Healthcare & Life Sciences" },
+    { "name": "Baxter International", "sector": "Healthcare & Life Sciences" },
+    { "name": "PT Anugerah Pharmindo Lestari", "sector": "Healthcare & Life Sciences" },
+    { "name": "Massachusetts General Hospital", "sector": "Healthcare & Life Sciences" },
+    { "name": "Hospital of the Univ. of Pennsylvania", "sector": "Healthcare & Life Sciences" },
+    { "name": "King's Daughters Medical Center", "sector": "Healthcare & Life Sciences" },
+    { "name": "Defense Hospitals", "sector": "Healthcare & Life Sciences" }
   ],
   "certifications": [
-    { "code": "AWS", "name": "Solutions Architect — Professional", "issuer": "Amazon Web Services", "year": "2025" },
-    { "code": "AZ", "name": "Azure Solutions Architect Expert", "issuer": "Microsoft", "year": "2025" },
-    { "code": "EA", "name": "TOGAF® 10 Certified Enterprise Architect", "issuer": "The Open Group", "year": "2024" },
-    { "code": "GCP", "name": "Professional Cloud Architect", "issuer": "Google Cloud", "year": "2024" },
-    { "code": "SEC", "name": "CISSP — Information Systems Security", "issuer": "ISC2", "year": "2023" },
-    { "code": "FIN", "name": "FinOps Certified Practitioner", "issuer": "FinOps Foundation", "year": "2024" }
+    { "name": "Microsoft Azure Solutions Architect Expert", "issuer": "Microsoft", "group": "Cloud & Architecture", "featured": true },
+    { "name": "Google Cloud Certified Digital Leader", "issuer": "Google Cloud", "group": "Cloud & Architecture", "featured": true },
+    { "name": "Digital Operational Resiliency Act (DORA) Trained", "issuer": "Regulatory Resilience", "group": "Governance & Risk", "featured": true },
+    { "name": "Certified in Governance of Enterprise IT (CGEIT)", "issuer": "ISACA", "group": "Governance & Risk", "featured": true },
+    { "name": "TOGAF® 9 Certified Enterprise Architect", "issuer": "The Open Group", "group": "Cloud & Architecture", "featured": true },
+    { "name": "Site Reliability Engineer Boot Camp", "issuer": "SRE Practice", "group": "Cloud & Architecture", "featured": true },
+    { "name": "Disaster Recovery as a Service — Business Resiliency", "issuer": "IBM / Kyndryl", "group": "Cloud & Architecture", "featured": false },
+    { "name": "Microsoft Azure Fundamentals", "issuer": "Microsoft", "group": "Cloud & Architecture", "featured": false },
+    { "name": "Red Hat OpenShift & IBM Cloud Paks", "issuer": "IBM", "group": "Cloud & Architecture", "featured": false },
+    { "name": "Enterprise Architect Principles & Patterns", "issuer": "IBM", "group": "Cloud & Architecture", "featured": false },
+    { "name": "IBM Cloud Core Essentials & Private Architecture", "issuer": "IBM", "group": "Cloud & Architecture", "featured": false },
+    { "name": "IBM Cloud Migration Method & Garage Advocate", "issuer": "IBM", "group": "Cloud & Architecture", "featured": false },
+    { "name": "IBM Architect Profession — Team Design Solution", "issuer": "IBM", "group": "Leadership & Delivery", "featured": false },
+    { "name": "Enterprise Design Thinking Practitioner", "issuer": "IBM", "group": "Leadership & Delivery", "featured": false },
+    { "name": "IBM Data Sciences & Blockchain Foundations", "issuer": "IBM", "group": "Data & Emerging", "featured": false },
+    { "name": "IBM Associate Project Manager & Agile Explorer", "issuer": "IBM", "group": "Leadership & Delivery", "featured": false },
+    { "name": "Data Council Privacy Lead Assessor (DCPLA)", "issuer": "DSCI", "group": "Governance & Risk", "featured": false },
+    { "name": "CISM Certification Training", "issuer": "Information Security", "group": "Governance & Risk", "featured": false },
+    { "name": "ITIL v3 Foundation Certified", "issuer": "IT Service Management", "group": "Leadership & Delivery", "featured": false },
+    { "name": "FMEA · ISO 9001 · HIPAA · MCP · CNA · CCNA · MCSE", "issuer": "Foundational Credentials", "group": "Foundations", "featured": false }
   ],
-  "industries": [
-    "Banking & FinTech",
-    "Energy & Utilities",
-    "Global Retail",
-    "Telecommunications",
-    "Healthcare & Life Sciences",
-    "Public Sector"
+  "awards": [
+    { "year": "2021", "title": "Honorable Guest Speaker", "org": "Basaveshwar Engineering College, Bagalkot" },
+    { "year": "2020", "title": "Rock Star Award in Partner Engagement", "org": "IBM" },
+    { "year": "2018", "title": "Client-Value Outstanding Technical Achievement", "org": "IBM" },
+    { "year": "2018", "title": "Manager's Choice — Delivering TEC Initiatives", "org": "IBM" },
+    { "year": "2016–17", "title": "6× Consecutive Manager's Choice Awards", "org": "IBM (3× 2016, 3× 2017)" },
+    { "year": "2016", "title": "Eminence & Excellence · Best Strategy Program Manager", "org": "IBM" }
   ],
-  "testimonials": [
-    {
-      "quote": "Srinivas brings rare clarity to boardroom complexity. Within six weeks, we had an actionable modernization roadmap that delivered measurable value and earned immediate executive confidence.",
-      "name": "Elena Rostova",
-      "title": "Group Chief Information Officer",
-      "organization": "Tier-1 European Bank"
-    },
-    {
-      "quote": "Unlike typical slide-deck consultants, Srinivas bridges executive strategy and hard architectural trade-offs effortlessly. Our delivery stability and transformation velocity completely changed.",
-      "name": "Marcus Chen",
-      "title": "SVP Engineering & Platforms",
-      "organization": "Global Omnichannel Retailer"
-    },
-    {
-      "quote": "Srinivas combines architectural credibility with an unwavering focus on client outcomes. Every complex stakeholder group left aligned and confident in the execution path.",
-      "name": "Priya Nair",
-      "title": "Chief Information Security Officer",
-      "organization": "Multinational Energy Group"
-    }
+  "education": [
+    { "year": "2019–2023", "degree": "Fellow Researcher — Data Sciences & Big Data Analytics", "institution": "Doctoral Research Track" },
+    { "year": "2010", "degree": "Master of Business Administration (Information Systems)", "institution": "Sikkim Manipal University" },
+    { "year": "1999", "degree": "Bachelor of Arts & Law (5-Year Integrated)", "institution": "Sri RKM Law College, Sri Venkateswara University" }
   ]
 }

@@ -1,81 +1,88 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 /* ==========================================================================
-   THREE UNPRECEDENTED MATERIAL EDITIONS
-   Zero generic navy/gold, zero cyberpunk neon, zero cream/terracotta.
-   Every palette strictly maintains WCAG AA+ contrast ratios.
+   PRISMATIC ATELIER — Three Luminous Floating Atmospheres
+   Inspired by the airy iridescent warmth of Srinivas's latest CV while
+   keeping WCAG AA+ contrast and zero generic cyberpunk/SaaS templates.
    ========================================================================== */
 
 :root,
-[data-edition="mineral"] {
-  --bg: #f1f3ef;
-  --bg-subtle: #e7ebe5;
-  --surface: #f9faf7;
-  --surface-muted: #e3e8e1;
-  --border: #c9d0c6;
-  --border-strong: #9fa99c;
-  --ink: #111a17;
-  --ink-secondary: #34413c;
-  --ink-muted: #4b5953;
-  --accent: #0a5c4d;
-  --accent-hover: #074439;
-  --accent-soft: rgba(10, 92, 77, 0.085);
-  --accent-ink: #f4f7f5;
-  --rule-grid: rgba(17, 26, 23, 0.038);
-  --scrim-from: rgba(11, 18, 16, 0.78);
-  --scrim-via: rgba(11, 18, 16, 0.25);
-  --shadow-plate: 0 22px 50px -28px rgba(17, 26, 23, 0.28);
-  --plate-tint: #dfe5dd;
+[data-edition="opaline"] {
+  --bg: #f6f6fa;
+  --bg-subtle: rgba(236, 238, 246, 0.72);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-solid: #ffffff;
+  --surface-hover: rgba(255, 255, 255, 0.9);
+  --border: rgba(24, 28, 52, 0.12);
+  --border-strong: rgba(24, 28, 52, 0.24);
+  --ink: #121524;
+  --ink-secondary: #343b57;
+  --ink-muted: #535b79;
+  --accent: #27327a;
+  --accent-hover: #1b2460;
+  --accent-soft: rgba(39, 50, 122, 0.085);
+  --accent-ink: #f7f8fc;
+  /* Floating iridescent aurora layers */
+  --orb-1: rgba(245, 168, 198, 0.42);
+  --orb-2: rgba(145, 224, 232, 0.46);
+  --orb-3: rgba(190, 182, 248, 0.36);
+  --orb-4: rgba(250, 232, 186, 0.38);
+  --constellation-rgb: 39, 50, 122;
+  --shadow-float: 0 22px 52px -24px rgba(24, 28, 58, 0.16), 0 2px 10px -2px rgba(24, 28, 58, 0.05);
   color-scheme: light;
 }
 
-[data-edition="basalt"] {
-  --bg: #0b100f;
-  --bg-subtle: #111816;
-  --surface: #141c1a;
-  --surface-muted: #1b2522;
-  --border: #25332f;
-  --border-strong: #3d524c;
-  --ink: #edf1ec;
-  --ink-secondary: #c9d4ce;
-  --ink-muted: #93a69f;
-  --accent: #7ec7b9;
-  --accent-hover: #9cd8cc;
-  --accent-soft: rgba(126, 199, 185, 0.12);
-  --accent-ink: #081311;
-  --rule-grid: rgba(237, 241, 236, 0.032);
-  --scrim-from: rgba(6, 10, 9, 0.85);
-  --scrim-via: rgba(6, 10, 9, 0.3);
-  --shadow-plate: 0 26px 60px -24px rgba(0, 0, 0, 0.72);
-  --plate-tint: #192421;
+[data-edition="nocturne"] {
+  --bg: #080b12;
+  --bg-subtle: rgba(15, 21, 34, 0.72);
+  --surface: rgba(17, 23, 38, 0.68);
+  --surface-solid: #111726;
+  --surface-hover: rgba(24, 32, 52, 0.84);
+  --border: rgba(210, 222, 250, 0.13);
+  --border-strong: rgba(210, 222, 250, 0.26);
+  --ink: #f1f4fb;
+  --ink-secondary: #c7d1e6;
+  --ink-muted: #93a2c2;
+  --accent: #7ce2d4;
+  --accent-hover: #a2eee3;
+  --accent-soft: rgba(124, 226, 212, 0.12);
+  --accent-ink: #071614;
+  --orb-1: rgba(105, 195, 212, 0.22);
+  --orb-2: rgba(122, 98, 196, 0.22);
+  --orb-3: rgba(206, 124, 168, 0.16);
+  --orb-4: rgba(74, 148, 178, 0.18);
+  --constellation-rgb: 145, 224, 232;
+  --shadow-float: 0 24px 58px -22px rgba(0, 0, 0, 0.65);
   color-scheme: dark;
 }
 
-[data-edition="oxblood"] {
-  --bg: #f4f0e8;
-  --bg-subtle: #ebe5d9;
-  --surface: #fbf9f4;
-  --surface-muted: #e5dfd2;
-  --border: #cdc4b4;
-  --border-strong: #a29784;
-  --ink: #1a1413;
-  --ink-secondary: #3b302e;
-  --ink-muted: #5b4e4b;
-  --accent: #7d1f2b;
-  --accent-hover: #60151f;
-  --accent-soft: rgba(125, 31, 43, 0.08);
-  --accent-ink: #fbf6f4;
-  --rule-grid: rgba(26, 20, 19, 0.036);
-  --scrim-from: rgba(20, 12, 12, 0.8);
-  --scrim-via: rgba(20, 12, 12, 0.25);
-  --shadow-plate: 0 22px 50px -28px rgba(26, 20, 19, 0.25);
-  --plate-tint: #e4ddd0;
+[data-edition="mirage"] {
+  --bg: #f3f6f4;
+  --bg-subtle: rgba(227, 235, 230, 0.74);
+  --surface: rgba(252, 254, 252, 0.74);
+  --surface-solid: #fcfffd;
+  --surface-hover: rgba(255, 255, 255, 0.92);
+  --border: rgba(18, 36, 30, 0.12);
+  --border-strong: rgba(18, 36, 30, 0.24);
+  --ink: #101c18;
+  --ink-secondary: #2e423b;
+  --ink-muted: #4d635b;
+  --accent: #0b5d4e;
+  --accent-hover: #074439;
+  --accent-soft: rgba(11, 93, 78, 0.085);
+  --accent-ink: #f4faf7;
+  --orb-1: rgba(154, 218, 200, 0.42);
+  --orb-2: rgba(242, 226, 180, 0.4);
+  --orb-3: rgba(176, 208, 226, 0.36);
+  --orb-4: rgba(196, 232, 202, 0.38);
+  --constellation-rgb: 11, 93, 78;
+  --shadow-float: 0 22px 52px -24px rgba(14, 34, 28, 0.14), 0 2px 10px -2px rgba(14, 34, 28, 0.04);
   color-scheme: light;
 }
 
@@ -87,21 +94,18 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      color 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 320ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   body {
     background-color: var(--bg);
     color: var(--ink);
     overflow-x: hidden;
-    background-image: linear-gradient(to right, var(--rule-grid) 1px, transparent 1px);
-    background-size: 96px 100%;
-    background-position: center top;
   }
 
-  [data-edition="basalt"] body {
-    letter-spacing: 0.01em;
+  [data-edition="nocturne"] body {
+    letter-spacing: 0.008em;
   }
 
   ::selection {
@@ -124,7 +128,95 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Editorial quiet marquee */
+/* Frosted floating glass plane */
+.glass-plane {
+  background-color: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+}
+
+.glass-plane-quiet {
+  background-color: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+}
+
+/* Slow, weightless floating aurora drift animations (compositor-only) */
+@keyframes float-orb-a {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(55px, -38px, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-32px, 44px, 0) scale(0.95);
+  }
+}
+
+@keyframes float-orb-b {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(-60px, 32px, 0) scale(1.06);
+  }
+  75% {
+    transform: translate3d(38px, -48px, 0) scale(0.94);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-orb-a {
+  animation: float-orb-a 26s ease-in-out infinite;
+}
+
+.animate-orb-b {
+  animation: float-orb-b 32s ease-in-out infinite;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 7s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 70s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-spin-reverse 70s linear infinite;
+}
+
+/* Marquee */
 @keyframes marquee-scroll {
   0% {
     transform: translate3d(0, 0, 0);
@@ -137,28 +229,14 @@
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 46s linear infinite;
+  animation: marquee-scroll 52s linear infinite;
 }
 
 .marquee-wrapper:hover .marquee-track {
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Drawer & modal compositor entrance */
+/* Panel & Modal animations */
 @keyframes panel-slide-in {
   from {
     transform: translate3d(28px, 0, 0);
@@ -195,17 +273,36 @@
 }
 
 .animate-fade-in {
-  animation: fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fade-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-modal-rise {
   animation: modal-rise 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Print-ready executive dossier */
+@media (prefers-reduced-motion: reduce) {
+  .animate-orb-a,
+  .animate-orb-b,
+  .animate-float-gentle,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .marquee-track {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media print {
   header,
   .no-print,
+  .kinetic-backdrop,
   .marquee-wrapper {
     display: none !important;
   }
@@ -214,17 +311,19 @@
   body {
     background: #ffffff !important;
     color: #111111 !important;
-    background-image: none !important;
+  }
+
+  .glass-plane,
+  .glass-plane-quiet {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    border-color: #d4d4d4 !important;
   }
 
   section {
     break-inside: avoid;
-    border-color: #d4d4d4 !important;
-    padding-top: 24px !important;
-    padding-bottom: 24px !important;
-  }
-
-  * {
-    box-shadow: none !important;
+    padding-top: 22px !important;
+    padding-bottom: 22px !important;
   }
 }

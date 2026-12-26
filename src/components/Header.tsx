@@ -7,10 +7,10 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
-  { href: '#practice', label: 'Practice' },
-  { href: '#architecture', label: 'Architecture' },
-  { href: '#cases', label: 'Cases' },
-  { href: '#trajectory', label: 'Trajectory' },
+  { href: '#overview', label: 'Overview' },
+  { href: '#expertise', label: 'Expertise' },
+  { href: '#clients', label: 'Clients' },
+  { href: '#journey', label: 'Journey' },
   { href: '#credentials', label: 'Credentials' },
 ];
 
@@ -19,7 +19,7 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 12);
+    const handleScroll = () => setScrolled(window.scrollY > 18);
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -35,10 +35,10 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
 
   return (
     <header
-      className={`sticky top-0 z-40 h-16 w-full border-b transition-colors duration-200 ${
+      className={`sticky top-0 z-40 h-16 w-full transition-all duration-200 ${
         scrolled
-          ? 'border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md'
-          : 'border-[var(--border)]/70 bg-[var(--bg)]/90 backdrop-blur-sm'
+          ? 'border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-xl'
+          : 'border-b border-transparent bg-transparent'
       }`}
     >
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-8 px-6 md:px-10">
@@ -50,7 +50,7 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
           {brandName}
         </a>
 
-        {/* Zone 2: 5 concise single-line text navigation links */}
+        {/* Zone 2: 5 concise single-line nav links */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
           {NAV_LINKS.map((link) => (
             <a
@@ -63,14 +63,14 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
           ))}
         </nav>
 
-        {/* Zone 3: 1 primary action (plus mobile menu trigger only on small screens) */}
+        {/* Zone 3: 1 primary action */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={onOpenInquiry}
-            className="hidden cursor-pointer rounded-sm bg-[var(--accent)] px-4 py-2 text-[13px] font-medium text-[var(--accent-ink)] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[var(--accent-hover)] sm:inline-flex"
+            className="hidden cursor-pointer rounded-full bg-[var(--accent)] px-5 py-2 text-[13px] font-medium text-[var(--accent-ink)] whitespace-nowrap shrink-0 shadow-sm transition-colors duration-150 hover:bg-[var(--accent-hover)] sm:inline-flex"
           >
-            Start Advisory
+            Connect
           </button>
 
           <button
@@ -78,23 +78,23 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] lg:hidden"
+            className="glass-plane-quiet inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Menu Sheet */}
       {mobileOpen && (
-        <div className="animate-fade-in border-b border-[var(--border)] bg-[var(--bg)] px-6 py-6 shadow-lg lg:hidden">
+        <div className="animate-fade-in border-b border-[var(--border)] bg-[var(--bg)]/95 px-6 py-6 backdrop-blur-xl shadow-lg lg:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-[var(--border)]">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center justify-between py-2.5 font-display text-2xl font-medium text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                className="flex min-h-[44px] items-center justify-between py-2.5 font-display text-2xl font-medium text-[var(--ink)] hover:text-[var(--accent)]"
               >
                 <span>{link.label}</span>
               </a>
@@ -106,9 +106,9 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
               setMobileOpen(false);
               onOpenInquiry();
             }}
-            className="mt-5 w-full min-h-[44px] cursor-pointer rounded-sm bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="mt-5 min-h-[44px] w-full cursor-pointer rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)]"
           >
-            Start Advisory
+            Connect
           </button>
         </div>
       )}

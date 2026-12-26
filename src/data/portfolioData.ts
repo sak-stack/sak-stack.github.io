@@ -1,36 +1,40 @@
 import rawContent from './content.json';
 
-export type EditionId = 'mineral' | 'basalt' | 'oxblood';
+export type EditionId = 'opaline' | 'nocturne' | 'mirage';
 
 export interface EditionMeta {
   id: EditionId;
   label: string;
-  swatchPrimary: string;
-  swatchCanvas: string;
+  swatchA: string;
+  swatchB: string;
+  swatchC: string;
   description: string;
 }
 
 export const EDITIONS: EditionMeta[] = [
   {
-    id: 'mineral',
-    label: 'Chalk & Verdigris',
-    swatchCanvas: '#f1f3ef',
-    swatchPrimary: '#0a5c4d',
-    description: 'Daylight mineral limestone with deep malachite-teal',
+    id: 'opaline',
+    label: 'Opaline Drift',
+    swatchA: '#f6f6fa',
+    swatchB: '#f5a8c6',
+    swatchC: '#91e0e8',
+    description: 'Airy iridescent daylight with rose-quartz, glacier-aqua & deep indigo',
   },
   {
-    id: 'basalt',
-    label: 'Basalt & Celadon',
-    swatchCanvas: '#0b100f',
-    swatchPrimary: '#7ec7b9',
-    description: 'Volcanic green-black slate with glacial celadon',
+    id: 'nocturne',
+    label: 'Nocturne Aurora',
+    swatchA: '#080b12',
+    swatchB: '#69c3d4',
+    swatchC: '#7a62c4',
+    description: 'Deep obsidian canvas with glacial teal & muted violet light',
   },
   {
-    id: 'oxblood',
-    label: 'Vellum & Oxblood',
-    swatchCanvas: '#f4f0e8',
-    swatchPrimary: '#7d1f2b',
-    description: 'Archival rag paper with kiln-fired oxblood',
+    id: 'mirage',
+    label: 'Botanical Mirage',
+    swatchA: '#f3f6f4',
+    swatchB: '#9adac8',
+    swatchC: '#f2e2b4',
+    description: 'Porcelain mineral canvas with celadon, sunlit mist & verdigris',
   },
 ];
 
@@ -43,6 +47,7 @@ export interface ProfileData {
   name: string;
   initials: string;
   handle: string;
+  title: string;
   role: string;
   headlineLead: string;
   headlineEmphasis: string;
@@ -50,105 +55,85 @@ export interface ProfileData {
   location: string;
   experienceYears: string;
   focus: string;
-  languages: string;
+  languages: string[];
   email: string;
   phones: PhoneEntry[];
   linkedin: string;
   github: string;
   website: string;
-  heroImage: string;
   ctaTitle: string;
   ctaSubtitle: string;
   marquee: string[];
 }
 
-export interface ImpactMetric {
+export interface MetricItem {
   value: string;
   label: string;
   detail: string;
 }
 
-export interface ArchitectureLayer {
+export interface DomainItem {
   id: string;
   index: string;
-  title: string;
-  shortTitle: string;
-  domain: string;
-  description: string;
-  deliverables: string[];
-  linkedCaseId: string;
-  linkedCaseLabel: string;
-  elevationIndex: number;
-}
-
-export interface SkillGroup {
-  title: string;
-  items: string[];
-}
-
-export type CaseCategory = 'Cloud' | 'Transformation' | 'Governance' | 'AI & Data';
-
-export interface CaseStudy {
-  id: string;
-  index: string;
-  category: CaseCategory;
-  metric: string;
-  client: string;
+  shortLabel: string;
   title: string;
   summary: string;
-  challenge: string;
-  approach: string;
-  outcomes: string[];
-  disciplines: string[];
-  image: string;
-  imageAlt: string;
-  plateNote: string;
+  highlights: string[];
 }
 
 export interface ExperienceItem {
   id: string;
+  period: string;
   role: string;
   company: string;
   location: string;
-  period: string;
+  progression: string[];
   summary: string;
-  bullets: string[];
-  focusAreas: string[];
+  highlights: string[];
+  disciplines: string[];
 }
 
-export interface Certification {
-  code: string;
+export type ClientSector =
+  | 'Banking & Insurance'
+  | 'Aviation & Logistics'
+  | 'Energy & Industry'
+  | 'Telecom & Media'
+  | 'Consumer & Retail'
+  | 'Healthcare & Life Sciences';
+
+export interface ClientItem {
+  name: string;
+  sector: ClientSector;
+}
+
+export interface CertificationItem {
   name: string;
   issuer: string;
-  year: string;
+  group: string;
+  featured: boolean;
 }
 
-export interface Testimonial {
-  quote: string;
-  name: string;
+export interface AwardItem {
+  year: string;
   title: string;
-  organization: string;
+  org: string;
+}
+
+export interface EducationItem {
+  year: string;
+  degree: string;
+  institution: string;
 }
 
 export interface PortfolioContent {
   profile: ProfileData;
-  impactMetrics: ImpactMetric[];
-  architectureLayers: ArchitectureLayer[];
-  skillGroups: SkillGroup[];
-  caseStudies: CaseStudy[];
+  metrics: MetricItem[];
+  domains: DomainItem[];
   experience: ExperienceItem[];
-  certifications: Certification[];
-  industries: string[];
-  testimonials: Testimonial[];
+  clients: ClientItem[];
+  certifications: CertificationItem[];
+  awards: AwardItem[];
+  education: EducationItem[];
 }
 
 export const DEFAULT_CONTENT: PortfolioContent = rawContent as PortfolioContent;
-
-export function resolveAssetUrl(path: string): string {
-  if (!path) return '';
-  if (/^(https?:|data:|blob:)/i.test(path)) {
-    return path;
-  }
-  const clean = path.replace(/^\/+/, '');
-  return `${import.meta.env.BASE_URL}${clean}`;
-}

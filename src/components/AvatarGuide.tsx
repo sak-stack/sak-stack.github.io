@@ -297,7 +297,7 @@ export function AvatarGuide({
             className="absolute left-[26px] top-7 w-[2px] origin-top rounded-full"
             style={{
               height: `${travelY}px`,
-              backgroundImage: 'var(--prism-grad)',
+              backgroundImage: 'var(--rule-grad)',
             }}
           />
 

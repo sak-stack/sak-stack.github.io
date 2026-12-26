@@ -15,7 +15,7 @@ const GROUP_ACCENT: Record<string, string> = {
   'Cloud & Architecture': 'var(--accent)',
   'Governance & Risk': 'var(--accent-2)',
   'Leadership & Delivery': 'var(--accent-3)',
-  'Data & Emerging': '#8b5cf6',
+  'Data & Emerging': 'var(--accent-3)',
   Foundations: 'var(--ink-muted)',
 };
 

@@ -18,12 +18,12 @@ const SECTORS: ('All' | ClientSector)[] = [
 ];
 
 const SECTOR_DOT_COLOR: Record<ClientSector, string> = {
-  'Banking & Insurance': '#6366f1',
-  'Aviation & Logistics': '#06b6d4',
-  'Energy & Industry': '#f59e0b',
-  'Telecom & Media': '#ec4899',
-  'Consumer & Retail': '#8b5cf6',
-  'Healthcare & Life Sciences': '#10b981',
+  'Banking & Insurance': '#1b365d',
+  'Aviation & Logistics': '#2a6073',
+  'Energy & Industry': '#8a6534',
+  'Telecom & Media': '#6d3c52',
+  'Consumer & Retail': '#4a5568',
+  'Healthcare & Life Sciences': '#1f5c4a',
 };
 
 export function ClientUniverse({ clients }: ClientUniverseProps) {

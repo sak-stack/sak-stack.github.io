@@ -47,7 +47,7 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
     <header
       className={`sticky top-0 z-40 h-16 w-full transition-all duration-200 ${
         scrolled
-          ? 'border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-2xl'
+          ? 'border-b border-[var(--border)] bg-[var(--surface-solid)]/95 backdrop-blur-sm shadow-xs'
           : 'border-b border-transparent bg-transparent'
       }`}
     >
@@ -100,7 +100,7 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left"
         style={{
-          backgroundImage: 'var(--prism-grad)',
+          backgroundImage: 'var(--rule-grad)',
           transform: `scaleX(${progress})`,
           opacity: scrolled ? 0.95 : 0,
           transition: 'opacity 200ms ease',

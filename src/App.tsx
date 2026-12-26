@@ -263,7 +263,7 @@ export default function App() {
                 className="flex flex-col items-start gap-6 lg:col-span-4 lg:items-end"
               >
                 <div className="animate-float-gentle prism-frame w-full max-w-[348px]">
-                  <SpotlightCard className="glass-plane rounded-[1.56rem] p-7">
+                  <SpotlightCard className="rounded-[1.5rem] bg-[var(--surface)] p-7">
                     <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div className="prism-frame h-14 w-14 shrink-0 rounded-full">
@@ -382,7 +382,7 @@ export default function App() {
           {/* Subtle Kinetic Marquee Ribbon */}
           {profile.marquee.length > 0 && (
             <div
-              className="marquee-wrapper overflow-hidden border-y border-[var(--border)] bg-[var(--surface)] py-4 backdrop-blur-xl"
+              className="marquee-wrapper overflow-hidden border-y border-[var(--border)] bg-[var(--surface-solid)] py-4"
               aria-hidden="true"
             >
               <div className="marquee-track flex items-center gap-10">
@@ -484,11 +484,11 @@ export default function App() {
             </div>
 
             <div className="relative space-y-5 pl-6 md:pl-10">
-              {/* Vertical luminous chromatic timeline spine */}
+              {/* Vertical crisp executive timeline spine */}
               <div
                 aria-hidden="true"
-                className="absolute bottom-4 left-2 top-4 w-[2px] rounded-full opacity-70 md:left-3"
-                style={{ backgroundImage: 'var(--prism-grad)' }}
+                className="absolute bottom-4 left-2 top-4 w-[2px] rounded-full opacity-65 md:left-3"
+                style={{ backgroundImage: 'var(--rule-grad)' }}
               />
 
               {content.experience.map((item) => {
@@ -606,7 +606,7 @@ export default function App() {
             className="mx-auto max-w-[1280px] border-t border-[var(--border)] px-6 py-20 md:px-10 md:py-28"
           >
             <div className="prism-frame">
-              <SpotlightCard className="glass-plane grid grid-cols-1 gap-10 rounded-[1.56rem] p-8 md:p-12 lg:grid-cols-12 lg:items-end">
+              <SpotlightCard className="grid grid-cols-1 gap-10 rounded-[1.5rem] bg-[var(--surface)] p-8 md:p-12 lg:grid-cols-12 lg:items-end">
                 <div className="lg:col-span-7">
                   <p className="font-mono-tabular text-[12px] text-[var(--accent)]">05. Connect</p>
                   <h2 className="mt-3 font-display text-[clamp(2.35rem,4.5vw,3.9rem)] font-medium leading-[1.04] tracking-tight text-[var(--ink)] [text-wrap:balance]">

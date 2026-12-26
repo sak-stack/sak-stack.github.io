@@ -177,11 +177,11 @@ export function OrbitalShowcase({
                         y1="200"
                         x2={pos.x * 4}
                         y2={pos.y * 4}
-                        stroke="#ffffff"
-                        strokeWidth="1.6"
-                        strokeDasharray="6 12"
+                        stroke="var(--accent-2)"
+                        strokeWidth="1.2"
+                        strokeDasharray="4 10"
                         className="animate-dash-flow"
-                        opacity="0.75"
+                        opacity="0.7"
                       />
                     )}
                   </g>
@@ -285,7 +285,7 @@ export function OrbitalShowcase({
         <div className="prism-frame">
           <SpotlightCard
             key={activeDomain.id}
-            className="animate-fade-in glass-plane rounded-[1.56rem] p-7 md:p-10"
+            className="animate-fade-in rounded-[1.5rem] bg-[var(--surface)] p-7 md:p-10"
           >
             <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
               <span className="font-mono-tabular text-[12px] font-medium text-[var(--accent)]">

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
 import type { ClientItem, ClientSector } from '../data/portfolioData';
+import { SpotlightCard } from './SpotlightCard';
 
 interface ClientUniverseProps {
   clients: ClientItem[];
@@ -15,6 +16,15 @@ const SECTORS: ('All' | ClientSector)[] = [
   'Consumer & Retail',
   'Healthcare & Life Sciences',
 ];
+
+const SECTOR_DOT_COLOR: Record<ClientSector, string> = {
+  'Banking & Insurance': '#6366f1',
+  'Aviation & Logistics': '#06b6d4',
+  'Energy & Industry': '#f59e0b',
+  'Telecom & Media': '#ec4899',
+  'Consumer & Retail': '#8b5cf6',
+  'Healthcare & Life Sciences': '#10b981',
+};
 
 export function ClientUniverse({ clients }: ClientUniverseProps) {
   const [activeSector, setActiveSector] = useState<'All' | ClientSector>('All');
@@ -50,13 +60,20 @@ export function ClientUniverse({ clients }: ClientUniverseProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveSector(sector)}
-                className={`min-h-[36px] cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0 transition-all duration-150 ${
+                className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0 transition-all duration-150 ${
                   active
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-sm'
+                    ? 'prism-btn'
                     : 'glass-plane-quiet text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)]'
                 }`}
               >
-                {sector === 'All' ? `All (${clients.length})` : sector}
+                {sector !== 'All' && !active && (
+                  <span
+                    className="h-2 w-2 rounded-full shrink-0"
+                    style={{ backgroundColor: SECTOR_DOT_COLOR[sector] }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{sector === 'All' ? `All (${clients.length})` : sector}</span>
               </button>
             );
           })}
@@ -88,17 +105,22 @@ export function ClientUniverse({ clients }: ClientUniverseProps) {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {filtered.map((client) => (
-            <div
+            <SpotlightCard
               key={`${client.sector}-${client.name}`}
-              className="glass-plane-quiet group flex min-h-[76px] flex-col justify-between rounded-xl px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+              className="glass-plane-quiet group flex min-h-[78px] flex-col justify-between rounded-xl px-4 py-3.5 hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
             >
               <span className="text-[13px] font-semibold leading-snug text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
                 {client.name}
               </span>
-              <span className="mt-1.5 text-[11px] text-[var(--ink-muted)] truncate">
-                {client.sector}
+              <span className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)] truncate">
+                <span
+                  className="h-1.5 w-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: SECTOR_DOT_COLOR[client.sector] }}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{client.sector}</span>
               </span>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       )}

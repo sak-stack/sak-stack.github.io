@@ -21,6 +21,7 @@ import { ClientUniverse } from './components/ClientUniverse';
 import { CredentialsVault } from './components/CredentialsVault';
 import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
+import { SpotlightCard } from './components/SpotlightCard';
 
 const EDITION_STORAGE_KEY = 'sak-prismatic-edition';
 const CONTENT_STORAGE_KEY = 'sak-prismatic-content-v2';
@@ -219,7 +220,7 @@ export default function App() {
 
                 <h1 className="mt-5 font-display text-[clamp(3rem,6.2vw,5.4rem)] font-medium leading-[1.02] tracking-[-0.025em] text-[var(--ink)] [text-wrap:balance]">
                   {profile.headlineLead}{' '}
-                  <em className="font-normal italic text-[var(--accent)]">
+                  <em className="text-prism font-normal italic">
                     {profile.headlineEmphasis}
                   </em>
                 </h1>
@@ -232,7 +233,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setInquiryOpen(true)}
-                    className="min-h-[46px] cursor-pointer rounded-full bg-[var(--accent)] px-7 py-2.5 text-[14px] font-medium text-[var(--accent-ink)] whitespace-nowrap shrink-0 shadow-md transition-all duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)]"
+                    className="prism-btn min-h-[46px] cursor-pointer rounded-full px-7 py-2.5 text-[14px] font-medium whitespace-nowrap shrink-0"
                   >
                     Start a Conversation
                   </button>
@@ -253,15 +254,16 @@ export default function App() {
                 }}
                 className="flex flex-col items-start gap-6 lg:col-span-4 lg:items-end"
               >
-                <div className="animate-float-gentle glass-plane w-full max-w-[340px] rounded-3xl p-7">
-                  <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-4">
-                    <span className="font-display text-4xl font-semibold italic text-[var(--accent)]">
-                      {profile.initials}
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                      {profile.handle}
-                    </span>
-                  </div>
+                <div className="animate-float-gentle prism-frame w-full max-w-[348px]">
+                  <SpotlightCard className="glass-plane rounded-[1.56rem] p-7">
+                    <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-4">
+                      <span className="text-prism font-display text-4xl font-semibold italic">
+                        {profile.initials}
+                      </span>
+                      <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                        {profile.handle}
+                      </span>
+                    </div>
 
                   <dl className="mt-5 space-y-3 text-[13px]">
                     <div className="flex justify-between gap-4">
@@ -322,6 +324,7 @@ export default function App() {
                       })}
                     </div>
                   </div>
+                  </SpotlightCard>
                 </div>
               </div>
             </div>
@@ -329,11 +332,12 @@ export default function App() {
             {/* Floating 4-Column Quantified Metrics Row */}
             <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
               {content.metrics.map((metric) => (
-                <div
+                <SpotlightCard
                   key={metric.label}
-                  className="glass-plane rounded-2xl p-6 transition-transform duration-200 hover:-translate-y-1"
+                  tilt
+                  className="glass-plane rounded-2xl p-6 hover:border-[var(--border-strong)]"
                 >
-                  <span className="font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-none tracking-tight text-[var(--ink)] tabular-nums">
+                  <span className="text-prism font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-none tracking-tight tabular-nums">
                     {metric.value}
                   </span>
                   <p className="mt-2.5 text-[14px] font-semibold text-[var(--ink)]">
@@ -342,7 +346,7 @@ export default function App() {
                   <p className="mt-1 text-[12px] leading-snug text-[var(--ink-muted)]">
                     {metric.detail}
                   </p>
-                </div>
+                </SpotlightCard>
               ))}
             </div>
           </section>
@@ -350,7 +354,7 @@ export default function App() {
           {/* Subtle Kinetic Marquee Ribbon */}
           {profile.marquee.length > 0 && (
             <div
-              className="marquee-wrapper overflow-hidden border-y border-[var(--border)] bg-[var(--surface)] py-4 backdrop-blur-md"
+              className="marquee-wrapper overflow-hidden border-y border-[var(--border)] bg-[var(--surface)] py-4 backdrop-blur-xl"
               aria-hidden="true"
             >
               <div className="marquee-track flex items-center gap-10">
@@ -359,7 +363,17 @@ export default function App() {
                     <span className="font-display text-xl italic text-[var(--ink-secondary)] whitespace-nowrap">
                       {phrase}
                     </span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] opacity-55" />
+                    <span
+                      className="h-2 w-2 rounded-full opacity-80"
+                      style={{
+                        backgroundColor:
+                          idx % 3 === 0
+                            ? 'var(--accent)'
+                            : idx % 3 === 1
+                              ? 'var(--accent-2)'
+                              : 'var(--accent-3)',
+                      }}
+                    />
                   </div>
                 ))}
               </div>
@@ -379,7 +393,7 @@ export default function App() {
               </p>
               <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink)] [text-wrap:balance]">
                 Where platform craft meets{' '}
-                <em className="font-normal italic text-[var(--accent)]">executive</em> governance.
+                <em className="text-prism font-normal italic">executive</em> governance.
               </h2>
               <p className="mt-4 text-[15px] leading-[1.7] text-[var(--ink-secondary)]">
                 Move across or select any orbiting capability around the core to explore advisory
@@ -404,7 +418,7 @@ export default function App() {
                 </p>
                 <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink)] [text-wrap:balance]">
                   Trusted across{' '}
-                  <em className="font-normal italic text-[var(--accent)]">
+                  <em className="text-prism font-normal italic">
                     {content.clients.length} global
                   </em>{' '}
                   enterprises &amp; institutions.
@@ -432,15 +446,16 @@ export default function App() {
               </p>
               <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink)] [text-wrap:balance]">
                 From civil law &amp; systems to{' '}
-                <em className="font-normal italic text-[var(--accent)]">global</em> transformation.
+                <em className="text-prism font-normal italic">global</em> transformation.
               </h2>
             </div>
 
             <div className="relative space-y-5 pl-6 md:pl-10">
-              {/* Vertical luminous timeline spine */}
+              {/* Vertical luminous chromatic timeline spine */}
               <div
                 aria-hidden="true"
-                className="absolute bottom-4 left-2 top-4 w-px bg-[var(--border-strong)] md:left-3"
+                className="absolute bottom-4 left-2 top-4 w-[2px] rounded-full opacity-70 md:left-3"
+                style={{ backgroundImage: 'var(--prism-grad)' }}
               />
 
               {content.experience.map((item) => {
@@ -450,14 +465,14 @@ export default function App() {
                     {/* Orbit node marker */}
                     <span
                       aria-hidden="true"
-                      className={`absolute -left-[22px] top-8 h-3 w-3 rounded-full border-2 transition-colors md:-left-[34px] ${
+                      className={`absolute -left-[22px] top-8 h-3.5 w-3.5 rounded-full border-2 transition-all md:-left-[34px] ${
                         expanded
-                          ? 'border-[var(--accent)] bg-[var(--accent)]'
-                          : 'border-[var(--border-strong)] bg-[var(--bg)]'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] shadow-[0_0_0_4px_var(--accent-soft)]'
+                          : 'border-[var(--accent-2)] bg-[var(--bg)]'
                       }`}
                     />
 
-                    <div className="glass-plane overflow-hidden rounded-2xl transition-colors hover:border-[var(--accent)]">
+                    <SpotlightCard className="glass-plane overflow-hidden rounded-2xl transition-colors hover:border-[var(--border-strong)]">
                       <button
                         type="button"
                         onClick={() => setExpandedRoleId(expanded ? '' : item.id)}
@@ -518,7 +533,7 @@ export default function App() {
                           </p>
                         </div>
                       )}
-                    </div>
+                    </SpotlightCard>
                   </div>
                 );
               })}
@@ -538,7 +553,7 @@ export default function App() {
               </p>
               <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink)] [text-wrap:balance]">
                 Verified mastery, honors &amp;{' '}
-                <em className="font-normal italic text-[var(--accent)]">continuous</em> learning.
+                <em className="text-prism font-normal italic">continuous</em> learning.
               </h2>
             </div>
 
@@ -557,24 +572,25 @@ export default function App() {
             id="contact"
             className="mx-auto max-w-[1280px] border-t border-[var(--border)] px-6 py-20 md:px-10 md:py-28"
           >
-            <div className="glass-plane grid grid-cols-1 gap-10 rounded-3xl p-8 md:p-12 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-7">
-                <p className="font-mono-tabular text-[12px] text-[var(--accent)]">05. Connect</p>
-                <h2 className="mt-3 font-display text-[clamp(2.35rem,4.5vw,3.9rem)] font-medium leading-[1.04] tracking-tight text-[var(--ink)] [text-wrap:balance]">
-                  {profile.ctaTitle}
-                </h2>
-                <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
-                  {profile.ctaSubtitle}
-                </p>
+            <div className="prism-frame">
+              <SpotlightCard className="glass-plane grid grid-cols-1 gap-10 rounded-[1.56rem] p-8 md:p-12 lg:grid-cols-12 lg:items-end">
+                <div className="lg:col-span-7">
+                  <p className="font-mono-tabular text-[12px] text-[var(--accent)]">05. Connect</p>
+                  <h2 className="mt-3 font-display text-[clamp(2.35rem,4.5vw,3.9rem)] font-medium leading-[1.04] tracking-tight text-[var(--ink)] [text-wrap:balance]">
+                    {profile.ctaTitle}
+                  </h2>
+                  <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
+                    {profile.ctaSubtitle}
+                  </p>
 
-                <div className="no-print mt-8 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setInquiryOpen(true)}
-                    className="min-h-[44px] cursor-pointer rounded-full bg-[var(--accent)] px-6 py-2.5 text-[14px] font-medium text-[var(--accent-ink)] whitespace-nowrap shadow-sm hover:bg-[var(--accent-hover)]"
-                  >
-                    Schedule Briefing
-                  </button>
+                  <div className="no-print mt-8 flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setInquiryOpen(true)}
+                      className="prism-btn min-h-[44px] cursor-pointer rounded-full px-6 py-2.5 text-[14px] font-medium whitespace-nowrap"
+                    >
+                      Schedule Briefing
+                    </button>
                   <button
                     type="button"
                     onClick={() => window.print()}
@@ -680,6 +696,7 @@ export default function App() {
                   </a>
                 </div>
               </div>
+              </SpotlightCard>
             </div>
           </section>
         </main>

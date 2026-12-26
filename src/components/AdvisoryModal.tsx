@@ -1,13 +1,14 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { Check, Copy, X } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import type { ProfileData } from '../data/portfolioData';
 
 interface AdvisoryModalProps {
+  profile: ProfileData;
   open: boolean;
   onClose: () => void;
 }
 
-export function AdvisoryModal({ open, onClose }: AdvisoryModalProps) {
+export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
   const [name, setName] = useState('');
   const [organization, setOrganization] = useState('');
   const [email, setEmail] = useState('');
@@ -97,10 +98,10 @@ export function AdvisoryModal({ open, onClose }: AdvisoryModalProps) {
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--border)] pb-5 text-[13px] text-[var(--ink-secondary)]">
           <button
             type="button"
-            onClick={() => handleCopy('email', PROFILE.email)}
+            onClick={() => handleCopy('email', profile.email)}
             className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
           >
-            <span className="font-mono-tabular">{PROFILE.email}</span>
+            <span className="font-mono-tabular">{profile.email}</span>
             {copiedKey === 'email' ? (
               <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
             ) : (
@@ -110,18 +111,20 @@ export function AdvisoryModal({ open, onClose }: AdvisoryModalProps) {
           <span aria-hidden="true" className="hidden text-[var(--border-strong)] sm:inline">
             ·
           </span>
-          <button
-            type="button"
-            onClick={() => handleCopy('phone-pl', PROFILE.phones[0].number)}
-            className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
-          >
-            <span className="font-mono-tabular">{PROFILE.phones[0].number}</span>
-            {copiedKey === 'phone-pl' ? (
-              <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
-            )}
-          </button>
+          {profile.phones[0] && (
+            <button
+              type="button"
+              onClick={() => handleCopy('phone-pl', profile.phones[0].number)}
+              className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+            >
+              <span className="font-mono-tabular">{profile.phones[0].number}</span>
+              {copiedKey === 'phone-pl' ? (
+                <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
 
         {submitted ? (
@@ -136,11 +139,11 @@ export function AdvisoryModal({ open, onClose }: AdvisoryModalProps) {
               Thank you, {name}. Your brief regarding{' '}
               <span className="font-medium text-[var(--ink)]">{topic}</span> is ready to send via
               your email client or directly to{' '}
-              <span className="font-mono-tabular">{PROFILE.email}</span>.
+              <span className="font-mono-tabular">{profile.email}</span>.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <a
-                href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(
+                href={`mailto:${profile.email}?subject=${encodeURIComponent(
                   `Advisory Inquiry: ${topic} — ${organization || name}`
                 )}&body=${encodeURIComponent(
                   `Name: ${name}\nOrganization: ${organization}\nEmail: ${email}\n\n${message}`

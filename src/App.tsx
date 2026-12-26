@@ -5,31 +5,30 @@ import {
   Check,
   ChevronDown,
   Copy,
+  PenLine,
   Printer,
 } from 'lucide-react';
 import {
-  CASE_STUDIES,
-  CERTIFICATIONS,
+  DEFAULT_CONTENT,
   EDITIONS,
-  EXPERIENCE,
-  IMPACT_METRICS,
-  INDUSTRIES,
-  PROFILE,
-  SKILL_GROUPS,
-  TESTIMONIALS,
+  resolveAssetUrl,
   type CaseStudy,
   type EditionId,
+  type PortfolioContent,
 } from './data/portfolioData';
 import { Header } from './components/Header';
 import { ResilientImage } from './components/ResilientImage';
 import { ArchitectureExplorer } from './components/ArchitectureExplorer';
 import { CaseStudyDrawer } from './components/CaseStudyDrawer';
 import { AdvisoryModal } from './components/AdvisoryModal';
+import { OwnerEditorDrawer } from './components/OwnerEditorDrawer';
 
 const CASE_FILTERS = ['All', 'Cloud', 'Transformation', 'Governance', 'AI & Data'] as const;
 type CaseFilter = (typeof CASE_FILTERS)[number];
 
 const EDITION_STORAGE_KEY = 'sak-mineral-edition';
+const CONTENT_STORAGE_KEY = 'sak-monograph-content-v1';
+const OWNER_SESSION_KEY = 'sak-monograph-owner';
 
 function getInitialEdition(): EditionId {
   try {
@@ -43,13 +42,65 @@ function getInitialEdition(): EditionId {
   return 'mineral';
 }
 
+function getInitialContent(): { data: PortfolioContent; hasDraft: boolean } {
+  try {
+    const saved = window.localStorage.getItem(CONTENT_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved) as PortfolioContent;
+      if (parsed && parsed.profile && Array.isArray(parsed.caseStudies)) {
+        return { data: parsed, hasDraft: true };
+      }
+    }
+  } catch {
+    // Ignore storage/parse errors
+  }
+  return { data: DEFAULT_CONTENT, hasDraft: false };
+}
+
+function checkInitialOwnerMode(): boolean {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('edit') === '1' || window.location.hash.toLowerCase() === '#admin') {
+      window.sessionStorage.setItem(OWNER_SESSION_KEY, '1');
+      // Clean ?edit=1 or #admin out of address bar so it isn't accidentally shared
+      if (params.get('edit') === '1') {
+        params.delete('edit');
+        const nextQuery = params.toString();
+        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${
+          window.location.hash.toLowerCase() === '#admin' ? '' : window.location.hash
+        }`;
+        window.history.replaceState({}, '', nextUrl);
+      } else if (window.location.hash.toLowerCase() === '#admin') {
+        window.history.replaceState(
+          {},
+          '',
+          `${window.location.pathname}${window.location.search}`
+        );
+      }
+      return true;
+    }
+    return window.sessionStorage.getItem(OWNER_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const [edition, setEdition] = useState<EditionId>(getInitialEdition);
+  const [contentState, setContentState] = useState(getInitialContent);
+  const [ownerMode, setOwnerMode] = useState<boolean>(checkInitialOwnerMode);
+  const [editorOpen, setEditorOpen] = useState<boolean>(false);
+
   const [activeFilter, setActiveFilter] = useState<CaseFilter>('All');
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
-  const [expandedRoleId, setExpandedRoleId] = useState<string>(EXPERIENCE[0].id);
+  const [expandedRoleId, setExpandedRoleId] = useState<string>(
+    () => getInitialContent().data.experience[0]?.id ?? ''
+  );
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [copiedContact, setCopiedContact] = useState<string | null>(null);
+
+  const content = contentState.data;
+  const profile = content.profile;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-edition', edition);
@@ -60,26 +111,79 @@ export default function App() {
     }
   }, [edition]);
 
+  // Hidden keyboard shortcut: Ctrl/Cmd + Shift + E toggles Owner Mode
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setOwnerMode((prev) => {
+          const next = !prev;
+          try {
+            if (next) {
+              window.sessionStorage.setItem(OWNER_SESSION_KEY, '1');
+            } else {
+              window.sessionStorage.removeItem(OWNER_SESSION_KEY);
+              setEditorOpen(false);
+            }
+          } catch {
+            // Ignore storage errors
+          }
+          return next;
+        });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleUpdateContent = useCallback((next: PortfolioContent) => {
+    setContentState({ data: next, hasDraft: true });
+    try {
+      window.localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  const handleResetContent = useCallback(() => {
+    setContentState({ data: DEFAULT_CONTENT, hasDraft: false });
+    try {
+      window.localStorage.removeItem(CONTENT_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const handleLockOwner = useCallback(() => {
+    setEditorOpen(false);
+    setOwnerMode(false);
+    try {
+      window.sessionStorage.removeItem(OWNER_SESSION_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const filteredCases =
     activeFilter === 'All'
-      ? CASE_STUDIES
-      : CASE_STUDIES.filter((item) => item.category === activeFilter);
+      ? content.caseStudies
+      : content.caseStudies.filter((item) => item.category === activeFilter);
 
   const selectedCase: CaseStudy | null =
-    CASE_STUDIES.find((item) => item.id === selectedCaseId) ?? null;
+    content.caseStudies.find((item) => item.id === selectedCaseId) ?? null;
 
   const handleNavigateCase = useCallback(
     (direction: 'prev' | 'next') => {
       if (!selectedCaseId) return;
-      const idx = CASE_STUDIES.findIndex((item) => item.id === selectedCaseId);
+      const idx = content.caseStudies.findIndex((item) => item.id === selectedCaseId);
       if (idx === -1) return;
       const nextIdx =
         direction === 'next'
-          ? (idx + 1) % CASE_STUDIES.length
-          : (idx - 1 + CASE_STUDIES.length) % CASE_STUDIES.length;
-      setSelectedCaseId(CASE_STUDIES[nextIdx].id);
+          ? (idx + 1) % content.caseStudies.length
+          : (idx - 1 + content.caseStudies.length) % content.caseStudies.length;
+      setSelectedCaseId(content.caseStudies[nextIdx].id);
     },
-    [selectedCaseId]
+    [selectedCaseId, content.caseStudies]
   );
 
   const handleCopy = async (key: string, text: string) => {
@@ -102,32 +206,33 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <Header onOpenInquiry={() => setInquiryOpen(true)} />
+      <Header brandName={profile.name} onOpenInquiry={() => setInquiryOpen(true)} />
 
       <main>
         {/* ================================================================
             HERO: Asymmetric Split Survey Plate
-            Left: Editorial serif display + lead + actions + edition switcher
-            Right: Full-height architectural atrium plate
             ================================================================ */}
-        <section id="practice" className="mx-auto max-w-[1280px] px-6 pb-16 pt-12 md:px-10 md:pb-20 md:pt-16">
+        <section
+          id="practice"
+          className="mx-auto max-w-[1280px] px-6 pb-16 pt-12 md:px-10 md:pb-20 md:pt-16"
+        >
           <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Typographic Column */}
             <div className="flex flex-col justify-between lg:col-span-7">
               <div>
                 <p className="text-[13px] font-medium text-[var(--ink-muted)]">
-                  <span>{PROFILE.role}</span>
+                  <span>{profile.role}</span>
                 </p>
 
                 <h1 className="mt-6 font-display text-[clamp(2.75rem,5.2vw,4.65rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
-                  {PROFILE.headlineLead}{' '}
+                  {profile.headlineLead}{' '}
                   <em className="font-normal italic text-[var(--accent)]">
-                    {PROFILE.headlineEmphasis}
+                    {profile.headlineEmphasis}
                   </em>
                 </h1>
 
                 <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.72] text-[var(--ink-secondary)]">
-                  {PROFILE.summary}
+                  {profile.summary}
                 </p>
 
                 <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -151,14 +256,14 @@ export default function App() {
               {/* Quiet Editorial Metadata & Live Material Edition Switcher */}
               <div className="mt-12 flex flex-col justify-between gap-6 border-t border-[var(--border)] pt-6 sm:flex-row sm:items-end">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--ink-muted)]">
-                  <span>{PROFILE.location}</span>
+                  <span>{profile.location}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{PROFILE.experienceYears}</span>
+                  <span className="tabular-nums">{profile.experienceYears}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{PROFILE.focus}</span>
+                  <span>{profile.focus}</span>
                 </div>
 
-                {/* Live Bespoke Material Edition Switcher (3 never-before-used themes) */}
+                {/* Live Bespoke Material Edition Switcher */}
                 <div className="no-print flex flex-col gap-2 sm:items-end">
                   <span className="text-[11px] font-medium text-[var(--ink-muted)]">
                     Color Edition
@@ -206,7 +311,7 @@ export default function App() {
                 style={{ boxShadow: 'var(--shadow-plate)' }}
               >
                 <ResilientImage
-                  src={PROFILE.heroImage}
+                  src={resolveAssetUrl(profile.heroImage)}
                   alt="Monumental pale limestone architectural atrium bathed in overcast daylight"
                   fallbackTitle="Mineral Monograph"
                   className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
@@ -220,21 +325,21 @@ export default function App() {
                 />
                 <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-4 text-white">
                   <div className="text-[12px] leading-snug opacity-90">
-                    <p className="font-medium">{PROFILE.handle}</p>
+                    <p className="font-medium">{profile.handle}</p>
                     <p className="opacity-80">Monograph Edition · Europe</p>
                   </div>
                   <span className="font-display text-2xl font-medium italic tracking-wide">
-                    {PROFILE.initials}
+                    {profile.initials}
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Full-width 4-Column Quantified Impact Strip directly below hero split */}
+          {/* Full-width 4-Column Quantified Impact Strip */}
           <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-8 border-y border-[var(--border)] py-8 md:mt-16 lg:grid-cols-4">
-            {IMPACT_METRICS.map((metric) => (
-              <div key={metric.label} className="flex flex-col">
+            {content.impactMetrics.map((metric, idx) => (
+              <div key={`${metric.label}-${idx}`} className="flex flex-col">
                 <span className="font-display text-[clamp(2rem,3.4vw,3rem)] font-medium leading-none tracking-tight text-[var(--ink)] tabular-nums">
                   {metric.value}
                 </span>
@@ -248,25 +353,26 @@ export default function App() {
         </section>
 
         {/* Quiet Editorial Marquee Divider */}
-        <div
-          className="marquee-wrapper overflow-hidden border-y border-[var(--border)] bg-[var(--bg-subtle)] py-4"
-          aria-hidden="true"
-        >
-          <div className="marquee-track flex items-center gap-10">
-            {[...PROFILE.marquee, ...PROFILE.marquee].map((phrase, idx) => (
-              <div key={`${phrase}-${idx}`} className="flex items-center gap-10">
-                <span className="font-display text-xl italic text-[var(--ink-secondary)] whitespace-nowrap">
-                  {phrase}
-                </span>
-                <span className="h-1 w-1 rounded-full bg-[var(--accent)] opacity-70" />
-              </div>
-            ))}
+        {profile.marquee.length > 0 && (
+          <div
+            className="marquee-wrapper overflow-hidden border-y border-[var(--border)] bg-[var(--bg-subtle)] py-4"
+            aria-hidden="true"
+          >
+            <div className="marquee-track flex items-center gap-10">
+              {[...profile.marquee, ...profile.marquee].map((phrase, idx) => (
+                <div key={`${phrase}-${idx}`} className="flex items-center gap-10">
+                  <span className="font-display text-xl italic text-[var(--ink-secondary)] whitespace-nowrap">
+                    {phrase}
+                  </span>
+                  <span className="h-1 w-1 rounded-full bg-[var(--accent)] opacity-70" />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* ================================================================
             01. TRANSFORMATION ARCHITECTURE EXPLORER
-            Interactive Exploded Isometric Diagram + Technical Fluency Grid
             ================================================================ */}
         <section
           id="architecture"
@@ -288,12 +394,15 @@ export default function App() {
           </div>
 
           <div className="mt-12">
-            <ArchitectureExplorer onSelectCase={(id) => setSelectedCaseId(id)} />
+            <ArchitectureExplorer
+              layers={content.architectureLayers}
+              onSelectCase={(id) => setSelectedCaseId(id)}
+            />
           </div>
 
           {/* 3-Column Unboxed Technical Fluency Matrix */}
           <div className="mt-16 grid grid-cols-1 gap-10 border-t border-[var(--border)] pt-12 md:grid-cols-3">
-            {SKILL_GROUPS.map((group) => (
+            {content.skillGroups.map((group) => (
               <div key={group.title}>
                 <h3 className="text-[14px] font-semibold text-[var(--ink)]">{group.title}</h3>
                 <p className="mt-3.5 text-[14px] leading-[1.9] text-[var(--ink-secondary)]">
@@ -305,8 +414,7 @@ export default function App() {
         </section>
 
         {/* ================================================================
-            02. SELECTED MANDATES (CASE STUDY MONOGRAPH PLATES)
-            Filterable architectural plates opening CaseStudyDrawer
+            02. SELECTED MANDATES
             ================================================================ */}
         <section
           id="cases"
@@ -365,7 +473,7 @@ export default function App() {
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--plate-tint)]">
                       <ResilientImage
-                        src={study.image}
+                        src={resolveAssetUrl(study.image)}
                         alt={study.imageAlt}
                         fallbackTitle={study.client}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -424,12 +532,8 @@ export default function App() {
 
         {/* ================================================================
             03. CAREER TRAJECTORY LEDGER
-            Expandable horizontal hairline rows with tabular dates
             ================================================================ */}
-        <section
-          id="trajectory"
-          className="border-t border-[var(--border)] py-20 md:py-24"
-        >
+        <section id="trajectory" className="border-t border-[var(--border)] py-20 md:py-24">
           <div className="mx-auto max-w-[1280px] px-6 md:px-10">
             <div className="grid grid-cols-1 gap-6 pb-10 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
@@ -449,7 +553,7 @@ export default function App() {
             </div>
 
             <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-              {EXPERIENCE.map((item) => {
+              {content.experience.map((item) => {
                 const isExpanded = item.id === expandedRoleId;
                 return (
                   <div key={item.id} className="transition-colors duration-150">
@@ -522,7 +626,6 @@ export default function App() {
 
         {/* ================================================================
             04. CREDENTIALS & EXECUTIVE COUNSEL
-            Testimonials + Unboxed Certifications Ledger + Industries Band
             ================================================================ */}
         <section
           id="credentials"
@@ -541,9 +644,9 @@ export default function App() {
 
             {/* 3-Column Executive Testimonials */}
             <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-              {TESTIMONIALS.map((item) => (
+              {content.testimonials.map((item, idx) => (
                 <figure
-                  key={item.name}
+                  key={`${item.name}-${idx}`}
                   className="flex flex-col justify-between border border-[var(--border)] bg-[var(--surface)] p-7"
                 >
                   <blockquote className="font-display text-[1.38rem] font-normal italic leading-[1.45] text-[var(--ink)]">
@@ -559,17 +662,19 @@ export default function App() {
               ))}
             </div>
 
-            {/* 6-Item Certifications Ledger */}
+            {/* Certifications Ledger */}
             <div className="mt-16 border-t border-[var(--border)] pt-12">
               <h3 className="text-[14px] font-semibold text-[var(--ink)]">
                 Professional Accreditations &amp; Certifications
               </h3>
               <div className="mt-6 grid grid-cols-1 divide-y divide-[var(--border)] border-y border-[var(--border)] md:grid-cols-2 md:divide-y-0">
-                {CERTIFICATIONS.map((cert, idx) => (
+                {content.certifications.map((cert, idx) => (
                   <div
-                    key={cert.name}
+                    key={`${cert.code}-${cert.name}-${idx}`}
                     className={`flex items-baseline justify-between gap-4 py-5 ${
-                      idx < CERTIFICATIONS.length - 2 ? 'md:border-b md:border-[var(--border)]' : ''
+                      idx < content.certifications.length - 2
+                        ? 'md:border-b md:border-[var(--border)]'
+                        : ''
                     } ${idx % 2 === 0 ? 'md:pr-10' : 'md:border-l md:border-[var(--border)] md:pl-10'}`}
                   >
                     <div className="flex items-baseline gap-4 min-w-0">
@@ -595,7 +700,7 @@ export default function App() {
                 Sectors Advised
               </span>
               <p className="text-[14px] leading-[1.7] text-[var(--ink-secondary)] sm:text-right">
-                {INDUSTRIES.join(' · ')}
+                {content.industries.join(' · ')}
               </p>
             </div>
           </div>
@@ -603,12 +708,8 @@ export default function App() {
 
         {/* ================================================================
             05. ADVISORY INQUIRY BAND
-            Clean typographic CTA + copyable direct contacts + Print Dossier
             ================================================================ */}
-        <section
-          id="contact"
-          className="border-t border-[var(--border)] py-20 md:py-24"
-        >
+        <section id="contact" className="border-t border-[var(--border)] py-20 md:py-24">
           <div className="mx-auto max-w-[1280px] px-6 md:px-10">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
@@ -616,10 +717,10 @@ export default function App() {
                   05. Advisory Inquiry
                 </p>
                 <h2 className="mt-3 font-display text-[clamp(2.35rem,4.4vw,3.85rem)] font-medium leading-[1.04] tracking-tight text-[var(--ink)] [text-wrap:balance]">
-                  {PROFILE.ctaTitle}
+                  {profile.ctaTitle}
                 </h2>
                 <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
-                  {PROFILE.ctaSubtitle}
+                  {profile.ctaSubtitle}
                 </p>
                 <div className="no-print mt-8 flex flex-wrap items-center gap-4">
                   <button
@@ -646,15 +747,15 @@ export default function App() {
                   <div>
                     <p className="text-[12px] text-[var(--ink-muted)]">Direct Email</p>
                     <a
-                      href={`mailto:${PROFILE.email}`}
+                      href={`mailto:${profile.email}`}
                       className="font-mono-tabular text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
                     >
-                      {PROFILE.email}
+                      {profile.email}
                     </a>
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleCopy('footer-email', PROFILE.email)}
+                    onClick={() => handleCopy('footer-email', profile.email)}
                     aria-label="Copy email address"
                     className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-[var(--border)] px-3 text-[12px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
@@ -672,11 +773,11 @@ export default function App() {
                   </button>
                 </div>
 
-                {PROFILE.phones.map((phone) => {
+                {profile.phones.map((phone) => {
                   const copyKey = `phone-${phone.region}`;
                   return (
                     <div
-                      key={phone.region}
+                      key={`${phone.region}-${phone.number}`}
                       className="flex items-center justify-between gap-4 py-4"
                     >
                       <div>
@@ -715,7 +816,7 @@ export default function App() {
 
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4 text-[13px] font-medium">
                   <a
-                    href={PROFILE.linkedin}
+                    href={profile.linkedin}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
@@ -724,7 +825,7 @@ export default function App() {
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                   <a
-                    href={PROFILE.github}
+                    href={profile.github}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
@@ -733,12 +834,12 @@ export default function App() {
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                   <a
-                    href={PROFILE.website}
+                    href={profile.website}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
                   >
-                    <span>{PROFILE.handle}</span>
+                    <span>{profile.handle}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -752,7 +853,7 @@ export default function App() {
       <footer className="border-t border-[var(--border)] bg-[var(--bg-subtle)]/50">
         <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-4 px-6 py-8 text-[13px] text-[var(--ink-muted)] sm:flex-row sm:items-center md:px-10">
           <p>
-            © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.handle}
+            © {new Date().getFullYear()} {profile.name} · {profile.handle}
           </p>
 
           <div className="no-print flex flex-wrap items-center gap-5">
@@ -792,7 +893,35 @@ export default function App() {
       />
 
       {/* Advisory Inquiry Modal */}
-      <AdvisoryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} />
+      <AdvisoryModal
+        profile={profile}
+        open={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+      />
+
+      {/* Hidden Owner-Only Edit Control (NEVER rendered for regular viewers) */}
+      {ownerMode && (
+        <>
+          <button
+            type="button"
+            onClick={() => setEditorOpen(true)}
+            className="no-print animate-fade-in fixed bottom-5 right-5 z-40 inline-flex min-h-[42px] cursor-pointer items-center gap-2 border border-[var(--accent)] bg-[var(--surface)] px-4 py-2 text-[13px] font-medium text-[var(--accent)] shadow-lg transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+          >
+            <PenLine className="h-4 w-4" aria-hidden="true" />
+            <span>{contentState.hasDraft ? 'Edit Page · Draft' : 'Edit Page'}</span>
+          </button>
+
+          <OwnerEditorDrawer
+            open={editorOpen}
+            content={content}
+            hasUnsavedDraft={contentState.hasDraft}
+            onChange={handleUpdateContent}
+            onReset={handleResetContent}
+            onClose={() => setEditorOpen(false)}
+            onLockOwner={handleLockOwner}
+          />
+        </>
+      )}
     </div>
   );
 }

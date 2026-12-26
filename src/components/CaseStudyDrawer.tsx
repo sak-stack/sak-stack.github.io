@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import type { CaseStudy } from '../data/portfolioData';
+import { resolveAssetUrl, type CaseStudy } from '../data/portfolioData';
 import { ResilientImage } from './ResilientImage';
 
 interface CaseStudyDrawerProps {
@@ -74,7 +74,7 @@ export function CaseStudyDrawer({
         {/* Visual Plate */}
         <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--plate-tint)]">
           <ResilientImage
-            src={study.image}
+            src={resolveAssetUrl(study.image)}
             alt={study.imageAlt}
             fallbackTitle={study.client}
             className="h-full w-full object-cover"

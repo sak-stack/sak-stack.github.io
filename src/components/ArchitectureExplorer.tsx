@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { ARCHITECTURE_LAYERS } from '../data/portfolioData';
+import type { ArchitectureLayer } from '../data/portfolioData';
 
 interface ArchitectureExplorerProps {
+  layers: ArchitectureLayer[];
   onSelectCase: (caseId: string) => void;
 }
 
-export function ArchitectureExplorer({ onSelectCase }: ArchitectureExplorerProps) {
-  const [activeId, setActiveId] = useState<string>(ARCHITECTURE_LAYERS[0].id);
+export function ArchitectureExplorer({ layers, onSelectCase }: ArchitectureExplorerProps) {
+  const [activeId, setActiveId] = useState<string>(layers[0]?.id ?? '');
   const activeLayer =
-    ARCHITECTURE_LAYERS.find((layer) => layer.id === activeId) ?? ARCHITECTURE_LAYERS[0];
+    layers.find((layer) => layer.id === activeId) ?? layers[0];
+
+  if (!activeLayer) return null;
 
   // Top-to-bottom isometric plane vertical anchor positions inside SVG viewBox
   const planePositions: Record<string, number> = {
@@ -47,7 +50,7 @@ export function ArchitectureExplorer({ onSelectCase }: ArchitectureExplorerProps
             </g>
 
             {/* Render planes from bottom (cloud) to top (strategy) so overlaps stay faithful */}
-            {[...ARCHITECTURE_LAYERS].reverse().map((layer) => {
+            {[...layers].reverse().map((layer) => {
               const isActive = layer.id === activeLayer.id;
               const y = planePositions[layer.id];
               const lift = isActive ? -10 : 0;
@@ -151,7 +154,7 @@ export function ArchitectureExplorer({ onSelectCase }: ArchitectureExplorerProps
           role="tablist"
           aria-label="Architecture layers"
         >
-          {ARCHITECTURE_LAYERS.map((layer) => {
+          {layers.map((layer) => {
             const isActive = layer.id === activeLayer.id;
             return (
               <button

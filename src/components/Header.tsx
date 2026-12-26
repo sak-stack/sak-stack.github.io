@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
 
 interface HeaderProps {
+  brandName: string;
   onOpenInquiry: () => void;
 }
 
@@ -14,7 +14,7 @@ const NAV_LINKS = [
   { href: '#credentials', label: 'Credentials' },
 ];
 
-export function Header({ onOpenInquiry }: HeaderProps) {
+export function Header({ brandName, onOpenInquiry }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -47,7 +47,7 @@ export function Header({ onOpenInquiry }: HeaderProps) {
           href="#top"
           className="font-display text-xl font-semibold tracking-tight text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--accent)]"
         >
-          {PROFILE.name}
+          {brandName}
         </a>
 
         {/* Zone 2: 5 concise single-line text navigation links */}

@@ -22,6 +22,7 @@ import { CredentialsVault } from './components/CredentialsVault';
 import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
 import { SpotlightCard } from './components/SpotlightCard';
+import { AvatarGuide } from './components/AvatarGuide';
 
 const EDITION_STORAGE_KEY = 'sak-prismatic-edition';
 const CONTENT_STORAGE_KEY = 'sak-prismatic-content-v2';
@@ -766,6 +767,15 @@ export default function App() {
           </div>
         </footer>
       </div>
+
+      {/* Walking Portrait Guide */}
+      <AvatarGuide
+        avatarUrl={avatarUrl}
+        initials={profile.initials}
+        name={profile.name}
+        clientCount={content.clients.length}
+        onOpenInquiry={() => setInquiryOpen(true)}
+      />
 
       {/* Direct Advisory Dialog */}
       <AdvisoryModal

@@ -3,7 +3,6 @@ import {
   ArrowUp,
   ArrowUpRight,
   Check,
-  ChevronDown,
   Copy,
   FileText,
   Moon,
@@ -19,6 +18,7 @@ import { Header } from './components/Header';
 import { InlineText } from './components/InlineText';
 import { RecognitionSection } from './components/RecognitionSection';
 import { ClientDirectory } from './components/ClientDirectory';
+import { CareerMilestoneVision } from './components/CareerMilestoneVision';
 import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
 
@@ -81,9 +81,6 @@ export default function App() {
   const [ownerMode, setOwnerMode] = useState<boolean>(checkInitialOwnerMode);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editorTab, setEditorTab] = useState<EditorTab>('profile');
-  const [expandedCareerId, setExpandedCareerId] = useState<string>(
-    () => getInitialContent().data.career[0]?.id ?? ''
-  );
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -419,70 +416,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-            {content.career.map((item) => {
-              const expanded = expandedCareerId === item.id;
-              return (
-                <div key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => setExpandedCareerId(expanded ? '' : item.id)}
-                    aria-expanded={expanded}
-                    className="grid w-full cursor-pointer grid-cols-1 gap-2 py-6 text-left transition-colors hover:bg-[var(--bg-subtle)]/60 md:grid-cols-12 md:items-baseline md:gap-8 md:px-2"
-                  >
-                    <span className="font-mono-tabular text-[12.5px] text-[var(--ink-muted)] md:col-span-2">
-                      {item.period}
-                    </span>
-                    <div className="md:col-span-6">
-                      <h3 className="font-display text-[1.75rem] font-medium leading-tight text-[var(--ink)]">
-                        {item.company}
-                      </h3>
-                      <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
-                        {item.role}
-                      </p>
-                    </div>
-                    <span className="text-[13px] text-[var(--ink-muted)] md:col-span-3 md:text-right">
-                      {item.location}
-                    </span>
-                    <div className="flex md:col-span-1 md:justify-end">
-                      <ChevronDown
-                        className={`h-4 w-4 text-[var(--ink-muted)] transition-transform duration-200 ${
-                          expanded ? 'rotate-180 text-[var(--accent)]' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </button>
-
-                  {expanded && (
-                    <div className="animate-fade-in grid grid-cols-1 gap-4 pb-8 pt-1 md:grid-cols-12 md:gap-8 md:px-2">
-                      <div className="hidden md:col-span-2 md:block" />
-                      <div className="md:col-span-9">
-                        <p className="max-w-[66ch] text-[14.5px] leading-[1.75] text-[var(--ink-secondary)]">
-                          {item.summary}
-                        </p>
-                        {item.highlights.length > 0 && (
-                          <ul className="mt-4 space-y-2">
-                            {item.highlights.map((h) => (
-                              <li
-                                key={h}
-                                className="flex items-baseline gap-3 text-[14px] leading-[1.68] text-[var(--ink-secondary)]"
-                              >
-                                <span aria-hidden="true" className="text-[var(--rule-bronze)]">
-                                  —
-                                </span>
-                                <span>{h}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <CareerMilestoneVision career={content.career} />
         </section>
 
         {/* ================================================================

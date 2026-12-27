@@ -502,7 +502,7 @@ export default function App() {
                 02. Career Journey
               </p>
               <h2 className="mt-2 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
-                Two decades across Europe, India &amp; the Middle East.
+                Two and half decades across Asia, Europe, Middle East, US.
               </h2>
             </div>
             {ownerMode && (

@@ -41,6 +41,11 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
     if (saved) {
       const parsed = JSON.parse(saved) as ExecutiveContent;
       if (parsed?.profile && Array.isArray(parsed.career) && Array.isArray(parsed.mandates)) {
+        if (Array.isArray(parsed.clients)) {
+          parsed.clients = parsed.clients.map((c) =>
+            (c.sector as string) === 'Oil & Gas' ? { ...c, sector: 'Energy & Industry' } : c
+          );
+        }
         return { data: parsed, hasDraft: true };
       }
     }

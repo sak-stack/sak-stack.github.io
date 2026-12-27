@@ -76,7 +76,6 @@ export type ClientSector =
   | 'Banking & Insurance'
   | 'Aviation & Logistics'
   | 'Energy & Industry'
-  | 'Oil & Gas'
   | 'Telecom & Media'
   | 'Consumer & Retail'
   | 'Healthcare & Life Sciences';

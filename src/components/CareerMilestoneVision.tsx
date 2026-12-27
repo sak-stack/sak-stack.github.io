@@ -176,46 +176,6 @@ export function CareerMilestoneVision({ career }: CareerMilestoneVisionProps) {
           )}
         </div>
       </article>
-
-      {/* ================================================================
-          QUIET REVERSE-CHRONOLOGICAL QUICK INDEX (Most Recent First)
-          ================================================================ */}
-      <div className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-        {career.map((item) => {
-          const idxInTimeline = timeline.findIndex((t) => t.id === item.id);
-          const isSelected = idxInTimeline === safeIndex;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveIndex(idxInTimeline)}
-              className={`group flex cursor-pointer flex-col items-start border-b py-4 text-left transition-colors ${
-                isSelected
-                  ? 'border-[var(--accent)]'
-                  : 'border-[var(--border)] hover:border-[var(--border-strong)]'
-              }`}
-            >
-              <div className="flex w-full items-baseline justify-between gap-3">
-                <span
-                  className={`font-display text-[1.35rem] font-medium leading-tight transition-colors ${
-                    isSelected
-                      ? 'text-[var(--accent)]'
-                      : 'text-[var(--ink)] group-hover:text-[var(--accent)]'
-                  }`}
-                >
-                  {item.company}
-                </span>
-                <span className="font-mono-tabular shrink-0 text-[11px] text-[var(--ink-muted)]">
-                  {item.period}
-                </span>
-              </div>
-              <span className="mt-1 text-[12px] text-[var(--ink-muted)] truncate w-full">
-                {item.location}
-              </span>
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }

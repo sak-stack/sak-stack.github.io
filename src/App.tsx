@@ -5,7 +5,6 @@ import {
   Check,
   ChevronDown,
   Copy,
-  FileText,
   Moon,
   PenLine,
   Printer,
@@ -274,17 +273,6 @@ export default function App() {
                 >
                   Schedule a Briefing
                 </button>
-                {profile.briefPdfUrl && (
-                  <a
-                    href={profile.briefPdfUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 border-b border-[var(--border-strong)] pb-0.5 text-[14px] font-medium text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    <FileText className="h-4 w-4 text-[var(--ink-muted)]" aria-hidden="true" />
-                    <span>Executive Brief (PDF)</span>
-                  </a>
-                )}
               </div>
             </div>
 
@@ -746,17 +734,6 @@ export default function App() {
                   <span>GitHub</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
-                {profile.briefPdfUrl && (
-                  <a
-                    href={profile.briefPdfUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
-                  >
-                    <span>Executive Brief</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
               </div>
             </div>
           </div>

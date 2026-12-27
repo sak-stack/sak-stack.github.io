@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, FileText, Mail, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, X } from 'lucide-react';
 import type { ProfileData } from '../data/portfolioData';
 
 interface AdvisoryModalProps {
@@ -146,17 +146,6 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
             <Mail className="h-4 w-4" aria-hidden="true" />
             <span>Send Email</span>
           </a>
-          {profile.briefPdfUrl && (
-            <a
-              href={profile.briefPdfUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-sm border border-[var(--border-strong)] px-4 py-2.5 text-[13px] font-medium text-[var(--ink)] whitespace-nowrap transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              <span>Executive Brief PDF</span>
-            </a>
-          )}
           <a
             href={profile.linkedin}
             target="_blank"

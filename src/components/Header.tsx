@@ -52,11 +52,11 @@ export function Header({ brandName, motionEnabled = true }: HeaderProps) {
           : 'border-b border-transparent bg-[var(--bg)]'
       }`}
     >
-      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-8 px-6 md:px-10">
+      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 sm:gap-8 px-6 md:px-10">
         {/* Zone 1: Single text element wordmark */}
         <a
           href="#top"
-          className="font-display text-[1.45rem] font-medium tracking-[-0.01em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--accent)]"
+          className="font-display text-[1.35rem] sm:text-[1.65rem] md:text-[1.95rem] font-medium leading-none tracking-[-0.01em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--accent)]"
         >
           {brandName}
         </a>

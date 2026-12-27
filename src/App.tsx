@@ -290,7 +290,7 @@ export default function App() {
 
             {/* Right Column: Curated Editorial Portrait Plate */}
             <figure className="lg:col-span-5 lg:justify-self-end">
-              <div className="w-full max-w-[360px] overflow-hidden border border-[var(--border)] bg-[var(--surface)] p-3">
+              <div className="w-full max-w-[260px] overflow-hidden">
                 <div className="aspect-square w-full overflow-hidden bg-[var(--bg-subtle)]">
                   {profile.avatarUrl && !avatarFailed ? (
                     <img
@@ -308,10 +308,6 @@ export default function App() {
                     </div>
                   )}
                 </div>
-                <figcaption className="flex items-baseline justify-between gap-4 pt-3 text-[12px] text-[var(--ink-muted)]">
-                  <span className="font-medium text-[var(--ink)]">{profile.name}</span>
-                  <span className="whitespace-nowrap">{profile.location}</span>
-                </figcaption>
               </div>
               <HeroSketchSpot enabled={motionEnabled} />
             </figure>

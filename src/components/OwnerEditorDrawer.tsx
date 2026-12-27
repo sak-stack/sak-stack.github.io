@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   Download,
+  GripVertical,
   Lock,
   Plus,
   RotateCcw,
@@ -78,6 +79,8 @@ export function OwnerEditorDrawer({
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [newClientName, setNewClientName] = useState('');
   const [newClientSector, setNewClientSector] = useState<ClientSector>('Banking & Insurance');
+  const [dragClientIdx, setDragClientIdx] = useState<number | null>(null);
+  const [dropClientIdx, setDropClientIdx] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -1020,31 +1023,134 @@ export function OwnerEditorDrawer({
                   <span>Add</span>
                 </button>
               </div>
+              <p className="text-[11.5px] text-[var(--ink-muted)]">
+                Drag any row by its handle (or use the arrows) to reorder clients. Changes update the
+                directory immediately.
+              </p>
               <div className="divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
-                {content.clients.map((client, idx) => (
-                  <div
-                    key={`${client.name}-${idx}`}
-                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-medium text-[var(--ink)]">{client.name}</span>
-                      <span className="ml-2 text-[11px] text-[var(--ink-muted)]">{client.sector}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
+                {content.clients.map((client, idx) => {
+                  const isDragging = dragClientIdx === idx;
+                  const isDropTarget = dropClientIdx === idx && dragClientIdx !== null && dragClientIdx !== idx;
+                  const dropAbove = isDropTarget && dragClientIdx > idx;
+                  const dropBelow = isDropTarget && dragClientIdx < idx;
+
+                  return (
+                    <div
+                      key={`${client.name}-${idx}`}
+                      draggable
+                      onDragStart={(e) => {
+                        setDragClientIdx(idx);
+                        e.dataTransfer.effectAllowed = 'move';
+                        try {
+                          e.dataTransfer.setData('text/plain', String(idx));
+                        } catch {
+                          // Ignore browsers blocking setData
+                        }
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dropClientIdx !== idx) {
+                          setDropClientIdx(idx);
+                        }
+                      }}
+                      onDragLeave={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                          if (dropClientIdx === idx) setDropClientIdx(null);
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const fromIdx = dragClientIdx;
+                        setDragClientIdx(null);
+                        setDropClientIdx(null);
+                        if (fromIdx === null || fromIdx === idx) return;
                         onChange({
                           ...content,
-                          clients: content.clients.filter((_, i) => i !== idx),
-                        })
-                      }
-                      aria-label={`Remove ${client.name}`}
-                      className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
+                          clients: moveItem(content.clients, fromIdx, idx),
+                        });
+                      }}
+                      onDragEnd={() => {
+                        setDragClientIdx(null);
+                        setDropClientIdx(null);
+                      }}
+                      className={`group flex items-center justify-between gap-2 px-3 py-2 text-[13px] transition-colors ${
+                        isDragging
+                          ? 'bg-[var(--bg-subtle)] opacity-45'
+                          : 'hover:bg-[var(--surface-hover)]'
+                      } ${
+                        dropAbove
+                          ? 'border-t-2 border-t-[var(--accent)]'
+                          : dropBelow
+                            ? 'border-b-2 border-b-[var(--accent)]'
+                            : ''
+                      }`}
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                ))}
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          title="Drag to reorder"
+                          aria-label={`Drag to reorder ${client.name}`}
+                          className="inline-flex h-7 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)] active:cursor-grabbing"
+                        >
+                          <GripVertical className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 truncate">
+                          <span className="font-medium text-[var(--ink)]">{client.name}</span>
+                          <span className="ml-2 text-[11px] text-[var(--ink-muted)]">
+                            {client.sector}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <div className="flex items-center rounded-sm border border-[var(--border)]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...content,
+                                clients: moveItem(content.clients, idx, idx - 1),
+                              })
+                            }
+                            disabled={idx === 0}
+                            aria-label={`Move ${client.name} up`}
+                            title="Move up"
+                            className="inline-flex h-7 w-6 cursor-pointer items-center justify-center text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...content,
+                                clients: moveItem(content.clients, idx, idx + 1),
+                              })
+                            }
+                            disabled={idx === content.clients.length - 1}
+                            aria-label={`Move ${client.name} down`}
+                            title="Move down"
+                            className="inline-flex h-7 w-6 cursor-pointer items-center justify-center border-l border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...content,
+                              clients: content.clients.filter((_, i) => i !== idx),
+                            })
+                          }
+                          aria-label={`Remove ${client.name}`}
+                          className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

@@ -8,6 +8,7 @@ import {
   Moon,
   PenLine,
   Printer,
+  Sparkles,
   Sun,
 } from 'lucide-react';
 import {
@@ -21,9 +22,19 @@ import { ClientDirectory } from './components/ClientDirectory';
 import { CareerMilestoneVision } from './components/CareerMilestoneVision';
 import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
+import {
+  CareerSketchSpot,
+  ContactSketchSpot,
+  HeroSketchSpot,
+  MandateSketchStrip,
+  MarginSketchLayer,
+  SignatureStroke,
+} from './components/SketchMotion';
+import { SketchTourGuide } from './components/SketchTourGuide';
 import { RichTextView } from './lib/richText';
 
 const THEME_STORAGE_KEY = 'sak-monograph-theme';
+const MOTION_STORAGE_KEY = 'sak-monograph-motion';
 const CONTENT_STORAGE_KEY = 'sak-boardroom-content-v3';
 const OWNER_SESSION_KEY = 'sak-monograph-owner';
 
@@ -32,6 +43,14 @@ function getInitialDark(): boolean {
     return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
   } catch {
     return false;
+  }
+}
+
+function getInitialMotion(): boolean {
+  try {
+    return window.localStorage.getItem(MOTION_STORAGE_KEY) !== 'off';
+  } catch {
+    return true;
   }
 }
 
@@ -83,6 +102,7 @@ function checkInitialOwnerMode(): boolean {
 
 export default function App() {
   const [dark, setDark] = useState<boolean>(getInitialDark);
+  const [motionEnabled, setMotionEnabled] = useState<boolean>(getInitialMotion);
   const [contentState, setContentState] = useState(getInitialContent);
   const [ownerMode, setOwnerMode] = useState<boolean>(checkInitialOwnerMode);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
@@ -103,6 +123,14 @@ export default function App() {
       // Ignore storage errors
     }
   }, [dark]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MOTION_STORAGE_KEY, motionEnabled ? 'on' : 'off');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [motionEnabled]);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -193,14 +221,19 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <Header brandName={profile.name} onOpenInquiry={() => setInquiryOpen(true)} />
+    <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <MarginSketchLayer enabled={motionEnabled} />
+      <Header
+        brandName={profile.name}
+        onOpenInquiry={() => setInquiryOpen(true)}
+        motionEnabled={motionEnabled}
+      />
 
-      <main className="mx-auto max-w-[1200px] px-6 md:px-10">
+      <main className="relative z-10 mx-auto max-w-[1200px] px-6 md:px-10">
         {/* ================================================================
             CHAPTER I — Executive Hero Split & Proof Strip
             ================================================================ */}
-        <section id="overview" className="pb-16 pt-12 md:pb-24 md:pt-20">
+        <section id="overview" className="scroll-mt-20 pb-16 pt-12 md:pb-24 md:pt-20">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
               <InlineText
@@ -275,11 +308,15 @@ export default function App() {
                   <span className="whitespace-nowrap">{profile.location}</span>
                 </figcaption>
               </div>
+              <HeroSketchSpot enabled={motionEnabled} />
             </figure>
           </div>
 
           {/* Full-Width 4-Column Proof Strip */}
-          <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-8 border-y border-[var(--border)] py-9 lg:grid-cols-4">
+          <div
+            id="proof-strip"
+            className="mt-16 grid scroll-mt-24 grid-cols-2 gap-x-8 gap-y-8 border-y border-[var(--border)] py-9 lg:grid-cols-4"
+          >
             {content.metrics.map((metric, idx) => (
               <div key={idx}>
                 <InlineText
@@ -307,7 +344,7 @@ export default function App() {
         {/* ================================================================
             CHAPTER II — Executive Summary & Institutional Dossier
             ================================================================ */}
-        <section className="py-16 md:py-24">
+        <section id="summary" className="scroll-mt-20 py-16 md:py-24">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
               <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
@@ -409,7 +446,7 @@ export default function App() {
         {/* ================================================================
             CHAPTER III — 01. Enterprise Consulting & Global Delivery Mandate
             ================================================================ */}
-        <section id="mandate" className="border-t border-[var(--border)] py-16 md:py-24">
+        <section id="mandate" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
@@ -432,6 +469,8 @@ export default function App() {
               </button>
             )}
           </div>
+
+          <MandateSketchStrip enabled={motionEnabled} />
 
           <div className="grid grid-cols-1 gap-x-12 gap-y-0 border-t border-[var(--border)] md:grid-cols-2">
             {content.mandates.map((item) => (
@@ -457,7 +496,7 @@ export default function App() {
         {/* ================================================================
             CHAPTER IV — 02. Career Journey (2000 — Present)
             ================================================================ */}
-        <section id="career" className="border-t border-[var(--border)] py-16 md:py-24">
+        <section id="career" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
           <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
@@ -479,6 +518,7 @@ export default function App() {
                 Edit career journey
               </button>
             )}
+            {!ownerMode && <CareerSketchSpot enabled={motionEnabled} />}
           </div>
 
           <CareerMilestoneVision career={content.career} />
@@ -487,7 +527,7 @@ export default function App() {
         {/* ================================================================
             CHAPTER V — 03. Selected Honors, Certifications & Academics
             ================================================================ */}
-        <section id="recognition" className="border-t border-[var(--border)] py-16 md:py-24">
+        <section id="recognition" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
@@ -521,7 +561,7 @@ export default function App() {
         {/* ================================================================
             CHAPTER VI — 04. Global Client Universe
             ================================================================ */}
-        <section id="clients" className="border-t border-[var(--border)] py-16 md:py-24">
+        <section id="clients" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
@@ -543,19 +583,25 @@ export default function App() {
         {/* ================================================================
             CLOSING — Direct Executive Contact
             ================================================================ */}
-        <section id="contact" className="border-t border-[var(--border)] py-16 md:py-24">
+        <section id="contact" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
-                05. Correspondence
-              </p>
-              <h2 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
-                {profile.ctaTitle}
-              </h2>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                    05. Correspondence
+                  </p>
+                  <h2 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
+                    {profile.ctaTitle}
+                  </h2>
+                </div>
+                <ContactSketchSpot enabled={motionEnabled} />
+              </div>
               <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
                 {profile.ctaSubtitle}
               </p>
-              <div className="no-print mt-8 flex flex-wrap items-center gap-5">
+              <SignatureStroke initials={profile.initials} enabled={motionEnabled} />
+              <div className="no-print mt-7 flex flex-wrap items-center gap-5">
                 <button
                   type="button"
                   onClick={() => setInquiryOpen(true)}
@@ -680,6 +726,19 @@ export default function App() {
           <div className="no-print flex items-center gap-5">
             <button
               type="button"
+              onClick={() => setMotionEnabled((prev) => !prev)}
+              aria-pressed={motionEnabled}
+              aria-label={motionEnabled ? 'Turn off sketch motion' : 'Turn on sketch motion'}
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+            >
+              <Sparkles
+                className={`h-3.5 w-3.5 ${motionEnabled ? 'text-[var(--accent)]' : 'opacity-50'}`}
+                aria-hidden="true"
+              />
+              <span>{motionEnabled ? 'Motion On' : 'Motion Off'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setDark((prev) => !prev)}
               aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
               className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink)]"
@@ -703,6 +762,12 @@ export default function App() {
         profile={profile}
         open={inquiryOpen}
         onClose={() => setInquiryOpen(false)}
+      />
+
+      <SketchTourGuide
+        content={content}
+        enabled={motionEnabled}
+        ownerMode={ownerMode}
       />
 
       {/* Hidden Owner-Only Inline + Drawer Edit Mode (Ctrl/Cmd+Shift+E or ?edit=1 or #admin) */}

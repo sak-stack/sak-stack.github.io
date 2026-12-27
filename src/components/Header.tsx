@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { HeaderScrollWalker } from './SketchMotion';
 
 interface HeaderProps {
   brandName: string;
   onOpenInquiry: () => void;
+  motionEnabled?: boolean;
 }
 
 const NAV_LINKS = [
-  { href: '#overview', label: 'Overview' },
   { href: '#mandate', label: 'Mandate' },
   { href: '#career', label: 'Career' },
   { href: '#recognition', label: 'Recognition' },
   { href: '#clients', label: 'Clients' },
 ];
 
-export function Header({ brandName, onOpenInquiry }: HeaderProps) {
+export function Header({ brandName, onOpenInquiry, motionEnabled = true }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -105,6 +106,7 @@ export function Header({ brandName, onOpenInquiry }: HeaderProps) {
           transition: 'opacity 180ms ease',
         }}
       />
+      <HeaderScrollWalker progress={progress} scrolled={scrolled} enabled={motionEnabled} />
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (

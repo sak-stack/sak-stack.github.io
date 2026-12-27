@@ -232,6 +232,235 @@
   animation: modal-rise 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* ==========================================================================
+   MINIMALIST INK-LINE MOTION VIGNETTES
+   Calm, GPU-composited motion-picture keyframes on alabaster & obsidian paper.
+   ========================================================================== */
+
+@keyframes sketch-bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+@keyframes sketch-stride-bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -2.5px, 0); }
+}
+
+@keyframes sketch-leg-front {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes sketch-leg-back {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes sketch-wave {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-14deg); }
+  70% { transform: rotate(8deg); }
+}
+
+@keyframes sketch-walk-across {
+  0% { transform: translate3d(-44px, 0, 0); }
+  100% { transform: translate3d(calc(100vw + 44px), 0, 0); }
+}
+
+@keyframes sketch-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(10px, -12px, 0) rotate(2deg); }
+}
+
+@keyframes sketch-drift-reverse {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-9px, 11px, 0); }
+}
+
+@keyframes sketch-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sketch-pulse-rays {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes sketch-dash-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -32; }
+}
+
+@keyframes sketch-flag-wave {
+  0%, 100% { transform: skewY(0deg); }
+  50% { transform: skewY(-7deg); }
+}
+
+.sketch-bob-slow {
+  animation: sketch-bob 4.4s ease-in-out infinite;
+}
+
+.sketch-bob-fast {
+  animation: sketch-bob 2.8s ease-in-out infinite;
+}
+
+.sketch-stride-bob {
+  animation: sketch-stride-bob 0.6s ease-in-out infinite;
+}
+
+.sketch-leg-front {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: sketch-leg-front 0.6s ease-in-out infinite;
+}
+
+.sketch-leg-back {
+  transform-box: fill-box;
+  transform-origin: 100% 0%;
+  animation: sketch-leg-back 0.6s ease-in-out infinite;
+}
+
+.sketch-arm-front {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: sketch-leg-back 0.6s ease-in-out infinite;
+}
+
+.sketch-arm-back {
+  transform-box: fill-box;
+  transform-origin: 100% 0%;
+  animation: sketch-leg-front 0.6s ease-in-out infinite;
+}
+
+.sketch-wave {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: sketch-wave 3.2s ease-in-out infinite;
+}
+
+.sketch-walk-across {
+  animation: sketch-walk-across 26s linear infinite;
+}
+
+.sketch-drift-slow {
+  animation: sketch-drift 9s ease-in-out infinite;
+}
+
+.sketch-drift-reverse {
+  animation: sketch-drift-reverse 11s ease-in-out infinite;
+}
+
+.sketch-spin-slow {
+  animation: sketch-spin-slow 28s linear infinite;
+}
+
+.sketch-pulse-rays {
+  animation: sketch-pulse-rays 2.4s ease-in-out infinite;
+}
+
+.sketch-dash-flow {
+  animation: sketch-dash-flow 3.6s linear infinite;
+}
+
+.sketch-flag-wave {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: sketch-flag-wave 2.2s ease-in-out infinite;
+}
+
+@keyframes tour-char-leap {
+  0% { transform: translate3d(0, 0, 0) scale(1, 0.92); }
+  32% { transform: translate3d(0, -28px, 0) scale(0.95, 1.07) rotate(-7deg); }
+  62% { transform: translate3d(0, -10px, 0) scale(1.03, 0.97) rotate(4deg); }
+  82% { transform: translate3d(0, 2px, 0) scale(1.05, 0.94); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+}
+
+@keyframes tour-arc-fade {
+  0% { opacity: 0; stroke-dashoffset: 32; }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+@keyframes tour-spotlight-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(140, 109, 63, 0);
+    outline: 1px solid rgba(140, 109, 63, 0);
+    outline-offset: 10px;
+  }
+  25% {
+    box-shadow: 0 0 0 10px rgba(140, 109, 63, 0.08);
+    outline: 1px solid rgba(140, 109, 63, 0.55);
+    outline-offset: 10px;
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(140, 109, 63, 0);
+    outline: 1px solid rgba(140, 109, 63, 0);
+    outline-offset: 14px;
+  }
+}
+
+.tour-char-leap {
+  transform-origin: center bottom;
+  animation: tour-char-leap 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tour-char-idle {
+  animation: sketch-bob 3.8s ease-in-out infinite;
+}
+
+.tour-arc-fade {
+  animation: tour-arc-fade 680ms ease-out forwards;
+}
+
+.tour-spotlight-active {
+  border-radius: 0.25rem;
+  animation: tour-spotlight-pulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tour-flight-trace {
+  0% { opacity: 0; stroke-dashoffset: 360; }
+  20% { opacity: 0.72; }
+  75% { opacity: 0.55; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+@keyframes tour-spark-burst {
+  0% { opacity: 0; transform: scale(0.7); }
+  35% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes signature-draw {
+  0% { stroke-dashoffset: 340; opacity: 0.25; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.tour-flight-trace {
+  stroke-dasharray: 8 9;
+  animation: tour-flight-trace 880ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tour-spark-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tour-spark-burst 640ms ease-out forwards;
+}
+
+.signature-draw {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  animation: signature-draw 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.signature-draw-delay {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: signature-draw 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

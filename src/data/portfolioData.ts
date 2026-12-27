@@ -55,6 +55,8 @@ export interface HonorItem {
   issuer: string;
   period: string;
   detail: string;
+  url?: string;
+  linkLabel?: string;
 }
 
 export interface CertificationItem {

@@ -17,7 +17,26 @@ const ALLOWED_TAGS = new Set([
   'li',
   'blockquote',
   'span',
+  'a',
 ]);
+
+export function safeHref(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/')) return trimmed;
+  if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) return trimmed;
+  if (/^www\./i.test(trimmed)) return `https://${trimmed}`;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 const BLOCK_TAGS = new Set(['p', 'div', 'ul', 'ol', 'li', 'blockquote']);
 
@@ -130,6 +149,21 @@ function sanitizeNode(node: Node, outDoc: Document): Node | null {
     cleanEl.setAttribute('style', cssText);
   }
 
+  if (normalizedTag === 'a') {
+    const valid = safeHref(el.getAttribute('href'));
+    if (!valid) {
+      const frag = outDoc.createDocumentFragment();
+      for (const child of Array.from(el.childNodes)) {
+        const cleaned = sanitizeNode(child, outDoc);
+        if (cleaned) frag.appendChild(cleaned);
+      }
+      return frag;
+    }
+    cleanEl.setAttribute('href', valid);
+    cleanEl.setAttribute('target', '_blank');
+    cleanEl.setAttribute('rel', 'noopener noreferrer');
+  }
+
   for (const child of Array.from(el.childNodes)) {
     const cleaned = sanitizeNode(child, outDoc);
     if (cleaned) cleanEl.appendChild(cleaned);
@@ -200,6 +234,18 @@ function domNodeToReact(node: Node, key: string): ReactNode {
   const props: Record<string, unknown> = { key };
   if (Object.keys(styleMap).length > 0) {
     props.style = styleMapToReact(styleMap);
+  }
+
+  if (normalizedTag === 'a') {
+    const valid = safeHref(el.getAttribute('href'));
+    if (!valid) {
+      return createElement(Fragment, { key }, ...children);
+    }
+    props.href = valid;
+    if (!valid.startsWith('mailto:')) {
+      props.target = '_blank';
+      props.rel = 'noopener noreferrer';
+    }
   }
 
   return createElement(normalizedTag, props, ...children);

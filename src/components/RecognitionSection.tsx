@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import type { CertificationItem, EducationItem, HonorItem } from '../data/portfolioData';
-import { RichTextView } from '../lib/richText';
+import { RichTextView, safeHref } from '../lib/richText';
 
 interface RecognitionSectionProps {
   honors: HonorItem[];
@@ -60,28 +61,54 @@ export function RecognitionSection({
       {/* Selected Honors Ledger */}
       {tab === 'honors' && (
         <div className="animate-fade-in divide-y divide-[var(--border)] border-b border-[var(--border)]">
-          {honors.map((item, idx) => (
-            <div
-              key={`${item.award}-${idx}`}
-              className="grid grid-cols-1 gap-3 py-6 md:grid-cols-12 md:items-baseline md:gap-8"
-            >
-              <div className="font-mono-tabular text-[12px] text-[var(--ink-muted)] md:col-span-2">
-                {item.period}
+          {honors.map((item, idx) => {
+            const href = safeHref(item.url);
+            return (
+              <div
+                key={`${item.award}-${idx}`}
+                className="grid grid-cols-1 gap-3 py-6 md:grid-cols-12 md:items-baseline md:gap-8"
+              >
+                <div className="font-mono-tabular text-[12px] text-[var(--ink-muted)] md:col-span-2">
+                  {item.period}
+                </div>
+                <div className="md:col-span-6">
+                  <h3 className="font-display text-[1.6rem] font-medium leading-snug text-[var(--ink)]">
+                    {href ? (
+                      <a
+                        href={href}
+                        target={href.startsWith('mailto:') ? undefined : '_blank'}
+                        rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                        className="inline-flex items-baseline gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      >
+                        <span>{item.award}</span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 self-center text-[var(--accent)]" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      item.award
+                    )}
+                  </h3>
+                  <RichTextView
+                    value={item.detail}
+                    className="mt-1.5 max-w-[60ch] text-[14px] leading-[1.65] text-[var(--ink-secondary)]"
+                  />
+                  {href && (
+                    <a
+                      href={href}
+                      target={href.startsWith('mailto:') ? undefined : '_blank'}
+                      rel={href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                      className="mt-2.5 inline-flex items-center gap-1 border-b border-[var(--border-strong)] pb-0.5 text-[12.5px] font-medium text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+                    >
+                      <span>{item.linkLabel?.trim() || 'View reference'}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+                <div className="text-[13px] text-[var(--ink-muted)] md:col-span-4 md:text-right">
+                  {item.issuer}
+                </div>
               </div>
-              <div className="md:col-span-6">
-                <h3 className="font-display text-[1.6rem] font-medium leading-snug text-[var(--ink)]">
-                  {item.award}
-                </h3>
-                <RichTextView
-                  value={item.detail}
-                  className="mt-1.5 max-w-[60ch] text-[14px] leading-[1.65] text-[var(--ink-secondary)]"
-                />
-              </div>
-              <div className="text-[13px] text-[var(--ink-muted)] md:col-span-4 md:text-right">
-                {item.issuer}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

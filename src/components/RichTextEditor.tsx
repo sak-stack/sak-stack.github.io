@@ -8,6 +8,7 @@ import {
   IndentDecrease,
   IndentIncrease,
   Italic,
+  Link2,
   List,
   ListOrdered,
   Quote,
@@ -16,11 +17,13 @@ import {
   Strikethrough,
   Underline,
   Undo2,
+  Unlink,
   WrapText,
 } from 'lucide-react';
 import {
   extractPlainText,
   plainOrHtmlToEditorHtml,
+  safeHref,
   sanitizeRichHtml,
 } from '../lib/richText';
 
@@ -108,8 +111,12 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const lastEmittedRef = useRef<string>('');
+  const savedRangeRef = useRef<Range | null>(null);
   const [wrapText, setWrapText] = useState<boolean>(() => detectInitialWrap(value));
   const [lineHeight, setLineHeight] = useState<string>(() => detectInitialLineHeight(value));
+  const [linkBarOpen, setLinkBarOpen] = useState(false);
+  const [linkInput, setLinkInput] = useState('');
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [toolbar, setToolbar] = useState<ToolbarState>({
     bold: false,
     italic: false,
@@ -289,6 +296,65 @@ export function RichTextEditor({
     emitChange(wrapText, next);
   };
 
+  const openLinkBar = () => {
+    const el = editorRef.current;
+    if (!el) return;
+    setLinkError(null);
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && el.contains(sel.anchorNode)) {
+      savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+      const node =
+        sel.anchorNode?.nodeType === Node.ELEMENT_NODE
+          ? (sel.anchorNode as HTMLElement)
+          : sel.anchorNode?.parentElement;
+      const existingAnchor = node?.closest('a');
+      setLinkInput(existingAnchor?.getAttribute('href') ?? '');
+    } else {
+      savedRangeRef.current = null;
+      setLinkInput('');
+    }
+    setLinkBarOpen((prev) => !prev);
+  };
+
+  const applyLink = () => {
+    const el = editorRef.current;
+    if (!el) return;
+    const valid = safeHref(linkInput);
+    if (!valid) {
+      setLinkError('Enter a valid https://, http://, or mailto: address.');
+      return;
+    }
+
+    el.focus();
+    const sel = window.getSelection();
+    if (savedRangeRef.current && sel) {
+      sel.removeAllRanges();
+      sel.addRange(savedRangeRef.current);
+    }
+
+    if (sel && sel.isCollapsed) {
+      // No text selected — insert the URL itself as clickable text
+      const anchor = document.createElement('a');
+      anchor.href = valid;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.textContent = linkInput.trim();
+      if (savedRangeRef.current) {
+        savedRangeRef.current.insertNode(anchor);
+      } else {
+        el.appendChild(anchor);
+      }
+    } else {
+      document.execCommand('createLink', false, valid);
+    }
+
+    setLinkBarOpen(false);
+    setLinkInput('');
+    setLinkError(null);
+    savedRangeRef.current = null;
+    emitChange();
+  };
+
   const stats = useMemo(() => {
     const plain = extractPlainText(value);
     const words = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
@@ -457,12 +523,73 @@ export function RichTextEditor({
           )}
 
           <ToolbarButton
+            active={linkBarOpen}
+            title="Insert or edit link"
+            onClick={openLinkBar}
+          >
+            <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton
+            title="Remove link"
+            onClick={() => runCommand('unlink')}
+          >
+            <Unlink className="h-3.5 w-3.5" aria-hidden="true" />
+          </ToolbarButton>
+
+          <ToolbarButton
             title="Clear formatting"
             onClick={() => runCommand('removeFormat')}
           >
             <RemoveFormatting className="h-3.5 w-3.5" aria-hidden="true" />
           </ToolbarButton>
         </div>
+
+        {/* Inline Hyperlink Composer Bar */}
+        {linkBarOpen && (
+          <div className="space-y-1.5 border-b border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="url"
+                value={linkInput}
+                onChange={(e) => {
+                  setLinkInput(e.target.value);
+                  if (linkError) setLinkError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyLink();
+                  } else if (e.key === 'Escape') {
+                    setLinkBarOpen(false);
+                    setLinkError(null);
+                  }
+                }}
+                placeholder="https://example.com"
+                aria-label="Hyperlink URL"
+                className="min-w-[180px] flex-1 rounded-sm border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[12px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                autoFocus
+              />
+              <button
+                type="button"
+                onClick={applyLink}
+                className="cursor-pointer rounded-sm bg-[var(--accent)] px-3 py-1 text-[11px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+              >
+                Apply
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLinkBarOpen(false);
+                  setLinkError(null);
+                }}
+                className="cursor-pointer rounded-sm border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)]"
+              >
+                Cancel
+              </button>
+            </div>
+            {linkError && <p className="text-[11px] text-red-600">{linkError}</p>}
+          </div>
+        )}
 
         {/* Editing Surface */}
         <div

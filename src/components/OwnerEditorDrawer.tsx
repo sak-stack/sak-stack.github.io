@@ -746,6 +746,36 @@ export function OwnerEditorDrawer({
                       onChange({ ...content, honors: next });
                     }}
                   />
+                  <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-12">
+                    <div className="sm:col-span-8">
+                      <label className={LABEL_CLASS}>Hyperlink URL (optional)</label>
+                      <input
+                        type="url"
+                        className={INPUT_CLASS}
+                        placeholder="https://example.com/award-citation"
+                        value={h.url ?? ''}
+                        onChange={(e) => {
+                          const next = [...content.honors];
+                          next[idx] = { ...next[idx], url: e.target.value };
+                          onChange({ ...content, honors: next });
+                        }}
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <label className={LABEL_CLASS}>Link label</label>
+                      <input
+                        type="text"
+                        className={INPUT_CLASS}
+                        placeholder="View reference"
+                        value={h.linkLabel ?? ''}
+                        onChange={(e) => {
+                          const next = [...content.honors];
+                          next[idx] = { ...next[idx], linkLabel: e.target.value };
+                          onChange({ ...content, honors: next });
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>

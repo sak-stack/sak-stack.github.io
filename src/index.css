@@ -145,6 +145,18 @@
   text-underline-offset: 3px;
 }
 
+.rich-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
+  transition: text-decoration-color 160ms ease, opacity 160ms ease;
+}
+
+.rich-prose a:hover {
+  text-decoration-color: var(--accent);
+}
+
 .rich-prose p[style*="justify"],
 .rich-prose div[style*="justify"],
 .rich-prose li[style*="justify"] {

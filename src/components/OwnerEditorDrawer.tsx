@@ -26,6 +26,7 @@ import {
   type MandateItem,
 } from '../data/portfolioData';
 import { RichTextEditor } from './RichTextEditor';
+import { arrayToBulletHtml } from '../lib/richText';
 
 export type EditorTab =
   | 'profile'
@@ -688,104 +689,21 @@ export function OwnerEditorDrawer({
                       onChange({ ...content, career: next });
                     }}
                   />
-                  <div className="space-y-2 border-t border-[var(--border)] pt-3">
-                    <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-medium text-[var(--ink-muted)]">
-                        Highlights ({item.highlights.length})
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const next = [...content.career];
-                          next[idx] = {
-                            ...next[idx],
-                            highlights: [...next[idx].highlights, ''],
-                          };
-                          onChange({ ...content, career: next });
-                        }}
-                        className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm border border-[var(--accent)] px-2 text-[11px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-                      >
-                        <Plus className="h-3 w-3" aria-hidden="true" />
-                        <span>Add Highlight</span>
-                      </button>
-                    </div>
-                    {item.highlights.length === 0 ? (
-                      <p className="text-[11.5px] text-[var(--ink-muted)]">
-                        No highlights yet. Click “Add Highlight” to add a bullet.
-                      </p>
-                    ) : (
-                      <div className="space-y-2">
-                        {item.highlights.map((highlight, hIdx) => (
-                          <div key={hIdx} className="flex items-start gap-1.5">
-                            <textarea
-                              rows={2}
-                              className={`${INPUT_CLASS} flex-1 py-1.5 text-[12.5px] leading-snug`}
-                              placeholder={`Highlight ${hIdx + 1}…`}
-                              value={highlight}
-                              onChange={(e) => {
-                                const next = [...content.career];
-                                const nextHighlights = [...next[idx].highlights];
-                                nextHighlights[hIdx] = e.target.value;
-                                next[idx] = { ...next[idx], highlights: nextHighlights };
-                                onChange({ ...content, career: next });
-                              }}
-                            />
-                            <div className="flex shrink-0 flex-col gap-0.5 pt-0.5">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const next = [...content.career];
-                                  next[idx] = {
-                                    ...next[idx],
-                                    highlights: moveItem(next[idx].highlights, hIdx, hIdx - 1),
-                                  };
-                                  onChange({ ...content, career: next });
-                                }}
-                                disabled={hIdx === 0}
-                                aria-label={`Move highlight ${hIdx + 1} up`}
-                                title="Move up"
-                                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
-                              >
-                                <ArrowUp className="h-3 w-3" aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const next = [...content.career];
-                                  next[idx] = {
-                                    ...next[idx],
-                                    highlights: moveItem(next[idx].highlights, hIdx, hIdx + 1),
-                                  };
-                                  onChange({ ...content, career: next });
-                                }}
-                                disabled={hIdx === item.highlights.length - 1}
-                                aria-label={`Move highlight ${hIdx + 1} down`}
-                                title="Move down"
-                                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
-                              >
-                                <ArrowDown className="h-3 w-3" aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const next = [...content.career];
-                                  next[idx] = {
-                                    ...next[idx],
-                                    highlights: next[idx].highlights.filter((_, i) => i !== hIdx),
-                                  };
-                                  onChange({ ...content, career: next });
-                                }}
-                                aria-label={`Remove highlight ${hIdx + 1}`}
-                                title="Remove highlight"
-                                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm text-[var(--ink-muted)] hover:text-red-600"
-                              >
-                                <Trash2 className="h-3 w-3" aria-hidden="true" />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                  <div className="border-t border-[var(--border)] pt-3">
+                    <RichTextEditor
+                      label="Highlights"
+                      minRows={4}
+                      value={item.highlightsRich ?? arrayToBulletHtml(item.highlights)}
+                      placeholder="Add bullet points, bold metrics, justified prose, or links…"
+                      onChange={(nextHtml) => {
+                        const next = [...content.career];
+                        next[idx] = {
+                          ...next[idx],
+                          highlightsRich: nextHtml,
+                        };
+                        onChange({ ...content, career: next });
+                      }}
+                    />
                   </div>
                 </div>
               ))}

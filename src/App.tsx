@@ -225,7 +225,6 @@ export default function App() {
       <MarginSketchLayer enabled={motionEnabled} />
       <Header
         brandName={profile.name}
-        onOpenInquiry={() => setInquiryOpen(true)}
         motionEnabled={motionEnabled}
       />
 
@@ -524,11 +523,11 @@ export default function App() {
           <CareerMilestoneVision
             career={content.career}
             editable={ownerMode}
-            onUpdateHighlights={(careerId, nextHighlights) =>
+            onUpdateHighlightsRich={(careerId, nextHtml) =>
               updateContent({
                 ...content,
                 career: content.career.map((c) =>
-                  c.id === careerId ? { ...c, highlights: nextHighlights } : c
+                  c.id === careerId ? { ...c, highlightsRich: nextHtml } : c
                 ),
               })
             }

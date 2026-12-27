@@ -48,6 +48,7 @@ export interface CareerItem {
   location: string;
   summary: string;
   highlights: string[];
+  highlightsRich?: string;
 }
 
 export interface HonorItem {

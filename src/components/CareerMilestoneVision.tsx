@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CareerItem } from '../data/portfolioData';
-import { RichTextView } from '../lib/richText';
+import { arrayToBulletHtml, RichTextView } from '../lib/richText';
 import { InlineText } from './InlineText';
 
 interface CareerMilestoneVisionProps {
   career: CareerItem[];
   editable?: boolean;
-  onUpdateHighlights?: (careerId: string, nextHighlights: string[]) => void;
+  onUpdateHighlightsRich?: (careerId: string, nextHtml: string) => void;
 }
 
 export function CareerMilestoneVision({
   career,
   editable = false,
-  onUpdateHighlights,
+  onUpdateHighlightsRich,
 }: CareerMilestoneVisionProps) {
   // Reverse into chronological order (earliest -> present) for an upward milestone arc
   const timeline = useMemo(() => [...career].reverse(), [career]);
@@ -30,6 +30,11 @@ export function CareerMilestoneVision({
 
   const stepPrev = () => setActiveIndex((i) => Math.max(0, i - 1));
   const stepNext = () => setActiveIndex((i) => Math.min(timeline.length - 1, i + 1));
+
+  const consolidatedHighlights =
+    active.highlightsRich !== undefined
+      ? active.highlightsRich
+      : arrayToBulletHtml(active.highlights);
 
   return (
     <div className="space-y-12">
@@ -168,68 +173,19 @@ export function CareerMilestoneVision({
             className="mt-5 max-w-[64ch] text-[15px] leading-[1.78] text-[var(--ink-secondary)]"
           />
 
-          {(active.highlights.length > 0 || editable) && (
+          {(consolidatedHighlights || editable) && (
             <div className="mt-6 border-t border-[var(--border)] pt-5">
-              {active.highlights.length > 0 && (
-                <ul className="space-y-2.5">
-                  {active.highlights.map((h, hIdx) => (
-                    <li
-                      key={`${active.id}-h-${hIdx}`}
-                      className="flex items-baseline gap-3 text-[14px] leading-[1.68] text-[var(--ink-secondary)]"
-                    >
-                      <span aria-hidden="true" className="text-[var(--rule-bronze)]">
-                        —
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <InlineText
-                          as="span"
-                          value={h}
-                          editable={editable}
-                          title="Click to edit highlight"
-                          onSave={(nextVal) => {
-                            if (!onUpdateHighlights) return;
-                            const next = [...active.highlights];
-                            next[hIdx] = nextVal;
-                            onUpdateHighlights(active.id, next);
-                          }}
-                        />
-                      </div>
-                      {editable && onUpdateHighlights && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onUpdateHighlights(
-                              active.id,
-                              active.highlights.filter((_, i) => i !== hIdx)
-                            )
-                          }
-                          aria-label={`Remove highlight ${hIdx + 1}`}
-                          title="Remove highlight"
-                          className="no-print shrink-0 cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {editable && onUpdateHighlights && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onUpdateHighlights(active.id, [
-                      ...active.highlights,
-                      'New career highlight — click to edit.',
-                    ])
-                  }
-                  className="no-print mt-4 inline-flex cursor-pointer items-center gap-1 border-b border-[var(--accent)] pb-0.5 text-[12px] font-medium text-[var(--accent)]"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Add highlight</span>
-                </button>
-              )}
+              <InlineText
+                multiline
+                editable={editable}
+                value={consolidatedHighlights || '<ul><li>Click to add career highlights…</li></ul>'}
+                title="Click to edit highlights with rich text formatting"
+                onSave={(nextHtml) => {
+                  if (!onUpdateHighlightsRich) return;
+                  onUpdateHighlightsRich(active.id, nextHtml);
+                }}
+                className="text-[14px] leading-[1.72] text-[var(--ink-secondary)]"
+              />
             </div>
           )}
         </div>

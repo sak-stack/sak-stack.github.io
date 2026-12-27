@@ -4,7 +4,6 @@ import { HeaderScrollWalker } from './SketchMotion';
 
 interface HeaderProps {
   brandName: string;
-  onOpenInquiry: () => void;
   motionEnabled?: boolean;
 }
 
@@ -15,7 +14,7 @@ const NAV_LINKS = [
   { href: '#clients', label: 'Clients' },
 ];
 
-export function Header({ brandName, onOpenInquiry, motionEnabled = true }: HeaderProps) {
+export function Header({ brandName, motionEnabled = true }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -74,22 +73,14 @@ export function Header({ brandName, onOpenInquiry, motionEnabled = true }: Heade
           ))}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenInquiry}
-            className="hidden min-h-[38px] cursor-pointer items-center justify-center rounded-sm bg-[var(--accent)] px-5 py-2 text-[13px] font-medium text-[var(--accent-ink)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--accent-hover)] sm:inline-flex"
-          >
-            Inquire
-          </button>
-
+        {/* Mobile menu trigger */}
+        <div className="flex items-center lg:hidden shrink-0">
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -123,16 +114,6 @@ export function Header({ brandName, onOpenInquiry, motionEnabled = true }: Heade
               </a>
             ))}
           </nav>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenInquiry();
-            }}
-            className="mt-5 min-h-[44px] w-full cursor-pointer rounded-sm bg-[var(--accent)] px-5 py-3 text-[13px] font-medium text-[var(--accent-ink)]"
-          >
-            Inquire
-          </button>
         </div>
       )}
     </header>

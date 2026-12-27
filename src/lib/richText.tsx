@@ -204,6 +204,21 @@ export function plainOrHtmlToEditorHtml(value: string): string {
     .join('');
 }
 
+export function arrayToBulletHtml(items: string[]): string {
+  const clean = items.map((item) => item.trim()).filter(Boolean);
+  if (clean.length === 0) return '';
+  const listItems = clean
+    .map((item) => {
+      const escaped = item
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return `<li>${escaped}</li>`;
+    })
+    .join('');
+  return `<ul>${listItems}</ul>`;
+}
+
 function domNodeToReact(node: Node, key: string): ReactNode {
   if (node.nodeType === Node.TEXT_NODE) {
     return node.textContent;

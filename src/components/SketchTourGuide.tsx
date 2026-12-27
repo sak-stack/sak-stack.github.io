@@ -1,11 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Minimize2,
-  Pause,
-  Play,
-} from 'lucide-react';
 import type { ExecutiveContent } from '../data/portfolioData';
 
 type PoseId = 'scale' | 'read' | 'blueprint' | 'flag' | 'star' | 'globe' | 'wave';
@@ -265,15 +258,12 @@ export function SketchTourGuide({ content, enabled, ownerMode }: SketchTourGuide
   const [activeIdx, setActiveIdx] = useState(0);
   const [jumping, setJumping] = useState(false);
   const [flightArc, setFlightArc] = useState<FlightArc | null>(null);
-  const [autoPlay, setAutoPlay] = useState(false);
-  const [minimized, setMinimized] = useState(false);
   const [anchorY, setAnchorY] = useState(148);
   const [wideMargins, setWideMargins] = useState(false);
 
   const prevCoordsRef = useRef<{ x: number; y: number } | null>(null);
   const jumpTimerRef = useRef<number | null>(null);
   const arcTimerRef = useRef<number | null>(null);
-  const autoTimerRef = useRef<number | null>(null);
   const spotlightTimerRef = useRef<number | null>(null);
   const activeElementRef = useRef<HTMLElement | null>(null);
 
@@ -402,44 +392,22 @@ export function SketchTourGuide({ content, enabled, ownerMode }: SketchTourGuide
   }, [enabled, stops, activeIdx, anchorY, triggerJump, getStopX]);
 
   useEffect(() => {
-    if (!autoPlay) return;
-    const cancelOnManual = () => setAutoPlay(false);
-    window.addEventListener('wheel', cancelOnManual, { passive: true });
-    window.addEventListener('touchstart', cancelOnManual, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', cancelOnManual);
-      window.removeEventListener('touchstart', cancelOnManual);
-    };
-  }, [autoPlay]);
-
-  useEffect(() => {
-    if (!enabled || !autoPlay) return;
-    autoTimerRef.current = window.setTimeout(() => {
-      jumpToStop(activeIdx + 1);
-    }, 4200);
-    return () => {
-      if (autoTimerRef.current) window.clearTimeout(autoTimerRef.current);
-    };
-  }, [enabled, autoPlay, activeIdx, jumpToStop]);
-
-  useEffect(() => {
     return () => {
       if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
       if (arcTimerRef.current) window.clearTimeout(arcTimerRef.current);
-      if (autoTimerRef.current) window.clearTimeout(autoTimerRef.current);
       if (spotlightTimerRef.current) window.clearTimeout(spotlightTimerRef.current);
       activeElementRef.current?.classList.remove('tour-spotlight-active');
     };
   }, []);
 
-  if (!enabled || ownerMode) return null;
+  if (!enabled || ownerMode || !wideMargins) return null;
 
   const active = stops[activeIdx];
 
   return (
     <>
       {/* SPECIAL: Live cross-screen parabolic ink flight trail when leaping between stops */}
-      {wideMargins && !minimized && flightArc && (
+      {flightArc && (
         <svg
           key={flightArc.key}
           aria-hidden="true"
@@ -464,9 +432,8 @@ export function SketchTourGuide({ content, enabled, ownerMode }: SketchTourGuide
         </svg>
       )}
 
-      {/* 1. WIDE VIEWPORT: Free-leaping smooth-head stick figure with witty thought bubble */}
-      {wideMargins && !minimized && (
-        <div
+      {/* WIDE VIEWPORT: Free-leaping smooth-head stick figure with witty thought bubble */}
+      <div
           aria-hidden="true"
           className="no-print fixed z-30 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
@@ -506,103 +473,6 @@ export function SketchTourGuide({ content, enabled, ownerMode }: SketchTourGuide
               {String(activeIdx + 1).padStart(2, '0')} · {active.title}
             </span>
           </button>
-        </div>
-      )}
-
-      {/* 2. COMPACT INTERACTIVE HIGHLIGHT TOUR DOCK (bottom-left) */}
-      <div className="no-print fixed bottom-5 left-5 z-30">
-        {minimized ? (
-          <button
-            type="button"
-            onClick={() => setMinimized(false)}
-            aria-label="Open guided highlights tour"
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-sm border border-[var(--border-strong)] bg-[var(--surface)]/95 px-3 py-1.5 text-[12px] font-medium text-[var(--ink)] shadow-sm backdrop-blur-xs transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            <Play className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-            <span>Highlights</span>
-          </button>
-        ) : (
-          <div className="flex items-center gap-2.5 rounded-sm border border-[var(--border-strong)] bg-[var(--surface)]/95 px-2.5 py-1.5 shadow-sm backdrop-blur-xs">
-            {!wideMargins && (
-              <div className="-my-2 h-11 w-10 shrink-0 overflow-hidden">
-                <div className="origin-top-left scale-[0.5]">
-                  <StickCharacterPose pose={active.pose} jumping={jumping} />
-                </div>
-              </div>
-            )}
-
-            <div className="min-w-0 max-w-[165px] sm:max-w-[215px]">
-              <p className="truncate text-[11px] font-semibold text-[var(--ink)]">
-                <span className="mr-1 font-mono-tabular font-normal text-[var(--accent)]">
-                  {String(activeIdx + 1).padStart(2, '0')}/{String(stops.length).padStart(2, '0')}
-                </span>
-                {active.title}
-              </p>
-              <p className="truncate text-[10.5px] text-[var(--ink-muted)]">{active.note}</p>
-            </div>
-
-            <div className="flex items-center gap-0.5 border-l border-[var(--border)] pl-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoPlay(false);
-                  jumpToStop(activeIdx - 1);
-                }}
-                aria-label="Previous highlight"
-                title="Previous highlight"
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !autoPlay;
-                  setAutoPlay(next);
-                  if (next) jumpToStop(activeIdx + 1);
-                }}
-                aria-label={autoPlay ? 'Pause guided tour' : 'Play guided tour'}
-                title={autoPlay ? 'Pause auto-tour' : 'Auto-tour highlights'}
-                aria-pressed={autoPlay}
-                className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm transition-colors ${
-                  autoPlay
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                    : 'text-[var(--accent)] hover:bg-[var(--accent-soft)]'
-                }`}
-              >
-                {autoPlay ? (
-                  <Pause className="h-3 w-3" aria-hidden="true" />
-                ) : (
-                  <Play className="h-3 w-3" aria-hidden="true" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoPlay(false);
-                  jumpToStop(activeIdx + 1);
-                }}
-                aria-label="Next highlight"
-                title="Next highlight"
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)]"
-              >
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoPlay(false);
-                  setMinimized(true);
-                }}
-                aria-label="Minimize highlight tour"
-                title="Minimize"
-                className="inline-flex h-7 w-6 cursor-pointer items-center justify-center rounded-sm text-[var(--ink-muted)] hover:text-[var(--ink)]"
-              >
-                <Minimize2 className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </>
   );

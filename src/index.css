@@ -1,109 +1,52 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Playfair Display", Georgia, serif;
-  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 /* ==========================================================================
-   EXECUTIVE ATELIER — Crisp, Matte-Satin C-Suite Design System
-   Authoritative typography, opaque architectural cards, refined hairline
-   borders, and restrained motion suitable for boardroom audiences.
+   EXECUTIVE MONOGRAPH — Timeless Boardroom Design System
+   Museum-grade alabaster paper & obsidian dark mode with crisp hairline
+   rules, generous negative space, and disciplined 60-30-10 contrast.
    ========================================================================== */
 
-:root,
-[data-edition="opaline"] {
-  --bg: #f6f6f3;
-  --bg-subtle: #eeeee9;
+:root {
+  --bg: #f9f8f5;
+  --bg-subtle: #f1efe9;
   --surface: #ffffff;
-  --surface-solid: #ffffff;
-  --surface-hover: #fbfbfa;
-  --border: #dfe2e8;
-  --border-strong: #bfc6d4;
-  --ink: #0e1626;
-  --ink-secondary: #2e384b;
-  --ink-muted: #5a6477;
-  --accent: #0f2347;
-  --accent-hover: #1a3568;
-  --accent-2: #8a6730;
-  --accent-3: #2a5470;
-  --accent-soft: rgba(15, 35, 71, 0.065);
+  --surface-hover: #fcfcfa;
+  --border: #e1dfd8;
+  --border-strong: #c6c2b8;
+  --ink: #141923;
+  --ink-secondary: #374151;
+  --ink-muted: #5c6676;
+  --accent: #162c5b;
+  --accent-hover: #0e1f42;
   --accent-ink: #ffffff;
-  --rule-grad: linear-gradient(90deg, #0f2347 0%, #8a6730 100%);
-  --spotlight-color: rgba(15, 35, 71, 0.045);
-  --canvas-hue-1: 15, 35, 71;
-  --canvas-hue-2: 138, 103, 48;
-  --canvas-hue-3: 75, 92, 120;
-  --canvas-line-alpha: 0.11;
-  --wash-1: rgba(15, 35, 71, 0.045);
-  --wash-2: rgba(138, 103, 48, 0.04);
-  --grid-dot: rgba(15, 35, 71, 0.075);
-  --shadow-float: 0 10px 28px -18px rgba(14, 22, 38, 0.16), 0 1px 3px rgba(14, 22, 38, 0.04);
-  --shadow-lift: 0 16px 36px -18px rgba(14, 22, 38, 0.22), 0 2px 6px rgba(14, 22, 38, 0.05);
+  --accent-soft: rgba(22, 44, 91, 0.06);
+  --rule-bronze: #8c6d3f;
   color-scheme: light;
 }
 
-[data-edition="nocturne"] {
-  --bg: #090e18;
-  --bg-subtle: #111827;
-  --surface: #111827;
-  --surface-solid: #111827;
-  --surface-hover: #172033;
-  --border: rgba(203, 213, 225, 0.14);
-  --border-strong: rgba(212, 177, 106, 0.42);
-  --ink: #f3f5f8;
-  --ink-secondary: #cbd2df;
-  --ink-muted: #8f9bb0;
-  --accent: #d4b16a;
-  --accent-hover: #e2c484;
-  --accent-2: #8aa3c7;
-  --accent-3: #64748b;
-  --accent-soft: rgba(212, 177, 106, 0.12);
-  --accent-ink: #0a0f18;
-  --rule-grad: linear-gradient(90deg, #d4b16a 0%, #8aa3c7 100%);
-  --spotlight-color: rgba(212, 177, 106, 0.055);
-  --canvas-hue-1: 212, 177, 106;
-  --canvas-hue-2: 148, 163, 184;
-  --canvas-hue-3: 100, 116, 139;
-  --canvas-line-alpha: 0.12;
-  --wash-1: rgba(212, 177, 106, 0.045);
-  --wash-2: rgba(56, 84, 132, 0.07);
-  --grid-dot: rgba(203, 213, 225, 0.07);
-  --shadow-float: 0 14px 36px -18px rgba(0, 0, 0, 0.65);
-  --shadow-lift: 0 20px 44px -18px rgba(0, 0, 0, 0.78);
+.dark {
+  --bg: #0c111b;
+  --bg-subtle: #111826;
+  --surface: #131b29;
+  --surface-hover: #182233;
+  --border: rgba(226, 232, 240, 0.13);
+  --border-strong: rgba(210, 180, 122, 0.36);
+  --ink: #f3f4f6;
+  --ink-secondary: #cbd2de;
+  --ink-muted: #8e99ad;
+  --accent: #d2b47a;
+  --accent-hover: #e2c896;
+  --accent-ink: #0c111b;
+  --accent-soft: rgba(210, 180, 122, 0.1);
+  --rule-bronze: #d2b47a;
   color-scheme: dark;
-}
-
-[data-edition="mirage"] {
-  --bg: #f3f5f2;
-  --bg-subtle: #e9ece7;
-  --surface: #ffffff;
-  --surface-solid: #ffffff;
-  --surface-hover: #fafbf9;
-  --border: #d9dfd7;
-  --border-strong: #b4bfb2;
-  --ink: #111c19;
-  --ink-secondary: #2d4039;
-  --ink-muted: #54665f;
-  --accent: #133e32;
-  --accent-hover: #1b5243;
-  --accent-2: #8a6534;
-  --accent-3: #3d5f59;
-  --accent-soft: rgba(19, 62, 50, 0.07);
-  --accent-ink: #f7faf8;
-  --rule-grad: linear-gradient(90deg, #133e32 0%, #8a6534 100%);
-  --spotlight-color: rgba(19, 62, 50, 0.045);
-  --canvas-hue-1: 19, 62, 50;
-  --canvas-hue-2: 138, 101, 52;
-  --canvas-hue-3: 68, 92, 84;
-  --canvas-line-alpha: 0.11;
-  --wash-1: rgba(19, 62, 50, 0.045);
-  --wash-2: rgba(138, 101, 52, 0.04);
-  --grid-dot: rgba(19, 62, 50, 0.07);
-  --shadow-float: 0 10px 28px -18px rgba(17, 28, 25, 0.15), 0 1px 3px rgba(17, 28, 25, 0.04);
-  --shadow-lift: 0 16px 36px -18px rgba(17, 28, 25, 0.2), 0 2px 6px rgba(17, 28, 25, 0.05);
-  color-scheme: light;
 }
 
 @layer base {
@@ -114,13 +57,17 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 280ms ease, color 280ms ease;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   body {
     background-color: var(--bg);
     color: var(--ink);
     overflow-x: hidden;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
   }
 
   ::selection {
@@ -143,189 +90,35 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Authoritative executive display accent — crisp solid ink, zero rainbow glaze */
-.text-prism {
+/* Editorial initial drop cap for the Executive Summary */
+.executive-dropcap::first-letter {
+  font-family: var(--font-display);
+  font-size: 3.75rem;
+  font-weight: 500;
+  line-height: 0.82;
+  float: left;
+  margin-right: 0.65rem;
+  margin-top: 0.18rem;
   color: var(--accent);
 }
 
-/* Commanding solid executive CTA button */
-.prism-btn {
-  background-color: var(--accent);
-  color: var(--accent-ink);
-  border: 1px solid transparent;
-  box-shadow: 0 2px 6px -1px rgba(14, 22, 38, 0.16);
-  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+/* Crisp inline-edit indicator when Owner Edit Mode is active */
+.editable-field {
+  border-radius: 0.25rem;
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color 160ms ease, background-color 160ms ease;
 }
 
-.prism-btn:hover {
-  background-color: var(--accent-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px -6px rgba(14, 22, 38, 0.26);
+.editable-field:hover {
+  outline-color: var(--accent);
+  background-color: var(--accent-soft);
+  cursor: text;
 }
 
-/* Crisp opaque architectural surfaces — zero milky glass glaze */
-.glass-plane {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-float);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.glass-plane-quiet {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-/* Subtle tactile hover sheen — restrained for C-suite polish */
-.spotlight-surface {
-  position: relative;
-  overflow: hidden;
-  --mx: 50%;
-  --my: 50%;
-}
-
-.spotlight-surface::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    280px circle at var(--mx) var(--my),
-    var(--spotlight-color),
-    transparent 65%
-  );
-  transition: opacity 220ms ease;
-  z-index: 0;
-}
-
-.spotlight-surface:hover::before {
-  opacity: 1;
-}
-
-.spotlight-surface > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Clean hairline architectural frame (replaces spinning rainbow ring) */
-@layer components {
-  .prism-frame {
-    position: relative;
-    padding: 0;
-    border-radius: 1.5rem;
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-float);
-    background-color: var(--surface);
-  }
-}
-
-/* Subtle architectural dot grid for precision depth */
-.spatial-grid {
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-/* Refined, restrained motion keyframes (compositor-only) */
-@keyframes float-gentle {
-  0%, 100% {
-    transform: translate3d(0, 0px, 0);
-  }
-  50% {
-    transform: translate3d(0, -5px, 0);
-  }
-}
-
-@keyframes orbit-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes orbit-spin-reverse {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.35;
-  }
-  70% {
-    transform: scale(1.16);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.16);
-    opacity: 0;
-  }
-}
-
-@keyframes dash-flow {
-  to {
-    stroke-dashoffset: -36;
-  }
-}
-
-.animate-float-gentle {
-  animation: float-gentle 8s ease-in-out infinite;
-}
-
-.animate-orbit-slow {
-  animation: orbit-spin 88s linear infinite;
-}
-
-.animate-orbit-reverse {
-  animation: orbit-spin-reverse 74s linear infinite;
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-.animate-dash-flow {
-  animation: dash-flow 2.8s linear infinite;
-}
-
-/* Marquee */
-@keyframes marquee-scroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-scroll 56s linear infinite;
-}
-
-.marquee-wrapper:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-/* Panel & Modal animations */
-@keyframes panel-slide-in {
-  from {
-    transform: translate3d(24px, 0, 0);
-    opacity: 0;
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
+.editable-field:focus {
+  outline: 1.5px solid var(--accent);
+  background-color: var(--accent-soft);
 }
 
 @keyframes fade-in {
@@ -337,9 +130,20 @@
   }
 }
 
+@keyframes panel-slide-in {
+  from {
+    transform: translate3d(24px, 0, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
 @keyframes modal-rise {
   from {
-    transform: translate3d(0, 12px, 0) scale(0.99);
+    transform: translate3d(0, 10px, 0) scale(0.99);
     opacity: 0;
   }
   to {
@@ -348,28 +152,19 @@
   }
 }
 
-.animate-panel-in {
-  animation: panel-slide-in 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-fade-in {
+  animation: fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-fade-in {
-  animation: fade-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-panel-in {
+  animation: panel-slide-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-modal-rise {
-  animation: modal-rise 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modal-rise 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-gentle,
-  .animate-orbit-slow,
-  .animate-orbit-reverse,
-  .animate-pulse-ring,
-  .animate-dash-flow,
-  .marquee-track {
-    animation: none !important;
-  }
-
   *,
   *::before,
   *::after {
@@ -381,9 +176,7 @@
 
 @media print {
   header,
-  .no-print,
-  .kinetic-backdrop,
-  .marquee-wrapper {
+  .no-print {
     display: none !important;
   }
 
@@ -393,21 +186,9 @@
     color: #111111 !important;
   }
 
-  .prism-frame {
-    border: none !important;
-    box-shadow: none !important;
-  }
-
-  .glass-plane,
-  .glass-plane-quiet {
-    background: #ffffff !important;
-    box-shadow: none !important;
-    border-color: #d4d4d4 !important;
-  }
-
   section {
     break-inside: avoid;
-    padding-top: 22px !important;
-    padding-bottom: 22px !important;
+    padding-top: 20px !important;
+    padding-bottom: 20px !important;
   }
 }

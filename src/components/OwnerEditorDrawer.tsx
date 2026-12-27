@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   Check,
   Copy,
@@ -12,29 +12,38 @@ import {
   X,
 } from 'lucide-react';
 import type {
-  AwardItem,
+  CareerItem,
   CertificationItem,
   ClientItem,
   ClientSector,
   EducationItem,
-  ExperienceItem,
-  PortfolioContent,
+  ExecutiveContent,
+  HonorItem,
+  MandateItem,
 } from '../data/portfolioData';
-export type EditorTab = 'profile' | 'metrics' | 'journey' | 'clients' | 'credentials';
+
+export type EditorTab =
+  | 'profile'
+  | 'figures'
+  | 'mandate'
+  | 'career'
+  | 'honors'
+  | 'credentials'
+  | 'clients';
 
 interface OwnerEditorDrawerProps {
   open: boolean;
   initialTab?: EditorTab;
-  content: PortfolioContent;
+  content: ExecutiveContent;
   hasUnsavedDraft: boolean;
-  onChange: (next: PortfolioContent) => void;
+  onChange: (next: ExecutiveContent) => void;
   onReset: () => void;
   onClose: () => void;
   onLockOwner: () => void;
 }
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-[var(--border)] bg-[var(--surface-solid)] px-3 py-2 text-[13px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none';
+  'w-full rounded-sm border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none';
 const LABEL_CLASS = 'mb-1 block text-[11px] font-medium text-[var(--ink-muted)]';
 
 const CLIENT_SECTORS: ClientSector[] = [
@@ -46,13 +55,7 @@ const CLIENT_SECTORS: ClientSector[] = [
   'Healthcare & Life Sciences',
 ];
 
-const CERT_GROUPS = [
-  'Cloud & Architecture',
-  'Governance & Risk',
-  'Leadership & Delivery',
-  'Data & Emerging',
-  'Foundations',
-];
+const CERT_GROUPS = ['Architecture', 'Cloud', 'Governance', 'Delivery', 'Data', 'Foundations'];
 
 export function OwnerEditorDrawer({
   open,
@@ -79,33 +82,30 @@ export function OwnerEditorDrawer({
 
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const handleKey = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    window.addEventListener('keydown', handleKey);
+    window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
     };
   }, [open, onClose]);
 
   if (!open) return null;
 
-  const flashNote = (msg: string) => {
+  const flash = (msg: string) => {
     setStatusNote(msg);
     window.setTimeout(() => setStatusNote(null), 2600);
   };
 
-  const updateProfile = <K extends keyof PortfolioContent['profile']>(
+  const updateProfile = <K extends keyof ExecutiveContent['profile']>(
     key: K,
-    value: PortfolioContent['profile'][K]
+    value: ExecutiveContent['profile'][K]
   ) => {
-    onChange({
-      ...content,
-      profile: { ...content.profile, [key]: value },
-    });
+    onChange({ ...content, profile: { ...content.profile, [key]: value } });
   };
 
   const handleDownloadJson = () => {
@@ -118,93 +118,103 @@ export function OwnerEditorDrawer({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    flashNote('Downloaded content.json — replace src/data/content.json on GitHub to publish.');
+    flash('Downloaded content.json — replace src/data/content.json in GitHub to publish live.');
   };
 
   const handleCopyJson = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(content, null, 2));
       setCopiedJson(true);
-      flashNote('Copied content JSON to clipboard.');
+      flash('Copied JSON to clipboard.');
       window.setTimeout(() => setCopiedJson(false), 1800);
     } catch {
-      flashNote('Copy failed — use Download instead.');
+      flash('Copy failed — use Download instead.');
     }
   };
 
-  const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleImport = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setImportError(null);
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as PortfolioContent;
-        if (!parsed || !parsed.profile || !Array.isArray(parsed.experience)) {
-          throw new Error('Invalid');
+        const parsed = JSON.parse(String(reader.result)) as ExecutiveContent;
+        if (!parsed?.profile || !Array.isArray(parsed.career) || !Array.isArray(parsed.mandates)) {
+          throw new Error('Invalid schema');
         }
         onChange(parsed);
-        flashNote('Imported JSON draft.');
+        flash('Imported draft successfully.');
       } catch {
-        setImportError('File is not a valid content.json export.');
+        setImportError('File is not a valid executive content.json export.');
       }
     };
     reader.readAsText(file);
     e.target.value = '';
   };
 
-  const handleAddRole = () => {
-    const newRole: ExperienceItem = {
-      id: `role-${Date.now()}`,
-      period: '2026 — Present',
-      role: 'New Leadership Role',
-      company: 'Organization',
-      location: 'Europe',
-      progression: ['Role Track'],
-      summary: 'Concise overview of scope and accountability.',
-      highlights: ['Key quantified impact delivered.'],
-      disciplines: ['Enterprise Architecture'],
+  const addMandate = () => {
+    const nextIdx = String(content.mandates.length + 1).padStart(2, '0');
+    const item: MandateItem = {
+      index: nextIdx,
+      title: 'New Executive Mandate Pillar',
+      summary: 'Concise description of advisory or delivery accountability.',
     };
-    onChange({ ...content, experience: [newRole, ...content.experience] });
+    onChange({ ...content, mandates: [...content.mandates, item] });
   };
 
-  const handleAddClient = () => {
-    const clean = newClientName.trim();
-    if (!clean) return;
-    const entry: ClientItem = { name: clean, sector: newClientSector };
-    onChange({ ...content, clients: [entry, ...content.clients] });
-    setNewClientName('');
+  const addCareer = () => {
+    const item: CareerItem = {
+      id: `career-${Date.now()}`,
+      period: `${new Date().getFullYear()} — Present`,
+      company: 'Organization',
+      role: 'Executive Role Title',
+      location: 'Location',
+      summary: 'Brief summary of mandate and scope.',
+      highlights: ['Key executive outcome delivered.'],
+    };
+    onChange({ ...content, career: [item, ...content.career] });
+    flash('Added career entry at top.');
   };
 
-  const handleAddCertification = () => {
-    const newCert: CertificationItem = {
-      name: 'New Certification',
+  const addHonor = () => {
+    const item: HonorItem = {
+      award: 'New Executive Recognition',
       issuer: 'Issuing Organization',
+      period: String(new Date().getFullYear()),
+      detail: 'Concise context for this award or recognition.',
+    };
+    onChange({ ...content, honors: [item, ...content.honors] });
+    flash('Added honor at top.');
+  };
+
+  const addCertification = () => {
+    const item: CertificationItem = {
+      name: 'New Certification',
+      issuer: 'Issuing Body',
       group: CERT_GROUPS[0],
       featured: true,
     };
-    onChange({ ...content, certifications: [newCert, ...content.certifications] });
-    flashNote('Added certification at top (featured).');
+    onChange({ ...content, certifications: [item, ...content.certifications] });
+    flash('Added certification at top (featured).');
   };
 
-  const handleAddAward = () => {
-    const newAward: AwardItem = {
+  const addEducation = () => {
+    const item: EducationItem = {
       year: String(new Date().getFullYear()),
-      title: 'New Honor or Award',
-      org: 'Organization',
-    };
-    onChange({ ...content, awards: [newAward, ...content.awards] });
-    flashNote('Added award at top.');
-  };
-
-  const handleAddEducation = () => {
-    const newEdu: EducationItem = {
-      year: String(new Date().getFullYear()),
-      degree: 'New Degree or Program',
+      degree: 'Degree or Executive Program',
       institution: 'Institution',
     };
-    onChange({ ...content, education: [newEdu, ...content.education] });
-    flashNote('Added academic entry at top.');
+    onChange({ ...content, education: [item, ...content.education] });
+    flash('Added academic entry at top.');
+  };
+
+  const addClient = () => {
+    const clean = newClientName.trim();
+    if (!clean) return;
+    const item: ClientItem = { name: clean, sector: newClientSector };
+    onChange({ ...content, clients: [item, ...content.clients] });
+    setNewClientName('');
   };
 
   return (
@@ -212,33 +222,33 @@ export function OwnerEditorDrawer({
       className="no-print fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="owner-studio-title"
+      aria-labelledby="editor-title"
     >
       <button
         type="button"
-        aria-label="Close owner editor"
+        aria-label="Close editor"
         onClick={onClose}
-        className="animate-fade-in fixed inset-0 cursor-pointer bg-black/45 backdrop-blur-sm"
+        className="animate-fade-in fixed inset-0 cursor-pointer bg-black/45 backdrop-blur-[2px]"
       />
 
       <div className="animate-panel-in relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[var(--border)] bg-[var(--bg)] shadow-2xl">
-        {/* Top Bar */}
-        <div className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface-solid)] px-5 md:px-6">
+        {/* Header */}
+        <div className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-5 md:px-6">
           <div className="min-w-0">
-            <h2 id="owner-studio-title" className="font-display text-2xl font-medium text-[var(--ink)] truncate">
-              Owner Editor
+            <h2 id="editor-title" className="font-display text-2xl font-medium text-[var(--ink)] truncate">
+              Executive Profile Editor
             </h2>
             <p className="text-[11px] text-[var(--ink-muted)] truncate">
               {hasUnsavedDraft
-                ? 'Local browser draft saved · Export content.json to publish live'
+                ? 'Local browser draft active · Export content.json to publish permanently'
                 : 'Showing published content.json'}
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={onLockOwner}
-              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Lock</span>
@@ -247,7 +257,7 @@ export function OwnerEditorDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close editor"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink)] hover:border-[var(--accent)]"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] text-[var(--ink)] hover:border-[var(--accent)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -255,24 +265,26 @@ export function OwnerEditorDrawer({
         </div>
 
         {/* Tabs */}
-        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--bg-subtle)] px-5 py-2 md:px-6">
+        <div className="flex shrink-0 items-center gap-4 overflow-x-auto border-b border-[var(--border)] bg-[var(--bg-subtle)] px-5 md:px-6">
           {(
             [
               ['profile', 'Profile'],
-              ['metrics', 'Metrics'],
-              ['journey', 'Journey'],
-              ['clients', 'Clients'],
+              ['figures', 'Figures'],
+              ['mandate', 'Mandate'],
+              ['career', 'Career'],
+              ['honors', 'Honors'],
               ['credentials', 'Credentials'],
+              ['clients', 'Clients'],
             ] as [EditorTab, string][]
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`min-h-[34px] cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[42px] cursor-pointer border-b-2 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                 tab === id
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  ? 'border-[var(--accent)] text-[var(--ink)]'
+                  : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
               }`}
             >
               {label}
@@ -280,7 +292,7 @@ export function OwnerEditorDrawer({
           ))}
         </div>
 
-        {/* Scrollable Content */}
+        {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-5 py-6 md:px-6">
           {tab === 'profile' && (
             <div className="space-y-4">
@@ -294,7 +306,7 @@ export function OwnerEditorDrawer({
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Monogram</label>
+                  <label className={LABEL_CLASS}>Initials</label>
                   <input
                     className={INPUT_CLASS}
                     value={content.profile.initials}
@@ -302,73 +314,73 @@ export function OwnerEditorDrawer({
                   />
                 </div>
               </div>
-              <div>
-                <label className={LABEL_CLASS}>Profile Picture URL (GitHub avatar or image link)</label>
-                <input
-                  className={INPUT_CLASS}
-                  placeholder="https://avatars.githubusercontent.com/u/219034945?v=4"
-                  value={content.profile.avatarUrl ?? ''}
-                  onChange={(e) => updateProfile('avatarUrl', e.target.value)}
-                />
-              </div>
-              <div>
-                <label className={LABEL_CLASS}>Executive Title</label>
-                <input
-                  className={INPUT_CLASS}
-                  value={content.profile.title}
-                  onChange={(e) => updateProfile('title', e.target.value)}
-                />
-              </div>
-              <div>
-                <label className={LABEL_CLASS}>Positioning Line</label>
-                <input
-                  className={INPUT_CLASS}
-                  value={content.profile.role}
-                  onChange={(e) => updateProfile('role', e.target.value)}
-                />
-              </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={LABEL_CLASS}>Headline Lead</label>
+                  <label className={LABEL_CLASS}>Portrait Image URL</label>
                   <input
                     className={INPUT_CLASS}
-                    value={content.profile.headlineLead}
-                    onChange={(e) => updateProfile('headlineLead', e.target.value)}
+                    value={content.profile.avatarUrl}
+                    onChange={(e) => updateProfile('avatarUrl', e.target.value)}
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>Headline Italic Accent</label>
+                  <label className={LABEL_CLASS}>Executive Brief PDF URL</label>
                   <input
                     className={INPUT_CLASS}
-                    value={content.profile.headlineEmphasis}
-                    onChange={(e) => updateProfile('headlineEmphasis', e.target.value)}
+                    value={content.profile.briefPdfUrl}
+                    onChange={(e) => updateProfile('briefPdfUrl', e.target.value)}
                   />
                 </div>
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Kicker Line</label>
+                <input
+                  className={INPUT_CLASS}
+                  value={content.profile.kicker}
+                  onChange={(e) => updateProfile('kicker', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Headline</label>
+                <input
+                  className={INPUT_CLASS}
+                  value={content.profile.headline}
+                  onChange={(e) => updateProfile('headline', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Executive Value Proposition</label>
+                <textarea
+                  rows={4}
+                  className={INPUT_CLASS}
+                  value={content.profile.valueProposition}
+                  onChange={(e) => updateProfile('valueProposition', e.target.value)}
+                />
               </div>
               <div>
                 <label className={LABEL_CLASS}>Executive Summary</label>
                 <textarea
-                  rows={4}
+                  rows={5}
                   className={INPUT_CLASS}
-                  value={content.profile.summary}
-                  onChange={(e) => updateProfile('summary', e.target.value)}
+                  value={content.profile.executiveSummary}
+                  onChange={(e) => updateProfile('executiveSummary', e.target.value)}
                 />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={LABEL_CLASS}>Operating Footprint</label>
+                  <input
+                    className={INPUT_CLASS}
+                    value={content.profile.location}
+                    onChange={(e) => updateProfile('location', e.target.value)}
+                  />
+                </div>
                 <div>
                   <label className={LABEL_CLASS}>Email</label>
                   <input
                     className={INPUT_CLASS}
                     value={content.profile.email}
                     onChange={(e) => updateProfile('email', e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className={LABEL_CLASS}>Location</label>
-                  <input
-                    className={INPUT_CLASS}
-                    value={content.profile.location}
-                    onChange={(e) => updateProfile('location', e.target.value)}
                   />
                 </div>
               </div>
@@ -403,6 +415,20 @@ export function OwnerEditorDrawer({
                 ))}
               </div>
               <div>
+                <label className={LABEL_CLASS}>Industries &amp; Delivery Models (comma-separated)</label>
+                <textarea
+                  rows={2}
+                  className={INPUT_CLASS}
+                  value={content.profile.industries.join(', ')}
+                  onChange={(e) =>
+                    updateProfile(
+                      'industries',
+                      e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
+                    )
+                  }
+                />
+              </div>
+              <div>
                 <label className={LABEL_CLASS}>Languages (comma-separated)</label>
                 <input
                   className={INPUT_CLASS}
@@ -410,10 +436,7 @@ export function OwnerEditorDrawer({
                   onChange={(e) =>
                     updateProfile(
                       'languages',
-                      e.target.value
-                        .split(',')
-                        .map((s) => s.trim())
-                        .filter(Boolean)
+                      e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
                     )
                   }
                 />
@@ -421,12 +444,12 @@ export function OwnerEditorDrawer({
             </div>
           )}
 
-          {tab === 'metrics' && (
+          {tab === 'figures' && (
             <div className="space-y-4">
               {content.metrics.map((m, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 p-4 sm:grid-cols-3"
+                  className="grid grid-cols-1 gap-3 border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-3"
                 >
                   <div>
                     <label className={LABEL_CLASS}>Value</label>
@@ -469,39 +492,34 @@ export function OwnerEditorDrawer({
             </div>
           )}
 
-          {tab === 'journey' && (
-            <div className="space-y-5">
+          {tab === 'mandate' && (
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-[12px] text-[var(--ink-muted)]">
-                  {content.experience.length} career milestones
+                  {content.mandates.length} mandate pillars
                 </span>
                 <button
                   type="button"
-                  onClick={handleAddRole}
-                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  onClick={addMandate}
+                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Add Role</span>
+                  <span>Add Pillar</span>
                 </button>
               </div>
-              {content.experience.map((exp, idx) => (
-                <div
-                  key={exp.id}
-                  className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-tabular text-[12px] text-[var(--accent)]">
-                      {exp.period}
-                    </span>
+              {content.mandates.map((m, idx) => (
+                <div key={idx} className="space-y-2.5 border border-[var(--border)] bg-[var(--surface)] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-tabular text-[12px] text-[var(--accent)]">{m.index}</span>
                     <button
                       type="button"
                       onClick={() =>
                         onChange({
                           ...content,
-                          experience: content.experience.filter((_, i) => i !== idx),
+                          mandates: content.mandates.filter((_, i) => i !== idx),
                         })
                       }
-                      aria-label={`Delete ${exp.role}`}
+                      aria-label={`Remove ${m.title}`}
                       className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -509,68 +527,132 @@ export function OwnerEditorDrawer({
                   </div>
                   <input
                     className={INPUT_CLASS}
-                    value={exp.role}
+                    value={m.title}
                     onChange={(e) => {
-                      const next = [...content.experience];
-                      next[idx] = { ...next[idx], role: e.target.value };
-                      onChange({ ...content, experience: next });
+                      const next = [...content.mandates];
+                      next[idx] = { ...next[idx], title: e.target.value };
+                      onChange({ ...content, mandates: next });
                     }}
                   />
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <input
-                      className={INPUT_CLASS}
-                      value={exp.company}
-                      onChange={(e) => {
-                        const next = [...content.experience];
-                        next[idx] = { ...next[idx], company: e.target.value };
-                        onChange({ ...content, experience: next });
-                      }}
-                    />
-                    <input
-                      className={INPUT_CLASS}
-                      value={exp.location}
-                      onChange={(e) => {
-                        const next = [...content.experience];
-                        next[idx] = { ...next[idx], location: e.target.value };
-                        onChange({ ...content, experience: next });
-                      }}
-                    />
-                    <input
-                      className={INPUT_CLASS}
-                      value={exp.period}
-                      onChange={(e) => {
-                        const next = [...content.experience];
-                        next[idx] = { ...next[idx], period: e.target.value };
-                        onChange({ ...content, experience: next });
-                      }}
-                    />
-                  </div>
                   <textarea
                     rows={2}
                     className={INPUT_CLASS}
-                    value={exp.summary}
+                    value={m.summary}
                     onChange={(e) => {
-                      const next = [...content.experience];
+                      const next = [...content.mandates];
                       next[idx] = { ...next[idx], summary: e.target.value };
-                      onChange({ ...content, experience: next });
+                      onChange({ ...content, mandates: next });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === 'career' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] text-[var(--ink-muted)]">
+                  {content.career.length} career milestones
+                </span>
+                <button
+                  type="button"
+                  onClick={addCareer}
+                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Role</span>
+                </button>
+              </div>
+              {content.career.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className="space-y-3 border border-[var(--border)] bg-[var(--surface)] p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-tabular text-[12px] text-[var(--accent)]">
+                      {item.period}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...content,
+                          career: content.career.filter((_, i) => i !== idx),
+                        })
+                      }
+                      aria-label={`Delete ${item.company}`}
+                      className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <input
+                      className={INPUT_CLASS}
+                      placeholder="Company"
+                      value={item.company}
+                      onChange={(e) => {
+                        const next = [...content.career];
+                        next[idx] = { ...next[idx], company: e.target.value };
+                        onChange({ ...content, career: next });
+                      }}
+                    />
+                    <input
+                      className={INPUT_CLASS}
+                      placeholder="Period"
+                      value={item.period}
+                      onChange={(e) => {
+                        const next = [...content.career];
+                        next[idx] = { ...next[idx], period: e.target.value };
+                        onChange({ ...content, career: next });
+                      }}
+                    />
+                    <input
+                      className={INPUT_CLASS}
+                      placeholder="Location"
+                      value={item.location}
+                      onChange={(e) => {
+                        const next = [...content.career];
+                        next[idx] = { ...next[idx], location: e.target.value };
+                        onChange({ ...content, career: next });
+                      }}
+                    />
+                  </div>
+                  <input
+                    className={INPUT_CLASS}
+                    placeholder="Role title"
+                    value={item.role}
+                    onChange={(e) => {
+                      const next = [...content.career];
+                      next[idx] = { ...next[idx], role: e.target.value };
+                      onChange({ ...content, career: next });
+                    }}
+                  />
+                  <textarea
+                    rows={2}
+                    className={INPUT_CLASS}
+                    placeholder="Role summary"
+                    value={item.summary}
+                    onChange={(e) => {
+                      const next = [...content.career];
+                      next[idx] = { ...next[idx], summary: e.target.value };
+                      onChange({ ...content, career: next });
                     }}
                   />
                   <div>
                     <label className={LABEL_CLASS}>Highlights (one per line)</label>
                     <textarea
-                      rows={4}
+                      rows={3}
                       className={INPUT_CLASS}
-                      value={exp.highlights.join('\n')}
+                      value={item.highlights.join('\n')}
                       onChange={(e) => {
-                        const next = [...content.experience];
+                        const next = [...content.career];
                         next[idx] = {
                           ...next[idx],
-                          highlights: e.target.value
-                            .split('\n')
-                            .map((s) => s.trim())
-                            .filter(Boolean),
+                          highlights: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
                         };
-                        onChange({ ...content, experience: next });
+                        onChange({ ...content, career: next });
                       }}
                     />
                   </div>
@@ -579,64 +661,86 @@ export function OwnerEditorDrawer({
             </div>
           )}
 
-          {tab === 'clients' && (
-            <div className="space-y-5">
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  className={INPUT_CLASS}
-                  placeholder="Add client name"
-                  value={newClientName}
-                  onChange={(e) => setNewClientName(e.target.value)}
-                />
-                <select
-                  className={INPUT_CLASS}
-                  value={newClientSector}
-                  onChange={(e) => setNewClientSector(e.target.value as ClientSector)}
-                >
-                  {CLIENT_SECTORS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+          {tab === 'honors' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] text-[var(--ink-muted)]">
+                  {content.honors.length} selected honors
+                </span>
                 <button
                   type="button"
-                  onClick={handleAddClient}
-                  className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--accent)] px-4 text-[12px] font-medium text-[var(--accent-ink)] whitespace-nowrap"
+                  onClick={addHonor}
+                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Add</span>
+                  <span>Add Honor</span>
                 </button>
               </div>
-              <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60">
-                {content.clients.map((client, idx) => (
-                  <div key={`${client.name}-${idx}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
-                    <div className="min-w-0">
-                      <span className="font-medium text-[var(--ink)]">{client.name}</span>
-                      <span className="ml-2 text-[11px] text-[var(--ink-muted)]">{client.sector}</span>
-                    </div>
+              {content.honors.map((h, idx) => (
+                <div key={idx} className="space-y-2 border border-[var(--border)] bg-[var(--surface)] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-tabular text-[12px] text-[var(--accent)]">{h.period}</span>
                     <button
                       type="button"
                       onClick={() =>
-                        onChange({
-                          ...content,
-                          clients: content.clients.filter((_, i) => i !== idx),
-                        })
+                        onChange({ ...content, honors: content.honors.filter((_, i) => i !== idx) })
                       }
-                      aria-label={`Remove ${client.name}`}
+                      aria-label={`Remove ${h.award}`}
                       className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
-                ))}
-              </div>
+                  <input
+                    className={INPUT_CLASS}
+                    placeholder="Award title"
+                    value={h.award}
+                    onChange={(e) => {
+                      const next = [...content.honors];
+                      next[idx] = { ...next[idx], award: e.target.value };
+                      onChange({ ...content, honors: next });
+                    }}
+                  />
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <input
+                      className={`${INPUT_CLASS} sm:col-span-2`}
+                      placeholder="Issuer"
+                      value={h.issuer}
+                      onChange={(e) => {
+                        const next = [...content.honors];
+                        next[idx] = { ...next[idx], issuer: e.target.value };
+                        onChange({ ...content, honors: next });
+                      }}
+                    />
+                    <input
+                      className={INPUT_CLASS}
+                      placeholder="Period / Year"
+                      value={h.period}
+                      onChange={(e) => {
+                        const next = [...content.honors];
+                        next[idx] = { ...next[idx], period: e.target.value };
+                        onChange({ ...content, honors: next });
+                      }}
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    className={INPUT_CLASS}
+                    placeholder="Context"
+                    value={h.detail}
+                    onChange={(e) => {
+                      const next = [...content.honors];
+                      next[idx] = { ...next[idx], detail: e.target.value };
+                      onChange({ ...content, honors: next });
+                    }}
+                  />
+                </div>
+              ))}
             </div>
           )}
 
           {tab === 'credentials' && (
             <div className="space-y-6">
-              {/* Certifications */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -644,13 +748,13 @@ export function OwnerEditorDrawer({
                       Certifications ({content.certifications.length})
                     </h3>
                     <p className="text-[11px] text-[var(--ink-muted)]">
-                      Starred items appear in the default Featured view.
+                      Starred entries appear in the default Featured view.
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={handleAddCertification}
-                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                    onClick={addCertification}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Add Certification</span>
@@ -659,9 +763,9 @@ export function OwnerEditorDrawer({
                 {content.certifications.map((cert, idx) => (
                   <div
                     key={idx}
-                    className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 p-3"
+                    className="space-y-2 border border-[var(--border)] bg-[var(--surface)] p-3"
                   >
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
                       <input
                         className={`${INPUT_CLASS} sm:col-span-7`}
                         placeholder="Certification name"
@@ -685,8 +789,7 @@ export function OwnerEditorDrawer({
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <select
-                        className={`${INPUT_CLASS} w-auto min-w-[190px] py-1.5 text-[12px]`}
-                        aria-label={`Category for ${cert.name}`}
+                        className={`${INPUT_CLASS} w-auto py-1.5 text-[12px]`}
                         value={cert.group}
                         onChange={(e) => {
                           const next = [...content.certifications];
@@ -712,11 +815,10 @@ export function OwnerEditorDrawer({
                             onChange({ ...content, certifications: next });
                           }}
                           aria-pressed={cert.featured}
-                          title={cert.featured ? 'Featured on main view' : 'Show only under View All'}
-                          className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors ${
+                          className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border px-2.5 text-[11px] font-medium ${
                             cert.featured
                               ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                              : 'border-[var(--border)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                              : 'border-[var(--border)] text-[var(--ink-muted)]'
                           }`}
                         >
                           <Star
@@ -744,76 +846,6 @@ export function OwnerEditorDrawer({
                 ))}
               </div>
 
-              {/* Awards */}
-              <div className="space-y-3 border-t border-[var(--border)] pt-5">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-[13px] font-semibold text-[var(--ink)]">
-                    Awards ({content.awards.length})
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={handleAddAward}
-                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-                  >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Add Award</span>
-                  </button>
-                </div>
-                {content.awards.map((award, idx) => (
-                  <div
-                    key={idx}
-                    className="grid grid-cols-1 gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 p-3 sm:grid-cols-12 sm:items-center"
-                  >
-                    <input
-                      className={`${INPUT_CLASS} sm:col-span-2`}
-                      placeholder="Year"
-                      value={award.year}
-                      onChange={(e) => {
-                        const next = [...content.awards];
-                        next[idx] = { ...next[idx], year: e.target.value };
-                        onChange({ ...content, awards: next });
-                      }}
-                    />
-                    <input
-                      className={`${INPUT_CLASS} sm:col-span-5`}
-                      placeholder="Award title"
-                      value={award.title}
-                      onChange={(e) => {
-                        const next = [...content.awards];
-                        next[idx] = { ...next[idx], title: e.target.value };
-                        onChange({ ...content, awards: next });
-                      }}
-                    />
-                    <input
-                      className={`${INPUT_CLASS} sm:col-span-4`}
-                      placeholder="Organization"
-                      value={award.org}
-                      onChange={(e) => {
-                        const next = [...content.awards];
-                        next[idx] = { ...next[idx], org: e.target.value };
-                        onChange({ ...content, awards: next });
-                      }}
-                    />
-                    <div className="flex justify-end sm:col-span-1">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChange({
-                            ...content,
-                            awards: content.awards.filter((_, i) => i !== idx),
-                          })
-                        }
-                        aria-label={`Delete ${award.title}`}
-                        className="cursor-pointer p-1.5 text-[var(--ink-muted)] hover:text-red-600"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Academics */}
               <div className="space-y-3 border-t border-[var(--border)] pt-5">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-[13px] font-semibold text-[var(--ink)]">
@@ -821,8 +853,8 @@ export function OwnerEditorDrawer({
                   </h3>
                   <button
                     type="button"
-                    onClick={handleAddEducation}
-                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                    onClick={addEducation}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap shrink-0 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Add Academic</span>
@@ -831,7 +863,7 @@ export function OwnerEditorDrawer({
                 {content.education.map((edu, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-1 gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)]/60 p-3 sm:grid-cols-12 sm:items-center"
+                    className="grid grid-cols-1 gap-2 border border-[var(--border)] bg-[var(--surface)] p-3 sm:grid-cols-12 sm:items-center"
                   >
                     <input
                       className={`${INPUT_CLASS} sm:col-span-2`}
@@ -845,7 +877,7 @@ export function OwnerEditorDrawer({
                     />
                     <input
                       className={`${INPUT_CLASS} sm:col-span-5`}
-                      placeholder="Degree or program"
+                      placeholder="Degree"
                       value={edu.degree}
                       onChange={(e) => {
                         const next = [...content.education];
@@ -884,10 +916,67 @@ export function OwnerEditorDrawer({
             </div>
           )}
 
+          {tab === 'clients' && (
+            <div className="space-y-5">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  className={INPUT_CLASS}
+                  placeholder="Client organization name"
+                  value={newClientName}
+                  onChange={(e) => setNewClientName(e.target.value)}
+                />
+                <select
+                  className={INPUT_CLASS}
+                  value={newClientSector}
+                  onChange={(e) => setNewClientSector(e.target.value as ClientSector)}
+                >
+                  {CLIENT_SECTORS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={addClient}
+                  className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-sm bg-[var(--accent)] px-4 text-[12px] font-medium text-[var(--accent-ink)] whitespace-nowrap"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add</span>
+                </button>
+              </div>
+              <div className="divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
+                {content.clients.map((client, idx) => (
+                  <div
+                    key={`${client.name}-${idx}`}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-medium text-[var(--ink)]">{client.name}</span>
+                      <span className="ml-2 text-[11px] text-[var(--ink-muted)]">{client.sector}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...content,
+                          clients: content.clients.filter((_, i) => i !== idx),
+                        })
+                      }
+                      aria-label={`Remove ${client.name}`}
+                      className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer Actions */}
-        <div className="shrink-0 space-y-2 border-t border-[var(--border)] bg-[var(--surface-solid)] px-5 py-4 md:px-6">
+        <div className="shrink-0 space-y-2 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4 md:px-6">
           {(statusNote || importError) && (
             <p className={`text-[12px] ${importError ? 'text-red-600' : 'text-[var(--accent)]'}`}>
               {importError || statusNote}
@@ -898,7 +987,7 @@ export function OwnerEditorDrawer({
               <button
                 type="button"
                 onClick={handleDownloadJson}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-[12px] font-medium text-[var(--accent-ink)] whitespace-nowrap hover:bg-[var(--accent-hover)]"
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--accent)] px-4 py-2 text-[12px] font-medium text-[var(--accent-ink)] whitespace-nowrap hover:bg-[var(--accent-hover)]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download content.json</span>
@@ -906,7 +995,7 @@ export function OwnerEditorDrawer({
               <button
                 type="button"
                 onClick={handleCopyJson}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-2 text-[12px] font-medium text-[var(--ink)] whitespace-nowrap hover:border-[var(--accent)]"
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border)] px-3.5 py-2 text-[12px] font-medium text-[var(--ink)] whitespace-nowrap hover:border-[var(--accent)]"
               >
                 {copiedJson ? (
                   <>
@@ -924,13 +1013,13 @@ export function OwnerEditorDrawer({
                 ref={fileInputRef}
                 type="file"
                 accept="application/json"
-                onChange={handleImportFile}
+                onChange={handleImport}
                 className="hidden"
               />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 py-2 text-[12px] font-medium text-[var(--ink)] whitespace-nowrap hover:border-[var(--accent)]"
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border)] px-3.5 py-2 text-[12px] font-medium text-[var(--ink)] whitespace-nowrap hover:border-[var(--accent)]"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Import</span>
@@ -943,11 +1032,11 @@ export function OwnerEditorDrawer({
                   onClick={() => {
                     onReset();
                     setConfirmReset(false);
-                    flashNote('Reset to published content.json.');
+                    flash('Reset to published content.json.');
                   }}
-                  className="min-h-[36px] cursor-pointer rounded-full border border-red-600 px-3 py-1 text-[12px] font-medium text-red-600 hover:bg-red-600 hover:text-white"
+                  className="min-h-[36px] cursor-pointer rounded-sm border border-red-600 px-3 py-1 text-[12px] font-medium text-red-600 hover:bg-red-600 hover:text-white"
                 >
-                  Confirm
+                  Confirm Reset
                 </button>
                 <button
                   type="button"

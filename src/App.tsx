@@ -1,51 +1,45 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
   Check,
   ChevronDown,
   Copy,
+  FileText,
+  Moon,
   PenLine,
   Printer,
+  Sun,
 } from 'lucide-react';
 import {
   DEFAULT_CONTENT,
-  EDITIONS,
-  type EditionId,
-  type PortfolioContent,
+  type ExecutiveContent,
 } from './data/portfolioData';
-import { KineticBackdrop } from './components/KineticBackdrop';
 import { Header } from './components/Header';
-import { OrbitalShowcase } from './components/OrbitalShowcase';
-import { ClientUniverse } from './components/ClientUniverse';
-import { CredentialsVault } from './components/CredentialsVault';
+import { InlineText } from './components/InlineText';
+import { RecognitionSection } from './components/RecognitionSection';
+import { ClientDirectory } from './components/ClientDirectory';
 import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
-import { SpotlightCard } from './components/SpotlightCard';
-import { AvatarGuide } from './components/AvatarGuide';
 
-const EDITION_STORAGE_KEY = 'sak-prismatic-edition';
-const CONTENT_STORAGE_KEY = 'sak-prismatic-content-v2';
+const THEME_STORAGE_KEY = 'sak-monograph-theme';
+const CONTENT_STORAGE_KEY = 'sak-boardroom-content-v3';
 const OWNER_SESSION_KEY = 'sak-monograph-owner';
 
-function getInitialEdition(): EditionId {
+function getInitialDark(): boolean {
   try {
-    const saved = window.localStorage.getItem(EDITION_STORAGE_KEY);
-    if (saved === 'opaline' || saved === 'nocturne' || saved === 'mirage') {
-      return saved;
-    }
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
   } catch {
-    // Ignore storage errors
+    return false;
   }
-  return 'opaline';
 }
 
-function getInitialContent(): { data: PortfolioContent; hasDraft: boolean } {
+function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
   try {
     const saved = window.localStorage.getItem(CONTENT_STORAGE_KEY);
     if (saved) {
-      const parsed = JSON.parse(saved) as PortfolioContent;
-      if (parsed && parsed.profile && Array.isArray(parsed.experience)) {
+      const parsed = JSON.parse(saved) as ExecutiveContent;
+      if (parsed?.profile && Array.isArray(parsed.career) && Array.isArray(parsed.mandates)) {
         return { data: parsed, hasDraft: true };
       }
     }
@@ -71,11 +65,7 @@ function checkInitialOwnerMode(): boolean {
           }`
         );
       } else {
-        window.history.replaceState(
-          {},
-          '',
-          `${window.location.pathname}${window.location.search}`
-        );
+        window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
       }
       return true;
     }
@@ -86,59 +76,38 @@ function checkInitialOwnerMode(): boolean {
 }
 
 export default function App() {
-  const [edition, setEdition] = useState<EditionId>(getInitialEdition);
+  const [dark, setDark] = useState<boolean>(getInitialDark);
   const [contentState, setContentState] = useState(getInitialContent);
   const [ownerMode, setOwnerMode] = useState<boolean>(checkInitialOwnerMode);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editorTab, setEditorTab] = useState<EditorTab>('profile');
-
-  const [expandedRoleId, setExpandedRoleId] = useState<string>(
-    () => getInitialContent().data.experience[0]?.id ?? ''
+  const [expandedCareerId, setExpandedCareerId] = useState<string>(
+    () => getInitialContent().data.career[0]?.id ?? ''
   );
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [scrollY, setScrollY] = useState(0);
-  const [heroAvatarFailed, setHeroAvatarFailed] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const content = contentState.data;
   const profile = content.profile;
-  const avatarUrl =
-    profile.avatarUrl === undefined ? DEFAULT_CONTENT.profile.avatarUrl : profile.avatarUrl;
 
   useEffect(() => {
-    setHeroAvatarFailed(false);
-  }, [avatarUrl]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-edition', edition);
+    const root = document.documentElement;
+    root.classList.toggle('dark', dark);
     try {
-      window.localStorage.setItem(EDITION_STORAGE_KEY, edition);
+      window.localStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light');
     } catch {
       // Ignore storage errors
     }
-  }, [edition]);
+  }, [dark]);
 
-  // Subtle GPU-composited scroll parallax
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setScrollY(Math.min(window.scrollY, 900));
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    setAvatarFailed(false);
+  }, [profile.avatarUrl]);
 
   // Hidden Owner Mode shortcut: Ctrl/Cmd + Shift + E
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
         e.preventDefault();
         setOwnerMode((prev) => {
@@ -157,20 +126,41 @@ export default function App() {
         });
       }
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const handleUpdateContent = useCallback((next: PortfolioContent) => {
+  const updateContent = useCallback((next: ExecutiveContent) => {
     setContentState({ data: next, hasDraft: true });
     try {
       window.localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(next));
     } catch {
-      // Ignore quota errors
+      // Ignore storage quota errors
     }
   }, []);
 
-  const handleResetContent = useCallback(() => {
+  const updateProfileField = useCallback(
+    <K extends keyof ExecutiveContent['profile']>(
+      key: K,
+      value: ExecutiveContent['profile'][K]
+    ) => {
+      setContentState((prev) => {
+        const next: ExecutiveContent = {
+          ...prev.data,
+          profile: { ...prev.data.profile, [key]: value },
+        };
+        try {
+          window.localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage errors
+        }
+        return { data: next, hasDraft: true };
+      });
+    },
+    []
+  );
+
+  const handleReset = useCallback(() => {
     setContentState({ data: DEFAULT_CONTENT, hasDraft: false });
     try {
       window.localStorage.removeItem(CONTENT_STORAGE_KEY);
@@ -200,458 +190,438 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      {/* Dynamic floating iridescent atmosphere & interactive constellation */}
-      <KineticBackdrop edition={edition} />
+    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <Header brandName={profile.name} onOpenInquiry={() => setInquiryOpen(true)} />
 
-      <div className="relative z-10">
-        <Header brandName={profile.name} onOpenInquiry={() => setInquiryOpen(true)} />
-
-        <main>
-          {/* ==============================================================
-              HERO — Weightless Floating Typography + Atmosphere Switcher
-              ============================================================== */}
-          <section
-            id="overview"
-            className="mx-auto max-w-[1280px] px-6 pb-16 pt-12 md:px-10 md:pb-24 md:pt-20"
-          >
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-              <div
-                style={{
-                  transform: `translate3d(0, ${scrollY * -0.04}px, 0)`,
-                }}
-                className="lg:col-span-8"
-              >
-                <p className="text-[13px] font-medium text-[var(--ink-muted)]">
-                  <span>{profile.title}</span>
-                </p>
-
-                <h1 className="mt-5 font-display text-[clamp(3rem,6.2vw,5.4rem)] font-medium leading-[1.02] tracking-[-0.025em] text-[var(--ink)] [text-wrap:balance]">
-                  {profile.headlineLead}{' '}
-                  <em className="text-prism font-normal italic">
-                    {profile.headlineEmphasis}
-                  </em>
-                </h1>
-
-                <p className="mt-7 max-w-[62ch] text-[17px] leading-[1.72] text-[var(--ink-secondary)]">
-                  {profile.summary}
-                </p>
-
-                <div className="mt-9 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setInquiryOpen(true)}
-                    className="prism-btn min-h-[46px] cursor-pointer rounded-full px-7 py-2.5 text-[14px] font-medium whitespace-nowrap shrink-0"
-                  >
-                    Start a Conversation
-                  </button>
-                  <a
-                    href="#clients"
-                    className="glass-plane-quiet inline-flex min-h-[46px] items-center gap-2 rounded-full px-6 py-2.5 text-[14px] font-medium text-[var(--ink)] whitespace-nowrap shrink-0 transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    <span>Explore {content.clients.length}+ Clients</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Right Floating Monogram & Atmosphere Switcher */}
-              <div
-                style={{
-                  transform: `translate3d(0, ${scrollY * 0.03}px, 0)`,
-                }}
-                className="flex flex-col items-start gap-6 lg:col-span-4 lg:items-end"
-              >
-                <div className="animate-float-gentle prism-frame w-full max-w-[348px]">
-                  <SpotlightCard className="rounded-[1.5rem] bg-[var(--surface)] p-7">
-                    <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="prism-frame h-14 w-14 shrink-0 rounded-full">
-                          <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[var(--surface-solid)]">
-                            {avatarUrl && !heroAvatarFailed ? (
-                              <img
-                                src={avatarUrl}
-                                alt={profile.name}
-                                onError={() => setHeroAvatarFailed(true)}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <span className="text-prism font-display text-lg font-semibold italic">
-                                {profile.initials}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="min-w-0">
-                          <span className="block truncate font-display text-lg font-semibold leading-tight text-[var(--ink)]">
-                            {profile.initials}
-                          </span>
-                          <span className="block truncate font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                            {profile.handle}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                  <dl className="mt-5 space-y-3 text-[13px]">
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--ink-muted)]">Base</dt>
-                      <dd className="font-medium text-[var(--ink)]">{profile.location}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--ink-muted)]">Experience</dt>
-                      <dd className="font-medium text-[var(--ink)] tabular-nums">
-                        {profile.experienceYears}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--ink-muted)]">Focus</dt>
-                      <dd className="font-medium text-[var(--ink)] text-right">{profile.focus}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--ink-muted)]">Current</dt>
-                      <dd className="font-medium text-[var(--ink)]">Kyndryl · IBM</dd>
-                    </div>
-                  </dl>
-
-                  {/* Live 3-Atmosphere Switcher */}
-                  <div className="no-print mt-6 border-t border-[var(--border)] pt-5">
-                    <span className="block text-[11px] font-medium text-[var(--ink-muted)]">
-                      Atmosphere
-                    </span>
-                    <div
-                      className="mt-2.5 grid grid-cols-3 gap-1.5"
-                      role="group"
-                      aria-label="Choose visual atmosphere"
-                    >
-                      {EDITIONS.map((item) => {
-                        const active = item.id === edition;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setEdition(item.id)}
-                            aria-pressed={active}
-                            title={item.description}
-                            className={`flex min-h-[34px] cursor-pointer items-center justify-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-all ${
-                              active
-                                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]'
-                                : 'border-[var(--border)] text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
-                            }`}
-                          >
-                            <span
-                              className="h-2.5 w-2.5 shrink-0 rounded-full border border-black/15"
-                              style={{
-                                background: `linear-gradient(135deg, ${item.swatchB} 0%, ${item.swatchC} 100%)`,
-                              }}
-                              aria-hidden="true"
-                            />
-                            <span>{item.label.split(' ')[0]}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  </SpotlightCard>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating 4-Column Quantified Metrics Row */}
-            <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {content.metrics.map((metric) => (
-                <SpotlightCard
-                  key={metric.label}
-                  tilt
-                  className="glass-plane rounded-2xl p-6 hover:border-[var(--border-strong)]"
-                >
-                  <span className="text-prism font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-none tracking-tight tabular-nums">
-                    {metric.value}
-                  </span>
-                  <p className="mt-2.5 text-[14px] font-semibold text-[var(--ink)]">
-                    {metric.label}
-                  </p>
-                  <p className="mt-1 text-[12px] leading-snug text-[var(--ink-muted)]">
-                    {metric.detail}
-                  </p>
-                </SpotlightCard>
-              ))}
-            </div>
-          </section>
-
-          {/* Subtle Kinetic Marquee Ribbon */}
-          {profile.marquee.length > 0 && (
-            <div
-              className="marquee-wrapper overflow-hidden border-y border-[var(--border)] bg-[var(--surface-solid)] py-4"
-              aria-hidden="true"
-            >
-              <div className="marquee-track flex items-center gap-10">
-                {[...profile.marquee, ...profile.marquee].map((phrase, idx) => (
-                  <div key={`${phrase}-${idx}`} className="flex items-center gap-10">
-                    <span className="font-display text-xl italic text-[var(--ink-secondary)] whitespace-nowrap">
-                      {phrase}
-                    </span>
-                    <span
-                      className="h-2 w-2 rounded-full opacity-80"
-                      style={{
-                        backgroundColor:
-                          idx % 3 === 0
-                            ? 'var(--accent)'
-                            : idx % 3 === 1
-                              ? 'var(--accent-2)'
-                              : 'var(--accent-3)',
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ==============================================================
-              01. ORBITAL LEADERSHIP & ARCHITECTURE CONSTELLATION
-              ============================================================== */}
-          <section
-            id="expertise"
-            className="mx-auto max-w-[1280px] px-6 py-20 md:px-10 md:py-28"
-          >
-            <div className="mb-14 max-w-2xl">
-              <p className="font-mono-tabular text-[12px] text-[var(--accent)]">
-                01. Six Pillars of Practice
-              </p>
-              <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink)] [text-wrap:balance]">
-                Where platform craft meets{' '}
-                <em className="text-prism font-normal italic">executive</em> governance.
-              </h2>
-              <p className="mt-4 text-[15px] leading-[1.7] text-[var(--ink-secondary)]">
-                Move across or select any orbiting capability around the core to explore advisory
-                deliverables drawn directly from recent global mandates.
-              </p>
-            </div>
-
-            <OrbitalShowcase
-              initials={profile.initials}
-              avatarUrl={avatarUrl}
-              brandName={profile.name}
-              domains={content.domains}
-            />
-          </section>
-
-          {/* ==============================================================
-              02. GLOBAL CLIENT UNIVERSE (50+ Real Clients)
-              ============================================================== */}
-          <section
-            id="clients"
-            className="mx-auto max-w-[1280px] border-t border-[var(--border)] px-6 py-20 md:px-10 md:py-28"
-          >
-            <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div className="max-w-2xl">
-                <p className="font-mono-tabular text-[12px] text-[var(--accent)]">
-                  02. Client Universe
-                </p>
-                <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink)] [text-wrap:balance]">
-                  Trusted across{' '}
-                  <em className="text-prism font-normal italic">
-                    {content.clients.length} global
-                  </em>{' '}
-                  enterprises &amp; institutions.
-                </h2>
-              </div>
-              <p className="max-w-[44ch] text-[14px] leading-[1.7] text-[var(--ink-secondary)]">
-                Application development &amp; maintenance, pre-sales, Transition &amp;
-                Transformation, and Day-2 delivery spanning six major regulated sectors.
-              </p>
-            </div>
-
-            <ClientUniverse clients={content.clients} />
-          </section>
-
-          {/* ==============================================================
-              03. ALTITUDE JOURNEY — Floating Career Timeline (1999 → Now)
-              ============================================================== */}
-          <section
-            id="journey"
-            className="mx-auto max-w-[1280px] border-t border-[var(--border)] px-6 py-20 md:px-10 md:py-28"
-          >
-            <div className="mb-14 max-w-2xl">
-              <p className="font-mono-tabular text-[12px] text-[var(--accent)]">
-                03. Career Altitude
-              </p>
-              <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink)] [text-wrap:balance]">
-                From civil law &amp; systems to{' '}
-                <em className="text-prism font-normal italic">global</em> transformation.
-              </h2>
-            </div>
-
-            <div className="relative space-y-5 pl-6 md:pl-10">
-              {/* Vertical crisp executive timeline spine */}
-              <div
-                aria-hidden="true"
-                className="absolute bottom-4 left-2 top-4 w-[2px] rounded-full opacity-65 md:left-3"
-                style={{ backgroundImage: 'var(--rule-grad)' }}
+      <main className="mx-auto max-w-[1200px] px-6 md:px-10">
+        {/* ================================================================
+            CHAPTER I — Executive Hero Split & Proof Strip
+            ================================================================ */}
+        <section id="overview" className="pb-16 pt-12 md:pb-24 md:pt-20">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-7">
+              <InlineText
+                as="p"
+                value={profile.kicker}
+                editable={ownerMode}
+                onSave={(v) => updateProfileField('kicker', v)}
+                className="text-[13px] font-medium text-[var(--accent)]"
               />
 
-              {content.experience.map((item) => {
-                const expanded = item.id === expandedRoleId;
-                return (
-                  <div key={item.id} className="relative">
-                    {/* Orbit node marker */}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -left-[22px] top-8 h-3.5 w-3.5 rounded-full border-2 transition-all md:-left-[34px] ${
-                        expanded
-                          ? 'border-[var(--accent)] bg-[var(--accent)] shadow-[0_0_0_4px_var(--accent-soft)]'
-                          : 'border-[var(--accent-2)] bg-[var(--bg)]'
-                      }`}
+              <InlineText
+                as="h1"
+                value={profile.headline}
+                editable={ownerMode}
+                onSave={(v) => updateProfileField('headline', v)}
+                className="mt-5 font-display text-[clamp(2.75rem,5.2vw,4.35rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]"
+              />
+
+              <InlineText
+                as="p"
+                multiline
+                value={profile.valueProposition}
+                editable={ownerMode}
+                onSave={(v) => updateProfileField('valueProposition', v)}
+                className="mt-6 max-w-[62ch] text-[16px] leading-[1.75] text-[var(--ink-secondary)]"
+              />
+
+              <div className="mt-9 flex flex-wrap items-center gap-6">
+                <button
+                  type="button"
+                  onClick={() => setInquiryOpen(true)}
+                  className="min-h-[44px] cursor-pointer rounded-sm bg-[var(--accent)] px-7 py-2.5 text-[14px] font-medium text-[var(--accent-ink)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--accent-hover)]"
+                >
+                  Schedule a Briefing
+                </button>
+                {profile.briefPdfUrl && (
+                  <a
+                    href={profile.briefPdfUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-2 border-b border-[var(--border-strong)] pb-0.5 text-[14px] font-medium text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    <FileText className="h-4 w-4 text-[var(--ink-muted)]" aria-hidden="true" />
+                    <span>Executive Brief (PDF)</span>
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* Right Column: Curated Editorial Portrait Plate */}
+            <figure className="lg:col-span-5 lg:justify-self-end">
+              <div className="w-full max-w-[360px] overflow-hidden border border-[var(--border)] bg-[var(--surface)] p-3">
+                <div className="aspect-square w-full overflow-hidden bg-[var(--bg-subtle)]">
+                  {profile.avatarUrl && !avatarFailed ? (
+                    <img
+                      src={profile.avatarUrl}
+                      alt={profile.name}
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarFailed(true)}
+                      className="h-full w-full object-cover object-center grayscale-[18%] contrast-[1.03]"
                     />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-[var(--bg-subtle)]">
+                      <span className="font-display text-6xl font-medium italic text-[var(--accent)]">
+                        {profile.initials}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <figcaption className="flex items-baseline justify-between gap-4 pt-3 text-[12px] text-[var(--ink-muted)]">
+                  <span className="font-medium text-[var(--ink)]">{profile.name}</span>
+                  <span className="whitespace-nowrap">{profile.location}</span>
+                </figcaption>
+              </div>
+            </figure>
+          </div>
 
-                    <SpotlightCard className="glass-plane overflow-hidden rounded-2xl transition-colors hover:border-[var(--border-strong)]">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedRoleId(expanded ? '' : item.id)}
-                        aria-expanded={expanded}
-                        className="grid w-full cursor-pointer grid-cols-1 gap-3 p-6 text-left md:grid-cols-12 md:items-center md:p-7"
-                      >
-                        <div className="font-mono-tabular text-[12px] text-[var(--accent)] md:col-span-2">
-                          {item.period}
-                        </div>
-                        <div className="md:col-span-9">
-                          <h3 className="font-display text-[1.7rem] font-medium leading-tight text-[var(--ink)]">
-                            {item.role}
-                          </h3>
-                          <p className="mt-1 text-[13px] text-[var(--ink-muted)]">
-                            <span>{item.company}</span>
-                            <span aria-hidden="true" className="mx-2">
-                              ·
-                            </span>
-                            <span>{item.location}</span>
-                          </p>
-                        </div>
-                        <div className="flex md:col-span-1 md:justify-end">
-                          <ChevronDown
-                            className={`h-5 w-5 text-[var(--ink-muted)] transition-transform duration-200 ${
-                              expanded ? 'rotate-180 text-[var(--accent)]' : ''
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </div>
-                      </button>
+          {/* Full-Width 4-Column Proof Strip */}
+          <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-8 border-y border-[var(--border)] py-9 lg:grid-cols-4">
+            {content.metrics.map((metric, idx) => (
+              <div key={idx}>
+                <InlineText
+                  as="span"
+                  value={metric.value}
+                  editable={ownerMode}
+                  onSave={(v) => {
+                    const next = [...content.metrics];
+                    next[idx] = { ...next[idx], value: v };
+                    updateContent({ ...content, metrics: next });
+                  }}
+                  className="block font-display text-[clamp(2.25rem,3.4vw,3rem)] font-medium leading-none tracking-[-0.02em] text-[var(--accent)] tabular-nums"
+                />
+                <p className="mt-2.5 text-[14px] font-semibold text-[var(--ink)]">
+                  {metric.label}
+                </p>
+                <p className="mt-1 text-[12.5px] leading-snug text-[var(--ink-muted)]">
+                  {metric.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
-                      {expanded && (
-                        <div className="animate-fade-in border-t border-[var(--border)] px-6 pb-7 pt-6 md:px-7">
-                          {item.progression.length > 1 && (
-                            <p className="mb-4 text-[12px] text-[var(--ink-muted)]">
-                              Roles held: {item.progression.join(' · ')}
-                            </p>
-                          )}
-                          <p className="max-w-[70ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
-                            {item.summary}
-                          </p>
-                          <ul className="mt-5 space-y-2.5">
-                            {item.highlights.map((bullet) => (
+        {/* ================================================================
+            CHAPTER II — Executive Summary & Institutional Dossier
+            ================================================================ */}
+        <section className="py-16 md:py-24">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-7">
+              <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                Executive Summary
+              </p>
+              <InlineText
+                as="p"
+                multiline
+                value={profile.executiveSummary}
+                editable={ownerMode}
+                onSave={(v) => updateProfileField('executiveSummary', v)}
+                className="executive-dropcap mt-6 max-w-[66ch] text-[16px] leading-[1.85] text-[var(--ink-secondary)]"
+              />
+            </div>
+
+            <div className="lg:col-span-5">
+              <dl className="divide-y divide-[var(--border)] border-y border-[var(--border)] text-[13.5px]">
+                <div className="grid grid-cols-3 gap-4 py-4">
+                  <dt className="text-[var(--ink-muted)]">Certification</dt>
+                  <dd className="col-span-2 text-[var(--ink)]">{profile.credentialLine}</dd>
+                </div>
+                <div className="grid grid-cols-3 gap-4 py-4">
+                  <dt className="text-[var(--ink-muted)]">Footprint</dt>
+                  <dd className="col-span-2 text-[var(--ink)]">{profile.location}</dd>
+                </div>
+                <div className="grid grid-cols-3 gap-4 py-4">
+                  <dt className="text-[var(--ink-muted)]">Exposure</dt>
+                  <dd className="col-span-2 leading-relaxed text-[var(--ink)]">
+                    {profile.industries.join(' · ')}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-3 gap-4 py-4">
+                  <dt className="text-[var(--ink-muted)]">Languages</dt>
+                  <dd className="col-span-2 text-[var(--ink)]">{profile.languages.join(' · ')}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            CHAPTER III — 01. Enterprise Consulting & Global Delivery Mandate
+            ================================================================ */}
+        <section id="mandate" className="border-t border-[var(--border)] py-16 md:py-24">
+          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                01. Mandate
+              </p>
+              <h2 className="mt-2 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
+                Enterprise consulting &amp; global delivery mandate.
+              </h2>
+            </div>
+            {ownerMode && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditorTab('mandate');
+                  setEditorOpen(true);
+                }}
+                className="no-print cursor-pointer self-start border-b border-[var(--accent)] pb-0.5 text-[12px] font-medium text-[var(--accent)] md:self-auto"
+              >
+                Edit mandate pillars
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-x-12 gap-y-0 border-t border-[var(--border)] md:grid-cols-2">
+            {content.mandates.map((item) => (
+              <article
+                key={`${item.index}-${item.title}`}
+                className="border-b border-[var(--border)] py-8"
+              >
+                <span className="font-mono-tabular text-[12px] text-[var(--accent)]">
+                  {item.index}.
+                </span>
+                <h3 className="mt-2 font-display text-[1.7rem] font-medium leading-snug text-[var(--ink)]">
+                  {item.title}
+                </h3>
+                <p className="mt-3 max-w-[54ch] text-[14.5px] leading-[1.72] text-[var(--ink-secondary)]">
+                  {item.summary}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ================================================================
+            CHAPTER IV — 02. Career Journey (2000 — Present)
+            ================================================================ */}
+        <section id="career" className="border-t border-[var(--border)] py-16 md:py-24">
+          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                02. Career Journey
+              </p>
+              <h2 className="mt-2 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
+                Two decades across Europe, India &amp; the Middle East.
+              </h2>
+            </div>
+            {ownerMode && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditorTab('career');
+                  setEditorOpen(true);
+                }}
+                className="no-print cursor-pointer self-start border-b border-[var(--accent)] pb-0.5 text-[12px] font-medium text-[var(--accent)] md:self-auto"
+              >
+                Edit career journey
+              </button>
+            )}
+          </div>
+
+          <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+            {content.career.map((item) => {
+              const expanded = expandedCareerId === item.id;
+              return (
+                <div key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedCareerId(expanded ? '' : item.id)}
+                    aria-expanded={expanded}
+                    className="grid w-full cursor-pointer grid-cols-1 gap-2 py-6 text-left transition-colors hover:bg-[var(--bg-subtle)]/60 md:grid-cols-12 md:items-baseline md:gap-8 md:px-2"
+                  >
+                    <span className="font-mono-tabular text-[12.5px] text-[var(--ink-muted)] md:col-span-2">
+                      {item.period}
+                    </span>
+                    <div className="md:col-span-6">
+                      <h3 className="font-display text-[1.75rem] font-medium leading-tight text-[var(--ink)]">
+                        {item.company}
+                      </h3>
+                      <p className="mt-1 text-[13.5px] text-[var(--ink-secondary)]">
+                        {item.role}
+                      </p>
+                    </div>
+                    <span className="text-[13px] text-[var(--ink-muted)] md:col-span-3 md:text-right">
+                      {item.location}
+                    </span>
+                    <div className="flex md:col-span-1 md:justify-end">
+                      <ChevronDown
+                        className={`h-4 w-4 text-[var(--ink-muted)] transition-transform duration-200 ${
+                          expanded ? 'rotate-180 text-[var(--accent)]' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </button>
+
+                  {expanded && (
+                    <div className="animate-fade-in grid grid-cols-1 gap-4 pb-8 pt-1 md:grid-cols-12 md:gap-8 md:px-2">
+                      <div className="hidden md:col-span-2 md:block" />
+                      <div className="md:col-span-9">
+                        <p className="max-w-[66ch] text-[14.5px] leading-[1.75] text-[var(--ink-secondary)]">
+                          {item.summary}
+                        </p>
+                        {item.highlights.length > 0 && (
+                          <ul className="mt-4 space-y-2">
+                            {item.highlights.map((h) => (
                               <li
-                                key={bullet}
+                                key={h}
                                 className="flex items-baseline gap-3 text-[14px] leading-[1.68] text-[var(--ink-secondary)]"
                               >
-                                <span
-                                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)] opacity-70"
-                                  aria-hidden="true"
-                                />
-                                <span>{bullet}</span>
+                                <span aria-hidden="true" className="text-[var(--rule-bronze)]">
+                                  —
+                                </span>
+                                <span>{h}</span>
                               </li>
                             ))}
                           </ul>
-                          <p className="mt-6 border-t border-[var(--border)] pt-4 text-[12px] text-[var(--ink-muted)]">
-                            {item.disciplines.join(' · ')}
-                          </p>
-                        </div>
-                      )}
-                    </SpotlightCard>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
-          {/* ==============================================================
-              04. CREDENTIALS, AWARDS & ACADEMICS VAULT
-              ============================================================== */}
-          <section
-            id="credentials"
-            className="mx-auto max-w-[1280px] border-t border-[var(--border)] px-6 py-20 md:px-10 md:py-28"
-          >
-            <div className="mb-12 max-w-2xl">
-              <p className="font-mono-tabular text-[12px] text-[var(--accent)]">
-                04. Credentials Vault
+        {/* ================================================================
+            CHAPTER V — 03. Selected Honors, Certifications & Academics
+            ================================================================ */}
+        <section id="recognition" className="border-t border-[var(--border)] py-16 md:py-24">
+          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                03. Recognition
               </p>
-              <h2 className="mt-3 font-display text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink)] [text-wrap:balance]">
-                Verified mastery, honors &amp;{' '}
-                <em className="text-prism font-normal italic">continuous</em> learning.
+              <h2 className="mt-2 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
+                Selected honors, credentials &amp; academics.
               </h2>
             </div>
+            {ownerMode && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditorTab('honors');
+                  setEditorOpen(true);
+                }}
+                className="no-print cursor-pointer self-start border-b border-[var(--accent)] pb-0.5 text-[12px] font-medium text-[var(--accent)] md:self-auto"
+              >
+                Edit honors &amp; credentials
+              </button>
+            )}
+          </div>
 
-            <CredentialsVault
-              certifications={content.certifications}
-              awards={content.awards}
-              education={content.education}
-              languages={profile.languages}
-            />
-          </section>
+          <RecognitionSection
+            honors={content.honors}
+            certifications={content.certifications}
+            education={content.education}
+          />
+        </section>
 
-          {/* ==============================================================
-              05. CLOSING FLOATING CONTACT PLATE
-              ============================================================== */}
-          <section
-            id="contact"
-            className="mx-auto max-w-[1280px] border-t border-[var(--border)] px-6 py-20 md:px-10 md:py-28"
-          >
-            <div className="prism-frame">
-              <SpotlightCard className="grid grid-cols-1 gap-10 rounded-[1.5rem] bg-[var(--surface)] p-8 md:p-12 lg:grid-cols-12 lg:items-end">
-                <div className="lg:col-span-7">
-                  <p className="font-mono-tabular text-[12px] text-[var(--accent)]">05. Connect</p>
-                  <h2 className="mt-3 font-display text-[clamp(2.35rem,4.5vw,3.9rem)] font-medium leading-[1.04] tracking-tight text-[var(--ink)] [text-wrap:balance]">
-                    {profile.ctaTitle}
-                  </h2>
-                  <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
-                    {profile.ctaSubtitle}
-                  </p>
+        {/* ================================================================
+            CHAPTER VI — 04. Global Client Universe
+            ================================================================ */}
+        <section id="clients" className="border-t border-[var(--border)] py-16 md:py-24">
+          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                04. Selected Client Experience
+              </p>
+              <h2 className="mt-2 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
+                Trusted across {content.clients.length} global enterprises &amp; institutions.
+              </h2>
+            </div>
+            <p className="max-w-[40ch] text-[13.5px] leading-[1.68] text-[var(--ink-muted)]">
+              Advisory, pre-sales shaping, Transition &amp; Transformation, and steady-state
+              delivery spanning six regulated sectors.
+            </p>
+          </div>
 
-                  <div className="no-print mt-8 flex flex-wrap items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => setInquiryOpen(true)}
-                      className="prism-btn min-h-[44px] cursor-pointer rounded-full px-6 py-2.5 text-[14px] font-medium whitespace-nowrap"
-                    >
-                      Schedule Briefing
-                    </button>
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-2.5 text-[14px] font-medium text-[var(--ink)] whitespace-nowrap hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          <ClientDirectory clients={content.clients} />
+        </section>
+
+        {/* ================================================================
+            CLOSING — Direct Executive Contact
+            ================================================================ */}
+        <section id="contact" className="border-t border-[var(--border)] py-16 md:py-24">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                05. Correspondence
+              </p>
+              <h2 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
+                {profile.ctaTitle}
+              </h2>
+              <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
+                {profile.ctaSubtitle}
+              </p>
+              <div className="no-print mt-8 flex flex-wrap items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => setInquiryOpen(true)}
+                  className="min-h-[44px] cursor-pointer rounded-sm bg-[var(--accent)] px-6 py-2.5 text-[14px] font-medium text-[var(--accent-ink)] whitespace-nowrap transition-colors hover:bg-[var(--accent-hover)]"
+                >
+                  Schedule a Briefing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-sm border border-[var(--border-strong)] px-5 py-2.5 text-[14px] font-medium text-[var(--ink)] whitespace-nowrap transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <Printer className="h-4 w-4" aria-hidden="true" />
+                  <span>Print Dossier</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border)] border-y border-[var(--border)] lg:col-span-5">
+              <div className="flex items-center justify-between gap-4 py-4">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[var(--ink-muted)]">Email</p>
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className="font-mono-tabular block truncate text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
                   >
-                    <Printer className="h-4 w-4" aria-hidden="true" />
-                    <span>Print Dossier</span>
-                  </button>
+                    {profile.email}
+                  </a>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy('email', profile.email)}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[var(--border)] px-3 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  {copiedKey === 'email' ? (
+                    <>
+                      <Check className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
               </div>
 
-              <div className="divide-y divide-[var(--border)] border-y border-[var(--border)] lg:col-span-5">
-                <div className="flex items-center justify-between gap-4 py-4">
+              {profile.phones.map((phone) => (
+                <div key={phone.number} className="flex items-center justify-between gap-4 py-4">
                   <div>
-                    <p className="text-[11px] text-[var(--ink-muted)]">Email</p>
+                    <p className="text-[11px] text-[var(--ink-muted)]">{phone.region}</p>
                     <a
-                      href={`mailto:${profile.email}`}
+                      href={`tel:${phone.number.replace(/\s+/g, '')}`}
                       className="font-mono-tabular text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
                     >
-                      {profile.email}
+                      {phone.number}
                     </a>
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleCopy('email', profile.email)}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] px-3 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    onClick={() => handleCopy(phone.number, phone.number)}
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[var(--border)] px-3 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
-                    {copiedKey === 'email' ? (
+                    {copiedKey === phone.number ? (
                       <>
                         <Check className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
                         <span>Copied</span>
@@ -664,148 +634,105 @@ export default function App() {
                     )}
                   </button>
                 </div>
-
-                {profile.phones.map((phone) => (
-                  <div
-                    key={phone.number}
-                    className="flex items-center justify-between gap-4 py-4"
-                  >
-                    <div>
-                      <p className="text-[11px] text-[var(--ink-muted)]">{phone.region}</p>
-                      <a
-                        href={`tel:${phone.number.replace(/\s+/g, '')}`}
-                        className="font-mono-tabular text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
-                      >
-                        {phone.number}
-                      </a>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(phone.number, phone.number)}
-                      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[var(--border)] px-3 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                    >
-                      {copiedKey === phone.number ? (
-                        <>
-                          <Check className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" aria-hidden="true" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                ))}
-
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4 text-[13px] font-medium">
-                  <a
-                    href={profile.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
-                  >
-                    <span>LinkedIn</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={profile.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
-                  >
-                    <span>GitHub</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={profile.website}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
-                  >
-                    <span>{profile.handle}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-              </SpotlightCard>
-            </div>
-          </section>
-        </main>
-
-        <footer className="border-t border-[var(--border)] bg-[var(--surface)] backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-4 px-6 py-7 text-[13px] text-[var(--ink-muted)] sm:flex-row sm:items-center md:px-10">
-            <p>
-              © {new Date().getFullYear()} {profile.name} · {profile.handle}
-            </p>
-            <div className="no-print flex flex-wrap items-center gap-5">
-              {EDITIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setEdition(item.id)}
-                  className={`cursor-pointer text-[12px] transition-colors ${
-                    item.id === edition
-                      ? 'font-semibold text-[var(--accent)] underline underline-offset-4'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {item.label}
-                </button>
               ))}
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                aria-label="Scroll back to top"
-                className="inline-flex cursor-pointer items-center gap-1 text-[12px] text-[var(--ink)] hover:text-[var(--accent)]"
-              >
-                <span>Top</span>
-                <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4 text-[13px] font-medium">
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                {profile.briefPdfUrl && (
+                  <a
+                    href={profile.briefPdfUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
+                  >
+                    <span>Executive Brief</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
             </div>
           </div>
-        </footer>
-      </div>
+        </section>
+      </main>
 
-      {/* Walking Portrait Guide */}
-      <AvatarGuide
-        avatarUrl={avatarUrl}
-        initials={profile.initials}
-        name={profile.name}
-        clientCount={content.clients.length}
-        onOpenInquiry={() => setInquiryOpen(true)}
-      />
+      {/* Quiet Footer */}
+      <footer className="border-t border-[var(--border)]">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-6 py-7 text-[12.5px] text-[var(--ink-muted)] sm:flex-row sm:items-center md:px-10">
+          <p>
+            © {new Date().getFullYear()} {profile.name} · {profile.handle}
+          </p>
+          <div className="no-print flex items-center gap-5">
+            <button
+              type="button"
+              onClick={() => setDark((prev) => !prev)}
+              aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+            >
+              {dark ? <Sun className="h-3.5 w-3.5" aria-hidden="true" /> : <Moon className="h-3.5 w-3.5" aria-hidden="true" />}
+              <span>{dark ? 'Light Mode' : 'Dark Mode'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 text-[12px] text-[var(--ink)] hover:text-[var(--accent)]"
+            >
+              <span>Top</span>
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </footer>
 
-      {/* Direct Advisory Dialog */}
       <AdvisoryModal
         profile={profile}
         open={inquiryOpen}
         onClose={() => setInquiryOpen(false)}
       />
 
-      {/* Hidden Owner-Only Editor (Invisible to regular viewers) */}
+      {/* Hidden Owner-Only Inline + Drawer Edit Mode (Ctrl/Cmd+Shift+E or ?edit=1 or #admin) */}
       {ownerMode && (
         <>
-          <button
-            type="button"
-            onClick={() => {
-              setEditorTab('profile');
-              setEditorOpen(true);
-            }}
-            className="no-print animate-fade-in glass-plane fixed bottom-5 right-5 z-40 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border-[var(--accent)] px-4 py-2 text-[13px] font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-          >
-            <PenLine className="h-4 w-4" aria-hidden="true" />
-            <span>{contentState.hasDraft ? 'Edit Page · Draft' : 'Edit Page'}</span>
-          </button>
+          <div className="no-print animate-fade-in fixed bottom-5 right-5 z-40 flex items-center gap-2 border border-[var(--accent)] bg-[var(--surface)] p-1.5 shadow-lg">
+            <span className="px-2.5 text-[11px] font-medium text-[var(--accent)]">
+              {contentState.hasDraft ? 'Edit Mode · Draft Saved' : 'Edit Mode Active'}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setEditorTab('profile');
+                setEditorOpen(true);
+              }}
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm bg-[var(--accent)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+            >
+              <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Open Editor</span>
+            </button>
+          </div>
 
           <OwnerEditorDrawer
             open={editorOpen}
             initialTab={editorTab}
             content={content}
             hasUnsavedDraft={contentState.hasDraft}
-            onChange={handleUpdateContent}
-            onReset={handleResetContent}
+            onChange={updateContent}
+            onReset={handleReset}
             onClose={() => setEditorOpen(false)}
             onLockOwner={handleLockOwner}
           />

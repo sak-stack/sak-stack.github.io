@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CareerItem } from '../data/portfolioData';
+import { RichTextView } from '../lib/richText';
 
 interface CareerMilestoneVisionProps {
   career: CareerItem[];
@@ -155,9 +156,10 @@ export function CareerMilestoneVision({ career }: CareerMilestoneVisionProps) {
             {active.role}
           </p>
 
-          <p className="mt-5 max-w-[64ch] text-[15px] leading-[1.78] text-[var(--ink-secondary)]">
-            {active.summary}
-          </p>
+          <RichTextView
+            value={active.summary}
+            className="mt-5 max-w-[64ch] text-[15px] leading-[1.78] text-[var(--ink-secondary)]"
+          />
 
           {active.highlights.length > 0 && (
             <ul className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5">

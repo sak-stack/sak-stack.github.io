@@ -23,6 +23,7 @@ import type {
   HonorItem,
   MandateItem,
 } from '../data/portfolioData';
+import { RichTextEditor } from './RichTextEditor';
 
 export type EditorTab =
   | 'profile'
@@ -359,24 +360,20 @@ export function OwnerEditorDrawer({
                   onChange={(e) => updateProfile('headline', e.target.value)}
                 />
               </div>
-              <div>
-                <label className={LABEL_CLASS}>Executive Value Proposition</label>
-                <textarea
-                  rows={4}
-                  className={INPUT_CLASS}
-                  value={content.profile.valueProposition}
-                  onChange={(e) => updateProfile('valueProposition', e.target.value)}
-                />
-              </div>
-              <div>
-                <label className={LABEL_CLASS}>Executive Summary</label>
-                <textarea
-                  rows={5}
-                  className={INPUT_CLASS}
-                  value={content.profile.executiveSummary}
-                  onChange={(e) => updateProfile('executiveSummary', e.target.value)}
-                />
-              </div>
+              <RichTextEditor
+                label="Executive Value Proposition"
+                value={content.profile.valueProposition}
+                onChange={(next) => updateProfile('valueProposition', next)}
+                minRows={4}
+                placeholder="Write executive value proposition…"
+              />
+              <RichTextEditor
+                label="Executive Summary"
+                value={content.profile.executiveSummary}
+                onChange={(next) => updateProfile('executiveSummary', next)}
+                minRows={5}
+                placeholder="Write executive summary…"
+              />
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className={LABEL_CLASS}>Operating Footprint</label>
@@ -545,13 +542,14 @@ export function OwnerEditorDrawer({
                       onChange({ ...content, mandates: next });
                     }}
                   />
-                  <textarea
-                    rows={2}
-                    className={INPUT_CLASS}
+                  <RichTextEditor
+                    compact
+                    minRows={2}
                     value={m.summary}
-                    onChange={(e) => {
+                    placeholder="Mandate pillar summary…"
+                    onChange={(nextHtml) => {
                       const next = [...content.mandates];
-                      next[idx] = { ...next[idx], summary: e.target.value };
+                      next[idx] = { ...next[idx], summary: nextHtml };
                       onChange({ ...content, mandates: next });
                     }}
                   />
@@ -640,14 +638,14 @@ export function OwnerEditorDrawer({
                       onChange({ ...content, career: next });
                     }}
                   />
-                  <textarea
-                    rows={2}
-                    className={INPUT_CLASS}
-                    placeholder="Role summary"
+                  <RichTextEditor
+                    compact
+                    minRows={3}
                     value={item.summary}
-                    onChange={(e) => {
+                    placeholder="Role summary…"
+                    onChange={(nextHtml) => {
                       const next = [...content.career];
-                      next[idx] = { ...next[idx], summary: e.target.value };
+                      next[idx] = { ...next[idx], summary: nextHtml };
                       onChange({ ...content, career: next });
                     }}
                   />
@@ -734,14 +732,14 @@ export function OwnerEditorDrawer({
                       }}
                     />
                   </div>
-                  <textarea
-                    rows={2}
-                    className={INPUT_CLASS}
-                    placeholder="Context"
+                  <RichTextEditor
+                    compact
+                    minRows={2}
                     value={h.detail}
-                    onChange={(e) => {
+                    placeholder="Context…"
+                    onChange={(nextHtml) => {
                       const next = [...content.honors];
-                      next[idx] = { ...next[idx], detail: e.target.value };
+                      next[idx] = { ...next[idx], detail: nextHtml };
                       onChange({ ...content, honors: next });
                     }}
                   />

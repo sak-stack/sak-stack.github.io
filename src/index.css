@@ -91,7 +91,9 @@
 }
 
 /* Editorial initial drop cap for the Executive Summary */
-.executive-dropcap::first-letter {
+.executive-dropcap.whitespace-pre-line::first-letter,
+.executive-dropcap > p:first-child::first-letter,
+.executive-dropcap > div:first-child > p:first-child::first-letter {
   font-family: var(--font-display);
   font-size: 3.75rem;
   font-weight: 500;
@@ -100,6 +102,60 @@
   margin-right: 0.65rem;
   margin-top: 0.18rem;
   color: var(--accent);
+}
+
+/* Rich text prose rules for formatted paragraphs, lists, quotes & alignment */
+.rich-prose p + p {
+  margin-top: 0.75em;
+}
+
+.rich-prose ul {
+  list-style-type: disc;
+  padding-left: 1.4rem;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.rich-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.4rem;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.rich-prose li + li {
+  margin-top: 0.25em;
+}
+
+.rich-prose blockquote {
+  border-left: 2px solid var(--rule-bronze);
+  padding-left: 1rem;
+  margin: 0.75em 0;
+  font-style: italic;
+  color: var(--ink-secondary);
+}
+
+.rich-prose strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rich-prose u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rich-prose p[style*="justify"],
+.rich-prose div[style*="justify"],
+.rich-prose li[style*="justify"] {
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
+.rich-editor-canvas:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ink-muted);
+  pointer-events: none;
 }
 
 /* Crisp inline-edit indicator when Owner Edit Mode is active */

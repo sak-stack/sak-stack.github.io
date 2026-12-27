@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CertificationItem, EducationItem, HonorItem } from '../data/portfolioData';
+import { RichTextView } from '../lib/richText';
 
 interface RecognitionSectionProps {
   honors: HonorItem[];
@@ -71,9 +72,10 @@ export function RecognitionSection({
                 <h3 className="font-display text-[1.6rem] font-medium leading-snug text-[var(--ink)]">
                   {item.award}
                 </h3>
-                <p className="mt-1.5 max-w-[60ch] text-[14px] leading-[1.65] text-[var(--ink-secondary)]">
-                  {item.detail}
-                </p>
+                <RichTextView
+                  value={item.detail}
+                  className="mt-1.5 max-w-[60ch] text-[14px] leading-[1.65] text-[var(--ink-secondary)]"
+                />
               </div>
               <div className="text-[13px] text-[var(--ink-muted)] md:col-span-4 md:text-right">
                 {item.issuer}

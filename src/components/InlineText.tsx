@@ -1,4 +1,6 @@
-import type { ElementType, KeyboardEvent } from 'react';
+import { useState, type ElementType, type KeyboardEvent } from 'react';
+import { RichTextView } from '../lib/richText';
+import { RichTextEditor } from './RichTextEditor';
 
 interface InlineTextProps {
   as?: ElementType;
@@ -19,12 +21,80 @@ export function InlineText({
   multiline = false,
   title,
 }: InlineTextProps) {
+  const [richEditing, setRichEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  if (multiline) {
+    if (!editable) {
+      return <RichTextView value={value} className={className} />;
+    }
+
+    if (richEditing) {
+      return (
+        <div className="no-print my-2 space-y-2">
+          <RichTextEditor
+            value={draft}
+            onChange={setDraft}
+            minRows={4}
+            autoFocus
+            placeholder="Write executive copy…"
+          />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = draft.trim();
+                if (next && next !== value) onSave(next);
+                setRichEditing(false);
+              }}
+              className="min-h-[32px] cursor-pointer rounded-sm bg-[var(--accent)] px-3.5 py-1 text-[12px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(value);
+                setRichEditing(false);
+              }}
+              className="min-h-[32px] cursor-pointer rounded-sm border border-[var(--border)] px-3 py-1 text-[12px] text-[var(--ink-secondary)] hover:border-[var(--accent)]"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        title={title ?? 'Click to open formatting editor'}
+        onClick={() => {
+          setDraft(value);
+          setRichEditing(true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setDraft(value);
+            setRichEditing(true);
+          }
+        }}
+        className="editable-field"
+      >
+        <RichTextView value={value} className={className} />
+      </div>
+    );
+  }
+
   if (!editable) {
     return <Tag className={className}>{value}</Tag>;
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if (!multiline && e.key === 'Enter') {
+    if (e.key === 'Enter') {
       e.preventDefault();
       e.currentTarget.blur();
     }

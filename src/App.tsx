@@ -21,6 +21,7 @@ import { ClientDirectory } from './components/ClientDirectory';
 import { CareerMilestoneVision } from './components/CareerMilestoneVision';
 import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
+import { RichTextView } from './lib/richText';
 
 const THEME_STORAGE_KEY = 'sak-monograph-theme';
 const CONTENT_STORAGE_KEY = 'sak-boardroom-content-v3';
@@ -381,9 +382,10 @@ export default function App() {
                 <h3 className="mt-2 font-display text-[1.7rem] font-medium leading-snug text-[var(--ink)]">
                   {item.title}
                 </h3>
-                <p className="mt-3 max-w-[54ch] text-[14.5px] leading-[1.72] text-[var(--ink-secondary)]">
-                  {item.summary}
-                </p>
+                <RichTextView
+                  value={item.summary}
+                  className="mt-3 max-w-[54ch] text-[14.5px] leading-[1.72] text-[var(--ink-secondary)]"
+                />
               </article>
             ))}
           </div>

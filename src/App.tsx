@@ -463,12 +463,12 @@ export default function App() {
                 04. Selected Client Experience
               </p>
               <h2 className="mt-2 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
-                Trusted across {content.clients.length} global enterprises &amp; institutions.
+                Trusted across global enterprises &amp; institutions.
               </h2>
             </div>
             <p className="max-w-[40ch] text-[13.5px] leading-[1.68] text-[var(--ink-muted)]">
               Advisory, pre-sales shaping, Transition &amp; Transformation, and steady-state
-              delivery spanning six regulated sectors.
+              delivery spanning regulated global sectors.
             </p>
           </div>
 

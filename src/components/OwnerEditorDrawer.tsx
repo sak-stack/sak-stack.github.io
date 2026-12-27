@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   Copy,
   Download,
@@ -50,6 +52,7 @@ const CLIENT_SECTORS: ClientSector[] = [
   'Banking & Insurance',
   'Aviation & Logistics',
   'Energy & Industry',
+  'Oil & Gas',
   'Telecom & Media',
   'Consumer & Retail',
   'Healthcare & Life Sciences',
@@ -215,6 +218,14 @@ export function OwnerEditorDrawer({
     const item: ClientItem = { name: clean, sector: newClientSector };
     onChange({ ...content, clients: [item, ...content.clients] });
     setNewClientName('');
+  };
+
+  const moveItem = <T,>(list: T[], from: number, to: number): T[] => {
+    if (to < 0 || to >= list.length || from === to) return list;
+    const next = [...list];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    return next;
   };
 
   return (
@@ -806,7 +817,39 @@ export function OwnerEditorDrawer({
                           </option>
                         ))}
                       </select>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <div className="flex items-center rounded-sm border border-[var(--border)]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...content,
+                                certifications: moveItem(content.certifications, idx, idx - 1),
+                              })
+                            }
+                            disabled={idx === 0}
+                            aria-label={`Move ${cert.name} up`}
+                            title="Move up"
+                            className="inline-flex h-8 w-7 cursor-pointer items-center justify-center text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...content,
+                                certifications: moveItem(content.certifications, idx, idx + 1),
+                              })
+                            }
+                            disabled={idx === content.certifications.length - 1}
+                            aria-label={`Move ${cert.name} down`}
+                            title="Move down"
+                            className="inline-flex h-8 w-7 cursor-pointer items-center justify-center border-l border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
                         <button
                           type="button"
                           onClick={() => {
@@ -863,39 +906,73 @@ export function OwnerEditorDrawer({
                 {content.education.map((edu, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-1 gap-2 border border-[var(--border)] bg-[var(--surface)] p-3 sm:grid-cols-12 sm:items-center"
+                    className="space-y-2 border border-[var(--border)] bg-[var(--surface)] p-3"
                   >
-                    <input
-                      className={`${INPUT_CLASS} sm:col-span-2`}
-                      placeholder="Year"
-                      value={edu.year}
-                      onChange={(e) => {
-                        const next = [...content.education];
-                        next[idx] = { ...next[idx], year: e.target.value };
-                        onChange({ ...content, education: next });
-                      }}
-                    />
-                    <input
-                      className={`${INPUT_CLASS} sm:col-span-5`}
-                      placeholder="Degree"
-                      value={edu.degree}
-                      onChange={(e) => {
-                        const next = [...content.education];
-                        next[idx] = { ...next[idx], degree: e.target.value };
-                        onChange({ ...content, education: next });
-                      }}
-                    />
-                    <input
-                      className={`${INPUT_CLASS} sm:col-span-4`}
-                      placeholder="Institution"
-                      value={edu.institution}
-                      onChange={(e) => {
-                        const next = [...content.education];
-                        next[idx] = { ...next[idx], institution: e.target.value };
-                        onChange({ ...content, education: next });
-                      }}
-                    />
-                    <div className="flex justify-end sm:col-span-1">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                      <input
+                        className={`${INPUT_CLASS} sm:col-span-2`}
+                        placeholder="Year"
+                        value={edu.year}
+                        onChange={(e) => {
+                          const next = [...content.education];
+                          next[idx] = { ...next[idx], year: e.target.value };
+                          onChange({ ...content, education: next });
+                        }}
+                      />
+                      <input
+                        className={`${INPUT_CLASS} sm:col-span-6`}
+                        placeholder="Degree"
+                        value={edu.degree}
+                        onChange={(e) => {
+                          const next = [...content.education];
+                          next[idx] = { ...next[idx], degree: e.target.value };
+                          onChange({ ...content, education: next });
+                        }}
+                      />
+                      <input
+                        className={`${INPUT_CLASS} sm:col-span-4`}
+                        placeholder="Institution"
+                        value={edu.institution}
+                        onChange={(e) => {
+                          const next = [...content.education];
+                          next[idx] = { ...next[idx], institution: e.target.value };
+                          onChange({ ...content, education: next });
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex items-center rounded-sm border border-[var(--border)]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...content,
+                              education: moveItem(content.education, idx, idx - 1),
+                            })
+                          }
+                          disabled={idx === 0}
+                          aria-label={`Move ${edu.degree} up`}
+                          title="Move up"
+                          className="inline-flex h-8 w-7 cursor-pointer items-center justify-center text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...content,
+                              education: moveItem(content.education, idx, idx + 1),
+                            })
+                          }
+                          disabled={idx === content.education.length - 1}
+                          aria-label={`Move ${edu.degree} down`}
+                          title="Move down"
+                          className="inline-flex h-8 w-7 cursor-pointer items-center justify-center border-l border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                       <button
                         type="button"
                         onClick={() =>

@@ -11,6 +11,7 @@ const SECTORS: ('All' | ClientSector)[] = [
   'Banking & Insurance',
   'Aviation & Logistics',
   'Energy & Industry',
+  'Oil & Gas',
   'Telecom & Media',
   'Consumer & Retail',
   'Healthcare & Life Sciences',
@@ -55,7 +56,7 @@ export function ClientDirectory({ clients }: ClientDirectoryProps) {
                     : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                {sector === 'All' ? `All (${clients.length})` : sector}
+                {sector}
               </button>
             );
           })}
@@ -79,7 +80,7 @@ export function ClientDirectory({ clients }: ClientDirectoryProps) {
 
       {filtered.length === 0 ? (
         <p className="py-10 text-center text-[14px] text-[var(--ink-muted)]">
-          No organizations match “{query}”. Clear the filter to view all {clients.length} clients.
+          No organizations match “{query}”. Clear the filter to view all clients.
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-x-8 gap-y-0 sm:grid-cols-3 md:grid-cols-4">

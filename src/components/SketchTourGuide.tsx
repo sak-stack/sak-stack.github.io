@@ -244,12 +244,20 @@ export function SketchTourGuide({ content, enabled, ownerMode }: SketchTourGuide
         side: 'right',
       },
       {
+        id: 'recommendations',
+        title: 'Recommendations',
+        note: 'LinkedIn endorsements',
+        quip: 'Words from peers',
+        pose: 'read',
+        side: 'left',
+      },
+      {
         id: 'contact',
         title: 'Correspondence',
         note: 'Schedule a briefing',
         quip: 'Let’s connect!',
         pose: 'wave',
-        side: 'left',
+        side: 'right',
       },
     ],
     [content.metrics, content.mandates.length, content.honors.length, content.certifications.length]

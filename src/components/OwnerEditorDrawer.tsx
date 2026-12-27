@@ -24,9 +24,11 @@ import {
   type ExecutiveContent,
   type HonorItem,
   type MandateItem,
+  type RecommendationItem,
 } from '../data/portfolioData';
 import { RichTextEditor } from './RichTextEditor';
 import { arrayToBulletHtml } from '../lib/richText';
+import { parseLinkedInRecommendationsCsv } from '../lib/linkedinCsv';
 
 export type EditorTab =
   | 'profile'
@@ -35,7 +37,8 @@ export type EditorTab =
   | 'career'
   | 'honors'
   | 'credentials'
-  | 'clients';
+  | 'clients'
+  | 'recommendations';
 
 interface OwnerEditorDrawerProps {
   open: boolean;
@@ -86,6 +89,10 @@ export function OwnerEditorDrawer({
   const [dragCareerIdx, setDragCareerIdx] = useState<number | null>(null);
   const [dropCareerIdx, setDropCareerIdx] = useState<number | null>(null);
   const [dragCareerHandleIdx, setDragCareerHandleIdx] = useState<number | null>(null);
+  const [dragRecIdx, setDragRecIdx] = useState<number | null>(null);
+  const [dropRecIdx, setDropRecIdx] = useState<number | null>(null);
+  const [dragRecHandleIdx, setDragRecHandleIdx] = useState<number | null>(null);
+  const [recCsvError, setRecCsvError] = useState<string | null>(null);
   const [industriesDraft, setIndustriesDraft] = useState(() =>
     content.profile.industries.join(', ')
   );
@@ -93,6 +100,7 @@ export function OwnerEditorDrawer({
     content.profile.languages.join(', ')
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const recCsvInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -242,6 +250,66 @@ export function OwnerEditorDrawer({
     setNewClientName('');
   };
 
+  const recommendations = content.recommendations ?? [];
+
+  const addRecommendation = () => {
+    const item: RecommendationItem = {
+      id: `rec-${Date.now()}`,
+      author: 'Recommender Name',
+      role: 'Role / Title',
+      company: 'Organization',
+      relationship: '',
+      date: '',
+      quote: '',
+      url: '',
+    };
+    onChange({ ...content, recommendations: [item, ...recommendations] });
+    flash('Added recommendation at top.');
+  };
+
+  const handleImportRecCsv = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setRecCsvError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const { items, skipped } = parseLinkedInRecommendationsCsv(String(reader.result));
+        if (items.length === 0) {
+          setRecCsvError('No recommendations with text were found in this CSV file.');
+          return;
+        }
+        const existingKeys = new Set(
+          recommendations.map(
+            (r) => `${r.author.trim().toLowerCase()}::${r.quote.trim().slice(0, 80).toLowerCase()}`
+          )
+        );
+        const fresh = items.filter((r) => {
+          const key = `${r.author.trim().toLowerCase()}::${r.quote.trim().slice(0, 80).toLowerCase()}`;
+          if (existingKeys.has(key)) return false;
+          existingKeys.add(key);
+          return true;
+        });
+        if (fresh.length === 0) {
+          flash('All recommendations from that CSV are already imported.');
+          return;
+        }
+        onChange({ ...content, recommendations: [...fresh, ...recommendations] });
+        flash(
+          `Imported ${fresh.length} recommendation${fresh.length === 1 ? '' : 's'} from LinkedIn CSV${
+            skipped > 0 ? ` (${skipped} skipped)` : ''
+          }.`
+        );
+      } catch (err) {
+        setRecCsvError(
+          err instanceof Error ? err.message : 'Could not read LinkedIn recommendations CSV.'
+        );
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   const moveItem = <T,>(list: T[], from: number, to: number): T[] => {
     if (to < 0 || to >= list.length || from === to) return list;
     const next = [...list];
@@ -308,6 +376,7 @@ export function OwnerEditorDrawer({
               ['honors', 'Honors'],
               ['credentials', 'Credentials'],
               ['clients', 'Clients'],
+              ['recommendations', 'Recommendations'],
             ] as [EditorTab, string][]
           ).map(([id, label]) => (
             <button
@@ -1478,6 +1547,286 @@ export function OwnerEditorDrawer({
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {tab === 'recommendations' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[12px] text-[var(--ink-muted)]">
+                  {recommendations.length}{' '}
+                  {recommendations.length === 1 ? 'recommendation' : 'recommendations'}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={recCsvInputRef}
+                    type="file"
+                    accept=".csv,text/csv"
+                    onChange={handleImportRecCsv}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecCsvError(null);
+                      recCsvInputRef.current?.click();
+                    }}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] px-3 py-1 text-[12px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Import LinkedIn CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={addRecommendation}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Recommendation</span>
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-[11.5px] leading-[1.6] text-[var(--ink-muted)]">
+                Export from LinkedIn via{' '}
+                <strong className="font-medium text-[var(--ink-secondary)]">
+                  Settings &amp; Privacy → Data privacy → Get a copy of your data → Recommendations
+                </strong>
+                , then upload <span className="font-mono-tabular">Recommendations_Received.csv</span>{' '}
+                or add entries manually.
+              </p>
+
+              {recCsvError && <p className="text-[12px] text-red-600">{recCsvError}</p>}
+
+              {recommendations.length === 0 ? (
+                <div className="border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-5 py-8 text-center">
+                  <p className="text-[13px] font-medium text-[var(--ink)]">
+                    No recommendations added yet
+                  </p>
+                  <p className="mt-1 text-[12px] text-[var(--ink-muted)]">
+                    Visitors currently see a direct link to your LinkedIn recommendations page.
+                  </p>
+                </div>
+              ) : (
+                recommendations.map((rec, idx) => {
+                  const isDragging = dragRecIdx === idx;
+                  const isDropTarget =
+                    dropRecIdx === idx && dragRecIdx !== null && dragRecIdx !== idx;
+                  const dropAbove = isDropTarget && dragRecIdx > idx;
+                  const dropBelow = isDropTarget && dragRecIdx < idx;
+
+                  return (
+                    <div
+                      key={rec.id}
+                      draggable={dragRecHandleIdx === idx}
+                      onDragStart={(e) => {
+                        if (dragRecHandleIdx !== idx) {
+                          e.preventDefault();
+                          return;
+                        }
+                        setDragRecIdx(idx);
+                        e.dataTransfer.effectAllowed = 'move';
+                        try {
+                          e.dataTransfer.setData('text/plain', String(idx));
+                        } catch {
+                          // Ignore browsers blocking setData
+                        }
+                      }}
+                      onDragOver={(e) => {
+                        if (dragRecIdx === null) return;
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dropRecIdx !== idx) {
+                          setDropRecIdx(idx);
+                        }
+                      }}
+                      onDragLeave={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                          if (dropRecIdx === idx) setDropRecIdx(null);
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const fromIdx = dragRecIdx;
+                        setDragRecIdx(null);
+                        setDropRecIdx(null);
+                        setDragRecHandleIdx(null);
+                        if (fromIdx === null || fromIdx === idx) return;
+                        onChange({
+                          ...content,
+                          recommendations: moveItem(recommendations, fromIdx, idx),
+                        });
+                      }}
+                      onDragEnd={() => {
+                        setDragRecIdx(null);
+                        setDropRecIdx(null);
+                        setDragRecHandleIdx(null);
+                      }}
+                      className={`space-y-3 border border-[var(--border)] bg-[var(--surface)] p-4 transition-opacity ${
+                        isDragging ? 'opacity-45' : ''
+                      } ${
+                        dropAbove
+                          ? 'border-t-2 border-t-[var(--accent)]'
+                          : dropBelow
+                            ? 'border-b-2 border-b-[var(--accent)]'
+                            : ''
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span
+                            title="Drag to reorder"
+                            aria-label={`Drag to reorder ${rec.author}`}
+                            onMouseDown={() => setDragRecHandleIdx(idx)}
+                            onMouseUp={() => setDragRecHandleIdx(null)}
+                            onTouchStart={() => setDragRecHandleIdx(idx)}
+                            onTouchEnd={() => setDragRecHandleIdx(null)}
+                            className="inline-flex h-7 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] active:cursor-grabbing"
+                          >
+                            <GripVertical className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <span className="truncate text-[12px] font-medium text-[var(--ink)]">
+                            {rec.author || 'Untitled recommendation'}
+                          </span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <div className="flex items-center rounded-sm border border-[var(--border)]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onChange({
+                                  ...content,
+                                  recommendations: moveItem(recommendations, idx, idx - 1),
+                                })
+                              }
+                              disabled={idx === 0}
+                              aria-label={`Move ${rec.author} up`}
+                              title="Move up"
+                              className="inline-flex h-7 w-6 cursor-pointer items-center justify-center text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onChange({
+                                  ...content,
+                                  recommendations: moveItem(recommendations, idx, idx + 1),
+                                })
+                              }
+                              disabled={idx === recommendations.length - 1}
+                              aria-label={`Move ${rec.author} down`}
+                              title="Move down"
+                              className="inline-flex h-7 w-6 cursor-pointer items-center justify-center border-l border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...content,
+                                recommendations: recommendations.filter((_, i) => i !== idx),
+                              })
+                            }
+                            aria-label={`Delete recommendation from ${rec.author}`}
+                            className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <input
+                          className={INPUT_CLASS}
+                          placeholder="Author name"
+                          value={rec.author}
+                          onChange={(e) => {
+                            const next = [...recommendations];
+                            next[idx] = { ...next[idx], author: e.target.value };
+                            onChange({ ...content, recommendations: next });
+                          }}
+                        />
+                        <input
+                          className={INPUT_CLASS}
+                          placeholder="Organization / Company"
+                          value={rec.company}
+                          onChange={(e) => {
+                            const next = [...recommendations];
+                            next[idx] = { ...next[idx], company: e.target.value };
+                            onChange({ ...content, recommendations: next });
+                          }}
+                        />
+                      </div>
+
+                      <input
+                        className={INPUT_CLASS}
+                        placeholder="Role / Title (e.g., CIO, VP Engineering)"
+                        value={rec.role}
+                        onChange={(e) => {
+                          const next = [...recommendations];
+                          next[idx] = { ...next[idx], role: e.target.value };
+                          onChange({ ...content, recommendations: next });
+                        }}
+                      />
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <input
+                          className={INPUT_CLASS}
+                          placeholder="Relationship (e.g., Client, Direct Manager)"
+                          value={rec.relationship ?? ''}
+                          onChange={(e) => {
+                            const next = [...recommendations];
+                            next[idx] = { ...next[idx], relationship: e.target.value };
+                            onChange({ ...content, recommendations: next });
+                          }}
+                        />
+                        <input
+                          className={INPUT_CLASS}
+                          placeholder="Date (e.g., May 2024)"
+                          value={rec.date ?? ''}
+                          onChange={(e) => {
+                            const next = [...recommendations];
+                            next[idx] = { ...next[idx], date: e.target.value };
+                            onChange({ ...content, recommendations: next });
+                          }}
+                        />
+                      </div>
+
+                      <RichTextEditor
+                        compact
+                        minRows={4}
+                        value={rec.quote}
+                        placeholder="Paste recommendation text from LinkedIn…"
+                        onChange={(nextHtml) => {
+                          const next = [...recommendations];
+                          next[idx] = { ...next[idx], quote: nextHtml };
+                          onChange({ ...content, recommendations: next });
+                        }}
+                      />
+
+                      <div>
+                        <label className={LABEL_CLASS}>
+                          Recommender LinkedIn / Verification URL (optional)
+                        </label>
+                        <input
+                          type="url"
+                          className={INPUT_CLASS}
+                          placeholder="https://www.linkedin.com/in/..."
+                          value={rec.url ?? ''}
+                          onChange={(e) => {
+                            const next = [...recommendations];
+                            next[idx] = { ...next[idx], url: e.target.value };
+                            onChange({ ...content, recommendations: next });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           )}
         </div>

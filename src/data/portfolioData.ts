@@ -86,6 +86,17 @@ export interface ClientItem {
   sector: ClientSector;
 }
 
+export interface RecommendationItem {
+  id: string;
+  author: string;
+  role: string;
+  company: string;
+  relationship?: string;
+  date?: string;
+  quote: string;
+  url?: string;
+}
+
 export interface ExecutiveContent {
   profile: ProfileData;
   metrics: MetricItem[];
@@ -95,6 +106,7 @@ export interface ExecutiveContent {
   certifications: CertificationItem[];
   education: EducationItem[];
   clients: ClientItem[];
+  recommendations?: RecommendationItem[];
 }
 
 export const DEFAULT_CONTENT: ExecutiveContent = rawContent as ExecutiveContent;

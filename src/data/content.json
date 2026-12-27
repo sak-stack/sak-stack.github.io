@@ -278,5 +278,6 @@
     { "name": "Hospital of the Univ. of Pennsylvania", "sector": "Healthcare & Life Sciences" },
     { "name": "King's Daughters Medical Center", "sector": "Healthcare & Life Sciences" },
     { "name": "Defense Hospitals", "sector": "Healthcare & Life Sciences" }
-  ]
+  ],
+  "recommendations": []
 }

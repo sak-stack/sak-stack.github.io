@@ -3,6 +3,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   Check,
+  ChevronDown,
   Copy,
   FileText,
   Moon,
@@ -19,6 +20,7 @@ import { Header } from './components/Header';
 import { InlineText } from './components/InlineText';
 import { RecognitionSection } from './components/RecognitionSection';
 import { ClientDirectory } from './components/ClientDirectory';
+import { RecommendationsSection } from './components/RecommendationsSection';
 import { CareerMilestoneVision } from './components/CareerMilestoneVision';
 import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
@@ -65,6 +67,9 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
             (c.sector as string) === 'Oil & Gas' ? { ...c, sector: 'Energy & Industry' } : c
           );
         }
+        parsed.recommendations = Array.isArray(parsed.recommendations)
+          ? parsed.recommendations
+          : [];
         return { data: parsed, hasDraft: true };
       }
     }
@@ -108,6 +113,7 @@ export default function App() {
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editorTab, setEditorTab] = useState<EditorTab>('profile');
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [clientsOpen, setClientsOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
@@ -572,23 +578,57 @@ export default function App() {
             CHAPTER VI — 04. Global Client Universe
             ================================================================ */}
         <section id="clients" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
-          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <button
+            type="button"
+            onClick={() => setClientsOpen((prev) => !prev)}
+            aria-expanded={clientsOpen}
+            aria-controls="clients-directory-panel"
+            className="group flex w-full cursor-pointer flex-col justify-between gap-5 text-left md:flex-row md:items-end"
+          >
             <div className="max-w-2xl">
               <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
                 04. Selected Client Experience
               </p>
-              <h2 className="mt-2 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
+              <h2 className="mt-2 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] [text-wrap:balance]">
                 Trusted across global enterprises &amp; institutions.
               </h2>
             </div>
-            <p className="max-w-[40ch] text-[13.5px] leading-[1.68] text-[var(--ink-muted)]">
-              Advisory, pre-sales shaping, Transition &amp; Transformation, and steady-state
-              delivery spanning regulated global sectors.
-            </p>
-          </div>
+            <div className="flex flex-col items-start gap-3 md:items-end">
+              <p className="max-w-[40ch] text-[13.5px] leading-[1.68] text-[var(--ink-muted)] md:text-right">
+                Advisory, pre-sales shaping, Transition &amp; Transformation, and steady-state
+                delivery spanning regulated global sectors.
+              </p>
+              <span className="inline-flex min-h-[32px] items-center gap-1.5 border-b border-[var(--border-strong)] pb-0.5 text-[13px] font-medium text-[var(--ink)] transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]">
+                <span>{clientsOpen ? 'Hide client directory' : 'View client directory'}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    clientsOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </span>
+            </div>
+          </button>
 
-          <ClientDirectory clients={content.clients} />
+          {clientsOpen && (
+            <div id="clients-directory-panel" className="animate-fade-in mt-10">
+              <ClientDirectory clients={content.clients} />
+            </div>
+          )}
         </section>
+
+        {/* ================================================================
+            CHAPTER VII — 05. Recommendations (LinkedIn & Executive Endorsements)
+            ================================================================ */}
+        <RecommendationsSection
+          recommendations={content.recommendations ?? []}
+          linkedinUrl={profile.linkedin}
+          ownerMode={ownerMode}
+          onEdit={() => {
+            setEditorTab('recommendations');
+            setEditorOpen(true);
+          }}
+        />
 
         {/* ================================================================
             CLOSING — Direct Executive Contact
@@ -599,7 +639,7 @@ export default function App() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
-                    05. Correspondence
+                    06. Correspondence
                   </p>
                   <h2 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
                     {profile.ctaTitle}

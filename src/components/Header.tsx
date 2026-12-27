@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: '#career', label: 'Career' },
   { href: '#recognition', label: 'Recognition' },
   { href: '#clients', label: 'Clients' },
+  { href: '#recommendations', label: 'Recommendations' },
 ];
 
 export function Header({ brandName, motionEnabled = true }: HeaderProps) {

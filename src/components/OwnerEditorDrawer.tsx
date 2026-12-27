@@ -14,15 +14,16 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type {
-  CareerItem,
-  CertificationItem,
-  ClientItem,
-  ClientSector,
-  EducationItem,
-  ExecutiveContent,
-  HonorItem,
-  MandateItem,
+import {
+  DEFAULT_CONTENT,
+  type CareerItem,
+  type CertificationItem,
+  type ClientItem,
+  type ClientSector,
+  type EducationItem,
+  type ExecutiveContent,
+  type HonorItem,
+  type MandateItem,
 } from '../data/portfolioData';
 import { RichTextEditor } from './RichTextEditor';
 
@@ -81,10 +82,21 @@ export function OwnerEditorDrawer({
   const [newClientSector, setNewClientSector] = useState<ClientSector>('Banking & Insurance');
   const [dragClientIdx, setDragClientIdx] = useState<number | null>(null);
   const [dropClientIdx, setDropClientIdx] = useState<number | null>(null);
+  const [industriesDraft, setIndustriesDraft] = useState(() =>
+    content.profile.industries.join(', ')
+  );
+  const [languagesDraft, setLanguagesDraft] = useState(() =>
+    content.profile.languages.join(', ')
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) setTab(initialTab);
+    if (open) {
+      setTab(initialTab);
+      setIndustriesDraft(content.profile.industries.join(', '));
+      setLanguagesDraft(content.profile.languages.join(', '));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialTab]);
 
   useEffect(() => {
@@ -151,6 +163,8 @@ export function OwnerEditorDrawer({
           throw new Error('Invalid schema');
         }
         onChange(parsed);
+        setIndustriesDraft(parsed.profile.industries.join(', '));
+        setLanguagesDraft(parsed.profile.languages.join(', '));
         flash('Imported draft successfully.');
       } catch {
         setImportError('File is not a valid executive content.json export.');
@@ -377,6 +391,15 @@ export function OwnerEditorDrawer({
                 minRows={5}
                 placeholder="Write executive summary…"
               />
+              <div>
+                <label className={LABEL_CLASS}>Certification Line (Dossier)</label>
+                <input
+                  className={INPUT_CLASS}
+                  placeholder="TOGAF® 9 · CGEIT · Azure Solutions Architect · DORA"
+                  value={content.profile.credentialLine}
+                  onChange={(e) => updateProfile('credentialLine', e.target.value)}
+                />
+              </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className={LABEL_CLASS}>Operating Footprint</label>
@@ -426,30 +449,44 @@ export function OwnerEditorDrawer({
                 ))}
               </div>
               <div>
-                <label className={LABEL_CLASS}>Industries &amp; Delivery Models (comma-separated)</label>
+                <label className={LABEL_CLASS}>
+                  Exposure / Industries (separate with commas or ·)
+                </label>
                 <textarea
                   rows={2}
                   className={INPUT_CLASS}
-                  value={content.profile.industries.join(', ')}
-                  onChange={(e) =>
+                  value={industriesDraft}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setIndustriesDraft(raw);
                     updateProfile(
                       'industries',
-                      e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
-                    )
-                  }
+                      raw
+                        .split(/[·,]/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                    );
+                  }}
                 />
               </div>
               <div>
-                <label className={LABEL_CLASS}>Languages (comma-separated)</label>
+                <label className={LABEL_CLASS}>
+                  Languages (separate with commas or ·)
+                </label>
                 <input
                   className={INPUT_CLASS}
-                  value={content.profile.languages.join(', ')}
-                  onChange={(e) =>
+                  value={languagesDraft}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setLanguagesDraft(raw);
                     updateProfile(
                       'languages',
-                      e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
-                    )
-                  }
+                      raw
+                        .split(/[·,]/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                    );
+                  }}
                 />
               </div>
             </div>
@@ -1242,6 +1279,8 @@ export function OwnerEditorDrawer({
                   type="button"
                   onClick={() => {
                     onReset();
+                    setIndustriesDraft(DEFAULT_CONTENT.profile.industries.join(', '));
+                    setLanguagesDraft(DEFAULT_CONTENT.profile.languages.join(', '));
                     setConfirmReset(false);
                     flash('Reset to published content.json.');
                   }}

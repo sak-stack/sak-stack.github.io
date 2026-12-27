@@ -322,23 +322,81 @@ export default function App() {
               <dl className="divide-y divide-[var(--border)] border-y border-[var(--border)] text-[13.5px]">
                 <div className="grid grid-cols-3 gap-4 py-4">
                   <dt className="text-[var(--ink-muted)]">Certification</dt>
-                  <dd className="col-span-2 text-[var(--ink)]">{profile.credentialLine}</dd>
+                  <dd className="col-span-2 text-[var(--ink)]">
+                    <InlineText
+                      as="span"
+                      value={profile.credentialLine}
+                      editable={ownerMode}
+                      onSave={(v) => updateProfileField('credentialLine', v)}
+                      title="Click to edit certifications line"
+                    />
+                  </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-4">
                   <dt className="text-[var(--ink-muted)]">Footprint</dt>
-                  <dd className="col-span-2 text-[var(--ink)]">{profile.location}</dd>
+                  <dd className="col-span-2 text-[var(--ink)]">
+                    <InlineText
+                      as="span"
+                      value={profile.location}
+                      editable={ownerMode}
+                      onSave={(v) => updateProfileField('location', v)}
+                      title="Click to edit operating footprint"
+                    />
+                  </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-4">
                   <dt className="text-[var(--ink-muted)]">Exposure</dt>
                   <dd className="col-span-2 leading-relaxed text-[var(--ink)]">
-                    {profile.industries.join(' · ')}
+                    <InlineText
+                      as="span"
+                      value={profile.industries.join(' · ')}
+                      editable={ownerMode}
+                      onSave={(v) =>
+                        updateProfileField(
+                          'industries',
+                          v
+                            .split(/[·,]/)
+                            .map((s) => s.trim())
+                            .filter(Boolean)
+                        )
+                      }
+                      title="Click to edit exposure (separate items with · or ,)"
+                    />
                   </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-4">
                   <dt className="text-[var(--ink-muted)]">Languages</dt>
-                  <dd className="col-span-2 text-[var(--ink)]">{profile.languages.join(' · ')}</dd>
+                  <dd className="col-span-2 text-[var(--ink)]">
+                    <InlineText
+                      as="span"
+                      value={profile.languages.join(' · ')}
+                      editable={ownerMode}
+                      onSave={(v) =>
+                        updateProfileField(
+                          'languages',
+                          v
+                            .split(/[·,]/)
+                            .map((s) => s.trim())
+                            .filter(Boolean)
+                        )
+                      }
+                      title="Click to edit languages (separate items with · or ,)"
+                    />
+                  </dd>
                 </div>
               </dl>
+              {ownerMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditorTab('profile');
+                    setEditorOpen(true);
+                  }}
+                  className="no-print mt-3 cursor-pointer border-b border-[var(--accent)] pb-0.5 text-[12px] font-medium text-[var(--accent)]"
+                >
+                  Edit dossier details
+                </button>
+              )}
             </div>
           </div>
         </section>

@@ -82,6 +82,10 @@ export function OwnerEditorDrawer({
   const [newClientSector, setNewClientSector] = useState<ClientSector>('Banking & Insurance');
   const [dragClientIdx, setDragClientIdx] = useState<number | null>(null);
   const [dropClientIdx, setDropClientIdx] = useState<number | null>(null);
+  const [compactCareerReorder, setCompactCareerReorder] = useState(false);
+  const [dragCareerIdx, setDragCareerIdx] = useState<number | null>(null);
+  const [dropCareerIdx, setDropCareerIdx] = useState<number | null>(null);
+  const [dragCareerHandleIdx, setDragCareerHandleIdx] = useState<number | null>(null);
   const [industriesDraft, setIndustriesDraft] = useState(() =>
     content.profile.industries.join(', ')
   );
@@ -600,42 +604,295 @@ export function OwnerEditorDrawer({
 
           {tab === 'career' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[12px] text-[var(--ink-muted)]">
                   {content.career.length} career milestones
                 </span>
-                <button
-                  type="button"
-                  onClick={addCareer}
-                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Add Role</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCompactCareerReorder((v) => !v);
+                      setDragCareerIdx(null);
+                      setDropCareerIdx(null);
+                      setDragCareerHandleIdx(null);
+                    }}
+                    className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border px-3 py-1 text-[12px] font-medium transition-colors ${
+                      compactCareerReorder
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{compactCareerReorder ? 'Done Reordering' : 'Reorder List'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCompactCareerReorder(false);
+                      addCareer();
+                    }}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add Role</span>
+                  </button>
+                </div>
               </div>
-              {content.career.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className="space-y-3 border border-[var(--border)] bg-[var(--surface)] p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-tabular text-[12px] text-[var(--accent)]">
-                      {item.period}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
+              <p className="text-[11.5px] text-[var(--ink-muted)]">
+                Drag any milestone by its handle or use the arrows to reorder. The top entry appears
+                on the right (latest) of the Career Journey horizon.
+              </p>
+
+              {compactCareerReorder ? (
+                <div className="divide-y divide-[var(--border)] border border-[var(--border)] bg-[var(--surface)]">
+                  {content.career.map((item, idx) => {
+                    const isDragging = dragCareerIdx === idx;
+                    const isDropTarget =
+                      dropCareerIdx === idx && dragCareerIdx !== null && dragCareerIdx !== idx;
+                    const dropAbove = isDropTarget && dragCareerIdx > idx;
+                    const dropBelow = isDropTarget && dragCareerIdx < idx;
+
+                    return (
+                      <div
+                        key={item.id}
+                        draggable
+                        onDragStart={(e) => {
+                          setDragCareerIdx(idx);
+                          e.dataTransfer.effectAllowed = 'move';
+                          try {
+                            e.dataTransfer.setData('text/plain', String(idx));
+                          } catch {
+                            // Ignore browsers blocking setData
+                          }
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          if (dropCareerIdx !== idx) {
+                            setDropCareerIdx(idx);
+                          }
+                        }}
+                        onDragLeave={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                            if (dropCareerIdx === idx) setDropCareerIdx(null);
+                          }
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const fromIdx = dragCareerIdx;
+                          setDragCareerIdx(null);
+                          setDropCareerIdx(null);
+                          if (fromIdx === null || fromIdx === idx) return;
+                          onChange({
+                            ...content,
+                            career: moveItem(content.career, fromIdx, idx),
+                          });
+                        }}
+                        onDragEnd={() => {
+                          setDragCareerIdx(null);
+                          setDropCareerIdx(null);
+                        }}
+                        className={`group flex items-center justify-between gap-2 px-3 py-2.5 text-[13px] transition-colors ${
+                          isDragging
+                            ? 'bg-[var(--bg-subtle)] opacity-45'
+                            : 'hover:bg-[var(--surface-hover)]'
+                        } ${
+                          dropAbove
+                            ? 'border-t-2 border-t-[var(--accent)]'
+                            : dropBelow
+                              ? 'border-b-2 border-b-[var(--accent)]'
+                              : ''
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            title="Drag to reorder"
+                            aria-label={`Drag to reorder ${item.company}`}
+                            className="inline-flex h-7 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)] active:cursor-grabbing"
+                          >
+                            <GripVertical className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-baseline gap-x-2">
+                              <span className="font-mono-tabular text-[11px] text-[var(--accent)]">
+                                {item.period}
+                              </span>
+                              <span className="truncate font-medium text-[var(--ink)]">
+                                {item.company}
+                              </span>
+                            </div>
+                            <p className="truncate text-[11.5px] text-[var(--ink-muted)]">
+                              {item.role}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center rounded-sm border border-[var(--border)]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...content,
+                                career: moveItem(content.career, idx, idx - 1),
+                              })
+                            }
+                            disabled={idx === 0}
+                            aria-label={`Move ${item.company} up`}
+                            title="Move up (later on timeline)"
+                            className="inline-flex h-7 w-6 cursor-pointer items-center justify-center text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...content,
+                                career: moveItem(content.career, idx, idx + 1),
+                              })
+                            }
+                            disabled={idx === content.career.length - 1}
+                            aria-label={`Move ${item.company} down`}
+                            title="Move down (earlier on timeline)"
+                            className="inline-flex h-7 w-6 cursor-pointer items-center justify-center border-l border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                content.career.map((item, idx) => {
+                  const isDragging = dragCareerIdx === idx;
+                  const isDropTarget =
+                    dropCareerIdx === idx && dragCareerIdx !== null && dragCareerIdx !== idx;
+                  const dropAbove = isDropTarget && dragCareerIdx > idx;
+                  const dropBelow = isDropTarget && dragCareerIdx < idx;
+
+                  return (
+                    <div
+                      key={item.id}
+                      draggable={dragCareerHandleIdx === idx}
+                      onDragStart={(e) => {
+                        if (dragCareerHandleIdx !== idx) {
+                          e.preventDefault();
+                          return;
+                        }
+                        setDragCareerIdx(idx);
+                        e.dataTransfer.effectAllowed = 'move';
+                        try {
+                          e.dataTransfer.setData('text/plain', String(idx));
+                        } catch {
+                          // Ignore browsers blocking setData
+                        }
+                      }}
+                      onDragOver={(e) => {
+                        if (dragCareerIdx === null) return;
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (dropCareerIdx !== idx) {
+                          setDropCareerIdx(idx);
+                        }
+                      }}
+                      onDragLeave={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                          if (dropCareerIdx === idx) setDropCareerIdx(null);
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const fromIdx = dragCareerIdx;
+                        setDragCareerIdx(null);
+                        setDropCareerIdx(null);
+                        setDragCareerHandleIdx(null);
+                        if (fromIdx === null || fromIdx === idx) return;
                         onChange({
                           ...content,
-                          career: content.career.filter((_, i) => i !== idx),
-                        })
-                      }
-                      aria-label={`Delete ${item.company}`}
-                      className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
+                          career: moveItem(content.career, fromIdx, idx),
+                        });
+                      }}
+                      onDragEnd={() => {
+                        setDragCareerIdx(null);
+                        setDropCareerIdx(null);
+                        setDragCareerHandleIdx(null);
+                      }}
+                      className={`space-y-3 border border-[var(--border)] bg-[var(--surface)] p-4 transition-opacity ${
+                        isDragging ? 'opacity-45' : ''
+                      } ${
+                        dropAbove
+                          ? 'border-t-2 border-t-[var(--accent)]'
+                          : dropBelow
+                            ? 'border-b-2 border-b-[var(--accent)]'
+                            : ''
+                      }`}
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span
+                            title="Drag to reorder"
+                            aria-label={`Drag to reorder ${item.company}`}
+                            onMouseDown={() => setDragCareerHandleIdx(idx)}
+                            onMouseUp={() => setDragCareerHandleIdx(null)}
+                            onTouchStart={() => setDragCareerHandleIdx(idx)}
+                            onTouchEnd={() => setDragCareerHandleIdx(null)}
+                            className="inline-flex h-7 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] active:cursor-grabbing"
+                          >
+                            <GripVertical className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <span className="font-mono-tabular truncate text-[12px] text-[var(--accent)]">
+                            {item.period}
+                          </span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <div className="flex items-center rounded-sm border border-[var(--border)]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onChange({
+                                  ...content,
+                                  career: moveItem(content.career, idx, idx - 1),
+                                })
+                              }
+                              disabled={idx === 0}
+                              aria-label={`Move ${item.company} up`}
+                              title="Move up (later on timeline)"
+                              className="inline-flex h-7 w-6 cursor-pointer items-center justify-center text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onChange({
+                                  ...content,
+                                  career: moveItem(content.career, idx, idx + 1),
+                                })
+                              }
+                              disabled={idx === content.career.length - 1}
+                              aria-label={`Move ${item.company} down`}
+                              title="Move down (earlier on timeline)"
+                              className="inline-flex h-7 w-6 cursor-pointer items-center justify-center border-l border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onChange({
+                                ...content,
+                                career: content.career.filter((_, i) => i !== idx),
+                              })
+                            }
+                            aria-label={`Delete ${item.company}`}
+                            className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <input
                       className={INPUT_CLASS}
@@ -705,8 +962,10 @@ export function OwnerEditorDrawer({
                       }}
                     />
                   </div>
-                </div>
-              ))}
+                  </div>
+                );
+              })
+              )}
             </div>
           )}
 

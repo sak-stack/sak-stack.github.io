@@ -521,7 +521,18 @@ export default function App() {
             {!ownerMode && <CareerSketchSpot enabled={motionEnabled} />}
           </div>
 
-          <CareerMilestoneVision career={content.career} />
+          <CareerMilestoneVision
+            career={content.career}
+            editable={ownerMode}
+            onUpdateHighlights={(careerId, nextHighlights) =>
+              updateContent({
+                ...content,
+                career: content.career.map((c) =>
+                  c.id === careerId ? { ...c, highlights: nextHighlights } : c
+                ),
+              })
+            }
+          />
         </section>
 
         {/* ================================================================

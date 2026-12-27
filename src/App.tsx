@@ -37,7 +37,6 @@ import { RichTextView } from './lib/richText';
 const THEME_STORAGE_KEY = 'sak-monograph-theme';
 const MOTION_STORAGE_KEY = 'sak-monograph-motion';
 const CONTENT_STORAGE_KEY = 'sak-boardroom-content-v3';
-const OWNER_SESSION_KEY = 'sak-monograph-owner';
 
 function getInitialDark(): boolean {
   try {
@@ -78,37 +77,11 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
   return { data: DEFAULT_CONTENT, hasDraft: false };
 }
 
-function checkInitialOwnerMode(): boolean {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('edit') === '1' || window.location.hash.toLowerCase() === '#admin') {
-      window.sessionStorage.setItem(OWNER_SESSION_KEY, '1');
-      if (params.get('edit') === '1') {
-        params.delete('edit');
-        const q = params.toString();
-        window.history.replaceState(
-          {},
-          '',
-          `${window.location.pathname}${q ? `?${q}` : ''}${
-            window.location.hash.toLowerCase() === '#admin' ? '' : window.location.hash
-          }`
-        );
-      } else {
-        window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`);
-      }
-      return true;
-    }
-    return window.sessionStorage.getItem(OWNER_SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
 export default function App() {
   const [dark, setDark] = useState<boolean>(getInitialDark);
   const [motionEnabled, setMotionEnabled] = useState<boolean>(getInitialMotion);
   const [contentState, setContentState] = useState(getInitialContent);
-  const [ownerMode, setOwnerMode] = useState<boolean>(checkInitialOwnerMode);
+  const [ownerMode, setOwnerMode] = useState<boolean>(false);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editorTab, setEditorTab] = useState<EditorTab>('profile');
   const [inquiryOpen, setInquiryOpen] = useState(false);
@@ -141,24 +114,30 @@ export default function App() {
     setAvatarFailed(false);
   }, [profile.avatarUrl]);
 
-  // Hidden Owner Mode shortcut: Ctrl/Cmd + Shift + E
+  // Owner edit mode stays strictly in memory and toggles via Ctrl/Cmd + Alt + Shift + K
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.altKey &&
+        e.shiftKey &&
+        e.key.toLowerCase() === 'k'
+      ) {
         e.preventDefault();
         setOwnerMode((prev) => {
-          const next = !prev;
-          try {
-            if (next) {
-              window.sessionStorage.setItem(OWNER_SESSION_KEY, '1');
-            } else {
-              window.sessionStorage.removeItem(OWNER_SESSION_KEY);
-              setEditorOpen(false);
-            }
-          } catch {
-            // Ignore storage errors
-          }
-          return next;
+          if (prev) setEditorOpen(false);
+          return !prev;
         });
       }
     };
@@ -208,11 +187,6 @@ export default function App() {
   const handleLockOwner = useCallback(() => {
     setEditorOpen(false);
     setOwnerMode(false);
-    try {
-      window.sessionStorage.removeItem(OWNER_SESSION_KEY);
-    } catch {
-      // Ignore storage errors
-    }
   }, []);
 
   const handleCopy = async (key: string, text: string) => {
@@ -793,7 +767,7 @@ export default function App() {
         ownerMode={ownerMode}
       />
 
-      {/* Hidden Owner-Only Inline + Drawer Edit Mode (Ctrl/Cmd+Shift+E or ?edit=1 or #admin) */}
+      {/* Hidden Owner-Only Inline + Drawer Edit Mode (in-memory only) */}
       {ownerMode && (
         <>
           <div className="no-print animate-fade-in fixed bottom-5 right-5 z-40 flex items-center gap-2 border border-[var(--accent)] bg-[var(--surface)] p-1.5 shadow-lg">

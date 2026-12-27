@@ -92,6 +92,9 @@ export function OwnerEditorDrawer({
   const [dragRecIdx, setDragRecIdx] = useState<number | null>(null);
   const [dropRecIdx, setDropRecIdx] = useState<number | null>(null);
   const [dragRecHandleIdx, setDragRecHandleIdx] = useState<number | null>(null);
+  const [dragHonorIdx, setDragHonorIdx] = useState<number | null>(null);
+  const [dropHonorIdx, setDropHonorIdx] = useState<number | null>(null);
+  const [dragHonorHandleIdx, setDragHonorHandleIdx] = useState<number | null>(null);
   const [recCsvError, setRecCsvError] = useState<string | null>(null);
   const [industriesDraft, setIndustriesDraft] = useState(() =>
     content.profile.industries.join(', ')
@@ -1053,20 +1056,129 @@ export function OwnerEditorDrawer({
                   <span>Add Honor</span>
                 </button>
               </div>
-              {content.honors.map((h, idx) => (
-                <div key={idx} className="space-y-2 border border-[var(--border)] bg-[var(--surface)] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-tabular text-[12px] text-[var(--accent)]">{h.period}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onChange({ ...content, honors: content.honors.filter((_, i) => i !== idx) })
-                      }
-                      aria-label={`Remove ${h.award}`}
-                      className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+              {content.honors.map((h, idx) => {
+                const isDragging = dragHonorIdx === idx;
+                const isDropTarget =
+                  dropHonorIdx === idx && dragHonorIdx !== null && dragHonorIdx !== idx;
+                const dropAbove = isDropTarget && dragHonorIdx > idx;
+                const dropBelow = isDropTarget && dragHonorIdx < idx;
+
+                return (
+                <div
+                  key={idx}
+                  draggable={dragHonorHandleIdx === idx}
+                  onDragStart={(e) => {
+                    if (dragHonorHandleIdx !== idx) {
+                      e.preventDefault();
+                      return;
+                    }
+                    setDragHonorIdx(idx);
+                    e.dataTransfer.effectAllowed = 'move';
+                    try {
+                      e.dataTransfer.setData('text/plain', String(idx));
+                    } catch {
+                      // Ignore browsers blocking setData
+                    }
+                  }}
+                  onDragOver={(e) => {
+                    if (dragHonorIdx === null) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (dropHonorIdx !== idx) setDropHonorIdx(idx);
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      if (dropHonorIdx === idx) setDropHonorIdx(null);
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const fromIdx = dragHonorIdx;
+                    setDragHonorIdx(null);
+                    setDropHonorIdx(null);
+                    setDragHonorHandleIdx(null);
+                    if (fromIdx === null || fromIdx === idx) return;
+                    onChange({
+                      ...content,
+                      honors: moveItem(content.honors, fromIdx, idx),
+                    });
+                  }}
+                  onDragEnd={() => {
+                    setDragHonorIdx(null);
+                    setDropHonorIdx(null);
+                    setDragHonorHandleIdx(null);
+                  }}
+                  className={`space-y-2 border border-[var(--border)] bg-[var(--surface)] p-4 transition-opacity ${
+                    isDragging ? 'opacity-45' : ''
+                  } ${
+                    dropAbove
+                      ? 'border-t-2 border-t-[var(--accent)]'
+                      : dropBelow
+                        ? 'border-b-2 border-b-[var(--accent)]'
+                        : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        title="Drag to reorder"
+                        aria-label={`Drag to reorder ${h.award}`}
+                        onMouseDown={() => setDragHonorHandleIdx(idx)}
+                        onMouseUp={() => setDragHonorHandleIdx(null)}
+                        onTouchStart={() => setDragHonorHandleIdx(idx)}
+                        onTouchEnd={() => setDragHonorHandleIdx(null)}
+                        className="inline-flex h-7 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] active:cursor-grabbing"
+                      >
+                        <GripVertical className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono-tabular truncate text-[12px] text-[var(--accent)]">
+                        {h.period}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="flex items-center rounded-sm border border-[var(--border)]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...content,
+                              honors: moveItem(content.honors, idx, idx - 1),
+                            })
+                          }
+                          disabled={idx === 0}
+                          aria-label={`Move ${h.award} up`}
+                          title="Move up"
+                          className="inline-flex h-7 w-6 cursor-pointer items-center justify-center text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...content,
+                              honors: moveItem(content.honors, idx, idx + 1),
+                            })
+                          }
+                          disabled={idx === content.honors.length - 1}
+                          aria-label={`Move ${h.award} down`}
+                          title="Move down"
+                          className="inline-flex h-7 w-6 cursor-pointer items-center justify-center border-l border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange({ ...content, honors: content.honors.filter((_, i) => i !== idx) })
+                        }
+                        aria-label={`Remove ${h.award}`}
+                        className="cursor-pointer p-1 text-[var(--ink-muted)] hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                   <input
                     className={INPUT_CLASS}
@@ -1142,7 +1254,8 @@ export function OwnerEditorDrawer({
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 

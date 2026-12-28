@@ -635,7 +635,7 @@ export default function App() {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <ContactSketchSpot enabled={motionEnabled} />
-              <SignatureStroke initials={profile.initials} enabled={motionEnabled} />
+              <SignatureStroke initials="Srini" enabled={motionEnabled} />
               <div className="no-print mt-7 flex flex-wrap items-center gap-4">
                 <button
                   type="button"

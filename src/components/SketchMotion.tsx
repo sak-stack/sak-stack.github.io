@@ -360,7 +360,7 @@ export function SignatureStroke({ initials, enabled }: { initials: string; enabl
           className={enabled ? 'signature-draw-delay opacity-65' : 'opacity-65'}
         />
       </svg>
-      <span className="font-mono-tabular text-[11px] tracking-[0.16em] text-[var(--ink-muted)] uppercase">
+      <span className="font-mono-tabular text-[12px] tracking-[0.1em] text-[var(--ink-muted)]">
         {initials}
       </span>
     </div>

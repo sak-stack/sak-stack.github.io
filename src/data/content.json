@@ -5,26 +5,29 @@
     "avatarUrl": "https://avatars.githubusercontent.com/u/219034945?v=4",
     "briefPdfUrl": "/assets/aistudio/aistudio_81cda364.pdf",
     "handle": "sak-stack.github.io",
-    "kicker": "TOGAF® Certified · IT Consulting & Delivery Executive",
-    "headline": "Connecting business ambition to executable technology change.",
-    "valueProposition": "Consulting-oriented transformation pioneer translating complex business priorities into practical technology strategies, client propositions and delivery approaches. Brings international, cross-industry experience spanning advisory, solution shaping, enterprise modernization and stakeholder alignment. Combines architectural credibility with an emphasis on client value, execution confidence and lasting business outcomes.",
-    "executiveSummary": "Entrepreneurial, TOGAF-certified IT Consulting & Delivery Executive driving consult-to-operate transformations across global enterprise ecosystems. Proven track record of shaping ~$600M in high-value consult, steering ~$3B TCV in mission-critical digital transitions and SAP/cloud transformations, and governing multi-shore outsourcing portfolios of ~500 FTEs across internal and supplier teams. Recognized by C-suite stakeholders and industry boards for uniting multi-vendor ecosystems, safeguarding operational resilience, and scaling high-trust global organizations through servant leadership.",
-    "location": "Poland & India",
-    "credentialLine": "TOGAF® 9 · CGEIT · Azure Solutions Architect · DORA",
+    "kicker": "IT Consultant & Delivery Executive",
+    "headline": "Bridging executive vision and high-impact engineering delivery.",
+    "valueProposition": "<p style=\"text-align: justify\">Consulting-oriented transformation pioneer translating complex business priorities into practical technology strategies, client propositions and delivery approaches. Brings international, cross-industry experience spanning advisory, solution shaping, enterprise modernization and stakeholder alignment. Combines architectural credibility with an emphasis on client value, execution confidence and lasting business outcomes.</p>",
+    "executiveSummary": "<p>Certified IT Consulting &amp; Delivery Executive specializing in full-lifecycle, consult-to-operate transformations across global enterprise ecosystems. Widely recognized by C-suite stakeholders and industry boards for aligning enterprise architecture with commercial strategy, uniting complex multi-vendor ecosystems, and safeguarding operational resilience under high-stakes conditions. Renowned for combining architectural rigor with servant leadership to build, align, and scale high-trust global organizations that consistently turn strategic intent into measurable business outcomes.</p>",
+    "location": "EUR | ASIA | US | ME",
+    "credentialLine": "AI Agentic Business Solution Architect | TOGAF® 9 | CGEIT | Azure Solutions Architect | DORATPro",
     "industries": [
-      "Information Technology & Consulting",
-      "Cloud & Data Center Infrastructure",
-      "B2B Enterprise Solutions",
-      "BPO & KPO Service Delivery",
-      "Life Sciences",
-      "Healthcare",
-      "Oil & Petroleum"
+      "Banking & Insurance | Aviation & Logistics | Energy & Industry | Telecom & Media | Consumer & Retail | Healthcare & Life Sciences"
     ],
-    "languages": ["English", "Hindi", "Telugu", "Kannada", "Tamil"],
+    "languages": [
+      "English",
+      "Few Indian Languages.."
+    ],
     "email": "komandooru.arun@gmail.com",
     "phones": [
-      { "region": "Europe (Poland)", "number": "+48 798 000 106" },
-      { "region": "India", "number": "+91 96112 92019" }
+      {
+        "region": "Poland",
+        "number": "+48 798 000 106"
+      },
+      {
+        "region": "India",
+        "number": "+91 96112 92019"
+      }
     ],
     "linkedin": "https://www.linkedin.com/in/srinivasarunkomandoor/",
     "github": "https://github.com/sak-stack",
@@ -97,7 +100,11 @@
         "Independent multi-vendor accountability & SLA/SLO oversight",
         "Crisis command, operational continuity & executive alignment"
       ],
-      "mandateIndices": ["04", "05", "06"]
+      "mandateIndices": [
+        "04",
+        "05",
+        "06"
+      ]
     },
     {
       "id": "transformation",
@@ -109,7 +116,11 @@
         "Tribe Operating Models & build-to-run continuity",
         "Multi-shore supplier orchestration across Europe, India & global hubs"
       ],
-      "mandateIndices": ["01", "03", "04"]
+      "mandateIndices": [
+        "01",
+        "03",
+        "04"
+      ]
     },
     {
       "id": "solution-shaping",
@@ -121,7 +132,11 @@
         "TCO, ROI & financial value realization modeling",
         "Account expansion across regulated global enterprises"
       ],
-      "mandateIndices": ["01", "02", "05"]
+      "mandateIndices": [
+        "01",
+        "02",
+        "05"
+      ]
     }
   ],
   "career": [
@@ -233,89 +248,365 @@
     }
   ],
   "certifications": [
-    { "name": "TOGAF® 9 Certified Enterprise Architect", "issuer": "The Open Group", "group": "Architecture", "featured": true },
-    { "name": "Microsoft Azure Solutions Architect Expert", "issuer": "Microsoft", "group": "Cloud", "featured": true },
-    { "name": "Google Cloud Certified Digital Leader", "issuer": "Google Cloud", "group": "Cloud", "featured": true },
-    { "name": "Certified in Governance of Enterprise IT (CGEIT)", "issuer": "ISACA", "group": "Governance", "featured": true },
-    { "name": "Digital Operational Resiliency Act (DORA) Trained", "issuer": "Regulatory Resilience", "group": "Governance", "featured": true },
-    { "name": "Site Reliability Engineer Boot Camp", "issuer": "SRE Practice", "group": "Cloud", "featured": true },
-    { "name": "ITIL v3 Foundation Certified", "issuer": "IT Service Management", "group": "Delivery", "featured": false },
-    { "name": "Disaster Recovery as a Service — Business Resiliency", "issuer": "IBM / Kyndryl", "group": "Cloud", "featured": false },
-    { "name": "Red Hat OpenShift & IBM Cloud Paks", "issuer": "IBM", "group": "Cloud", "featured": false },
-    { "name": "Data Council Privacy Lead Assessor (DCPLA)", "issuer": "DSCI", "group": "Governance", "featured": false },
-    { "name": "CISM Certification Training", "issuer": "Information Security", "group": "Governance", "featured": false },
-    { "name": "Microsoft Azure Fundamentals", "issuer": "Microsoft", "group": "Cloud", "featured": false },
-    { "name": "Enterprise Architect Principles & Patterns", "issuer": "IBM", "group": "Architecture", "featured": false },
-    { "name": "Enterprise Design Thinking Practitioner", "issuer": "IBM", "group": "Delivery", "featured": false },
-    { "name": "IBM Cloud Migration Method & Garage Advocate", "issuer": "IBM", "group": "Cloud", "featured": false },
-    { "name": "IBM Associate Project Manager & Agile Explorer", "issuer": "IBM", "group": "Delivery", "featured": false },
-    { "name": "IBM Data Sciences & Blockchain Foundations", "issuer": "IBM", "group": "Data", "featured": false },
-    { "name": "FMEA · ISO 9001 · HIPAA · MCP · CNA · CCNA · MCSE", "issuer": "Foundational Credentials", "group": "Foundations", "featured": false }
+    {
+      "name": "TOGAF® 9 Certified Enterprise Architect",
+      "issuer": "The Open Group",
+      "group": "Architecture",
+      "featured": true
+    },
+    {
+      "name": "Microsoft Azure Solutions Architect Expert",
+      "issuer": "Microsoft",
+      "group": "Cloud",
+      "featured": true
+    },
+    {
+      "name": "Google Cloud Certified Digital Leader",
+      "issuer": "Google Cloud",
+      "group": "Cloud",
+      "featured": true
+    },
+    {
+      "name": "Certified in Governance of Enterprise IT (CGEIT)",
+      "issuer": "ISACA",
+      "group": "Governance",
+      "featured": true
+    },
+    {
+      "name": "Digital Operational Resiliency Act (DORA) Trained",
+      "issuer": "Regulatory Resilience",
+      "group": "Governance",
+      "featured": true
+    },
+    {
+      "name": "Site Reliability Engineer Boot Camp",
+      "issuer": "SRE Practice",
+      "group": "Cloud",
+      "featured": true
+    },
+    {
+      "name": "ITIL v3 Foundation Certified",
+      "issuer": "IT Service Management",
+      "group": "Delivery",
+      "featured": false
+    },
+    {
+      "name": "Disaster Recovery as a Service — Business Resiliency",
+      "issuer": "IBM / Kyndryl",
+      "group": "Cloud",
+      "featured": false
+    },
+    {
+      "name": "Red Hat OpenShift & IBM Cloud Paks",
+      "issuer": "IBM",
+      "group": "Cloud",
+      "featured": false
+    },
+    {
+      "name": "Data Council Privacy Lead Assessor (DCPLA)",
+      "issuer": "DSCI",
+      "group": "Governance",
+      "featured": false
+    },
+    {
+      "name": "CISM Certification Training",
+      "issuer": "Information Security",
+      "group": "Governance",
+      "featured": false
+    },
+    {
+      "name": "Microsoft Azure Fundamentals",
+      "issuer": "Microsoft",
+      "group": "Cloud",
+      "featured": false
+    },
+    {
+      "name": "Enterprise Architect Principles & Patterns",
+      "issuer": "IBM",
+      "group": "Architecture",
+      "featured": false
+    },
+    {
+      "name": "Enterprise Design Thinking Practitioner",
+      "issuer": "IBM",
+      "group": "Delivery",
+      "featured": false
+    },
+    {
+      "name": "IBM Cloud Migration Method & Garage Advocate",
+      "issuer": "IBM",
+      "group": "Cloud",
+      "featured": false
+    },
+    {
+      "name": "IBM Associate Project Manager & Agile Explorer",
+      "issuer": "IBM",
+      "group": "Delivery",
+      "featured": false
+    },
+    {
+      "name": "IBM Data Sciences & Blockchain Foundations",
+      "issuer": "IBM",
+      "group": "Data",
+      "featured": false
+    },
+    {
+      "name": "FMEA · ISO 9001 · HIPAA · MCP · CNA · CCNA · MCSE",
+      "issuer": "Foundational Credentials",
+      "group": "Foundations",
+      "featured": false
+    }
   ],
   "education": [
-    { "year": "2019–2023", "degree": "Fellow Researcher — Data Sciences & Big Data Analytics", "institution": "Doctoral Research Track" },
-    { "year": "2010", "degree": "Master of Business Administration (Information Systems)", "institution": "Sikkim Manipal University" },
-    { "year": "1999", "degree": "Bachelor of Arts & Law (5-Year Integrated)", "institution": "Sri RKM Law College, Sri Venkateswara University" }
+    {
+      "year": "2019–2023",
+      "degree": "Fellow Researcher — Data Sciences & Big Data Analytics",
+      "institution": "Doctoral Research Track"
+    },
+    {
+      "year": "2010",
+      "degree": "Master of Business Administration (Information Systems)",
+      "institution": "Sikkim Manipal University"
+    },
+    {
+      "year": "1999",
+      "degree": "Bachelor of Arts & Law (5-Year Integrated)",
+      "institution": "Sri RKM Law College, Sri Venkateswara University"
+    }
   ],
   "clients": [
-    { "name": "ABN AMRO", "sector": "Banking & Insurance" },
-    { "name": "Luminor Bank AS", "sector": "Banking & Insurance" },
-    { "name": "BNP Paribas", "sector": "Banking & Insurance" },
-    { "name": "TSB UK", "sector": "Banking & Insurance" },
-    { "name": "Bank of the Philippine Islands", "sector": "Banking & Insurance" },
-    { "name": "Poste Italiane SpA", "sector": "Banking & Insurance" },
-    { "name": "FCA Bank", "sector": "Banking & Insurance" },
-    { "name": "Ageas", "sector": "Banking & Insurance" },
-    { "name": "Swiss Re", "sector": "Banking & Insurance" },
-    { "name": "SAB Holding", "sector": "Banking & Insurance" },
-    { "name": "Dassault Aviation", "sector": "Aviation & Logistics" },
-    { "name": "MAERSK LINE", "sector": "Aviation & Logistics" },
-    { "name": "CMA CGM", "sector": "Aviation & Logistics" },
-    { "name": "IAG", "sector": "Aviation & Logistics" },
-    { "name": "Manchester Airport Group", "sector": "Aviation & Logistics" },
-    { "name": "SMRT", "sector": "Aviation & Logistics" },
-    { "name": "Meggitt", "sector": "Aviation & Logistics" },
-    { "name": "ARA Petroleum", "sector": "Energy & Industry" },
-    { "name": "Egyptian Refining Company", "sector": "Energy & Industry" },
-    { "name": "Egypt Cement", "sector": "Energy & Industry" },
-    { "name": "Chemanol", "sector": "Energy & Industry" },
-    { "name": "TAQA", "sector": "Energy & Industry" },
-    { "name": "SOCAR", "sector": "Energy & Industry" },
-    { "name": "Schneider Electric", "sector": "Energy & Industry" },
-    { "name": "Tata Steel", "sector": "Energy & Industry" },
-    { "name": "Adani Enterprises Ltd.", "sector": "Energy & Industry" },
-    { "name": "Asian Paints", "sector": "Energy & Industry" },
-    { "name": "DyStar Singapore Pte Ltd.", "sector": "Energy & Industry" },
-    { "name": "Swiss Krono", "sector": "Energy & Industry" },
-    { "name": "Exyte", "sector": "Energy & Industry" },
-    { "name": "Adama Agan Ltd.", "sector": "Energy & Industry" },
-    { "name": "Hadi Hamad Al-Hammam", "sector": "Energy & Industry" },
-    { "name": "Saudi Business Machine Ltd.", "sector": "Energy & Industry" },
-    { "name": "Bharti Airtel", "sector": "Telecom & Media" },
-    { "name": "Vodafone Idea Ltd", "sector": "Telecom & Media" },
-    { "name": "Kantar", "sector": "Telecom & Media" },
-    { "name": "FNAC Darty", "sector": "Telecom & Media" },
-    { "name": "Arnoldo Mondadori Editore", "sector": "Telecom & Media" },
-    { "name": "Coca-Cola", "sector": "Consumer & Retail" },
-    { "name": "Philip Morris International", "sector": "Consumer & Retail" },
-    { "name": "Danone", "sector": "Consumer & Retail" },
-    { "name": "Dixons Car Phone", "sector": "Consumer & Retail" },
-    { "name": "City Football Group", "sector": "Consumer & Retail" },
-    { "name": "J Garcia Carrion", "sector": "Consumer & Retail" },
-    { "name": "Apleona", "sector": "Consumer & Retail" },
-    { "name": "CIC TMG", "sector": "Consumer & Retail" },
-    { "name": "PT Bluebirds Group", "sector": "Consumer & Retail" },
-    { "name": "Digi-infofabrica", "sector": "Consumer & Retail" },
-    { "name": "Meghna Group", "sector": "Consumer & Retail" },
-    { "name": "YHI Corporation", "sector": "Consumer & Retail" },
-    { "name": "Teva Pharmaceuticals", "sector": "Healthcare & Life Sciences" },
-    { "name": "Lupin Limited", "sector": "Healthcare & Life Sciences" },
-    { "name": "Baxter International", "sector": "Healthcare & Life Sciences" },
-    { "name": "PT Anugerah Pharmindo Lestari", "sector": "Healthcare & Life Sciences" },
-    { "name": "Massachusetts General Hospital", "sector": "Healthcare & Life Sciences" },
-    { "name": "Hospital of the Univ. of Pennsylvania", "sector": "Healthcare & Life Sciences" },
-    { "name": "King's Daughters Medical Center", "sector": "Healthcare & Life Sciences" },
-    { "name": "Defense Hospitals", "sector": "Healthcare & Life Sciences" }
+    {
+      "name": "ABN AMRO",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "Luminor Bank AS",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "BNP Paribas",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "TSB UK",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "Bank of the Philippine Islands",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "Poste Italiane SpA",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "FCA Bank",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "Ageas",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "Swiss Re",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "SAB Holding",
+      "sector": "Banking & Insurance"
+    },
+    {
+      "name": "Dassault Aviation",
+      "sector": "Aviation & Logistics"
+    },
+    {
+      "name": "MAERSK LINE",
+      "sector": "Aviation & Logistics"
+    },
+    {
+      "name": "CMA CGM",
+      "sector": "Aviation & Logistics"
+    },
+    {
+      "name": "IAG",
+      "sector": "Aviation & Logistics"
+    },
+    {
+      "name": "Manchester Airport Group",
+      "sector": "Aviation & Logistics"
+    },
+    {
+      "name": "SMRT",
+      "sector": "Aviation & Logistics"
+    },
+    {
+      "name": "Meggitt",
+      "sector": "Aviation & Logistics"
+    },
+    {
+      "name": "ARA Petroleum",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Egyptian Refining Company",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Egypt Cement",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Chemanol",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "TAQA",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "SOCAR",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Schneider Electric",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Tata Steel",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Adani Enterprises Ltd.",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Asian Paints",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "DyStar Singapore Pte Ltd.",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Swiss Krono",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Exyte",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Adama Agan Ltd.",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Hadi Hamad Al-Hammam",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Saudi Business Machine Ltd.",
+      "sector": "Energy & Industry"
+    },
+    {
+      "name": "Bharti Airtel",
+      "sector": "Telecom & Media"
+    },
+    {
+      "name": "Vodafone Idea Ltd",
+      "sector": "Telecom & Media"
+    },
+    {
+      "name": "Kantar",
+      "sector": "Telecom & Media"
+    },
+    {
+      "name": "FNAC Darty",
+      "sector": "Telecom & Media"
+    },
+    {
+      "name": "Arnoldo Mondadori Editore",
+      "sector": "Telecom & Media"
+    },
+    {
+      "name": "Coca-Cola",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "Philip Morris International",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "Danone",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "Dixons Car Phone",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "City Football Group",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "J Garcia Carrion",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "Apleona",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "CIC TMG",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "PT Bluebirds Group",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "Digi-infofabrica",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "Meghna Group",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "YHI Corporation",
+      "sector": "Consumer & Retail"
+    },
+    {
+      "name": "Teva Pharmaceuticals",
+      "sector": "Healthcare & Life Sciences"
+    },
+    {
+      "name": "Lupin Limited",
+      "sector": "Healthcare & Life Sciences"
+    },
+    {
+      "name": "Baxter International",
+      "sector": "Healthcare & Life Sciences"
+    },
+    {
+      "name": "PT Anugerah Pharmindo Lestari",
+      "sector": "Healthcare & Life Sciences"
+    },
+    {
+      "name": "Massachusetts General Hospital",
+      "sector": "Healthcare & Life Sciences"
+    },
+    {
+      "name": "Hospital of the Univ. of Pennsylvania",
+      "sector": "Healthcare & Life Sciences"
+    },
+    {
+      "name": "King's Daughters Medical Center",
+      "sector": "Healthcare & Life Sciences"
+    },
+    {
+      "name": "Defense Hospitals",
+      "sector": "Healthcare & Life Sciences"
+    }
   ],
   "recommendations": []
 }

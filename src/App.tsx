@@ -73,11 +73,16 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
           parsed.mandateLenses = DEFAULT_CONTENT.mandateLenses ?? [];
         }
         if (Array.isArray(parsed.profile.phones)) {
-          parsed.profile.phones = parsed.profile.phones.map((p) =>
-            p.number.replace(/\s+/g, '') === '+37061161466'
-              ? { ...p, number: '+48 798 000 106' }
-              : p
-          );
+          parsed.profile.phones = parsed.profile.phones.map((p) => {
+            const isLegacyNumber = p.number.replace(/\s+/g, '') === '+37061161466';
+            const isLegacyRegion = p.region.toLowerCase().includes('lithuania');
+            if (!isLegacyNumber && !isLegacyRegion) return p;
+            return {
+              ...p,
+              ...(isLegacyNumber ? { number: '+48 798 000 106' } : {}),
+              ...(isLegacyRegion ? { region: 'Europe (Poland)' } : {}),
+            };
+          });
         }
         return { data: parsed, hasDraft: true };
       }

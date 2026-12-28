@@ -108,6 +108,7 @@ export default function App() {
   const [editorTab, setEditorTab] = useState<EditorTab>('profile');
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [clientsOpen, setClientsOpen] = useState(false);
+  const [expandedSector, setExpandedSector] = useState<string | null>(null);
   const [activeLensId, setActiveLensId] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
@@ -359,23 +360,92 @@ export default function App() {
                   </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-4">
-                  <dt className="text-[var(--ink-muted)]">Exposure</dt>
-                  <dd className="col-span-2 leading-relaxed text-[var(--ink)]">
-                    <InlineText
-                      as="span"
-                      value={profile.industries.join(' · ')}
-                      editable={ownerMode}
-                      onSave={(v) =>
-                        updateProfileField(
-                          'industries',
-                          v
-                            .split(/[·,]/)
-                            .map((s) => s.trim())
-                            .filter(Boolean)
-                        )
-                      }
-                      title="Click to edit exposure (separate items with · or ,)"
-                    />
+                  <dt className="pt-0.5 text-[var(--ink-muted)]">Exposure</dt>
+                  <dd className="col-span-2 text-[var(--ink)]">
+                    {ownerMode ? (
+                      <InlineText
+                        as="span"
+                        multiline
+                        value={profile.industries
+                          .flatMap((item) => item.split(/[|·,]/))
+                          .map((s) => s.trim())
+                          .filter(Boolean)
+                          .join('\n')}
+                        editable
+                        onSave={(v) =>
+                          updateProfileField(
+                            'industries',
+                            v
+                              .split(/[\n|·,]/)
+                              .map((s) => s.trim())
+                              .filter(Boolean)
+                          )
+                        }
+                        title="Click to edit exposure (one per line, or separate with |, ·, or ,)"
+                      />
+                    ) : (
+                      <ul className="divide-y divide-[var(--border)]/60 border-l-[1.5px] border-[var(--rule-bronze)]/60 pl-3.5">
+                        {profile.industries
+                          .flatMap((item) => item.split(/[|·,]/))
+                          .map((s) => s.trim())
+                          .filter(Boolean)
+                          .map((sector, idx) => {
+                            const sectorClients = content.clients.filter(
+                              (c) => c.sector.trim().toLowerCase() === sector.toLowerCase()
+                            );
+                            const isOpen = expandedSector === sector;
+
+                            return (
+                              <li key={`${sector}-${idx}`} className="py-1.5 first:pt-0 last:pb-0">
+                                <button
+                                  type="button"
+                                  aria-expanded={isOpen}
+                                  onClick={() =>
+                                    setExpandedSector((prev) => (prev === sector ? null : sector))
+                                  }
+                                  className="group flex w-full cursor-pointer items-center justify-between gap-2 text-left text-[13.5px] leading-snug text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                                >
+                                  <span className="flex items-baseline gap-2.5 min-w-0">
+                                    <span className="font-mono-tabular text-[10.5px] text-[var(--rule-bronze)] shrink-0">
+                                      {String(idx + 1).padStart(2, '0')}
+                                    </span>
+                                    <span className={isOpen ? 'font-medium text-[var(--accent)]' : ''}>
+                                      {sector}
+                                    </span>
+                                  </span>
+                                  {sectorClients.length > 0 && (
+                                    <span className="flex shrink-0 items-center gap-1.5 text-[var(--ink-muted)] transition-colors group-hover:text-[var(--accent)]">
+                                      <span className="font-mono-tabular text-[10.5px]">
+                                        {sectorClients.length}
+                                      </span>
+                                      <ChevronDown
+                                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                                          isOpen ? 'rotate-180 text-[var(--accent)]' : ''
+                                        }`}
+                                        aria-hidden="true"
+                                      />
+                                    </span>
+                                  )}
+                                </button>
+                                {isOpen && sectorClients.length > 0 && (
+                                  <ul className="animate-fade-in mt-2 ml-6 flex flex-wrap gap-x-2 gap-y-1 border-l border-[var(--border-strong)] pl-3 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+                                    {sectorClients.map((client, cIdx) => (
+                                      <li key={`${client.name}-${cIdx}`} className="inline-flex items-center">
+                                        <span>{client.name}</span>
+                                        {cIdx < sectorClients.length - 1 && (
+                                          <span aria-hidden="true" className="ml-2 text-[var(--border-strong)]">
+                                            ·
+                                          </span>
+                                        )}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </li>
+                            );
+                          })}
+                      </ul>
+                    )}
                   </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-4 py-4">

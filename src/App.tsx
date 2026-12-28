@@ -263,7 +263,7 @@ export default function App() {
 
             {/* Right Column: Curated Editorial Portrait Plate */}
             <figure className="lg:col-span-5 lg:justify-self-end">
-              <div className="w-full max-w-[260px] overflow-hidden">
+              <div className="w-full max-w-[210px] overflow-hidden">
                 <div className="aspect-square w-full overflow-hidden">
                   {profile.avatarUrl && !avatarFailed ? (
                     <img

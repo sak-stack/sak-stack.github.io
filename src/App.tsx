@@ -28,7 +28,6 @@ import {
   ContactSketchSpot,
   HeroSketchSpot,
   MandateSketchStrip,
-  MarginSketchLayer,
   SignatureStroke,
 } from './components/SketchMotion';
 import { MetricStickVignette } from './components/MetricStickVignette';
@@ -214,7 +213,6 @@ export default function App() {
 
   return (
     <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <MarginSketchLayer enabled={motionEnabled} />
       <Header
         brandName={profile.name}
         motionEnabled={motionEnabled}

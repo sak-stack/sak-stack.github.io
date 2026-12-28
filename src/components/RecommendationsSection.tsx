@@ -22,7 +22,7 @@ export function RecommendationsSection({
   return (
     <section
       id="recommendations"
-      className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24"
+      className="scroll-mt-20 border-t border-[var(--border)] pt-16 pb-10 md:pt-24 md:pb-12"
     >
       <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div className="max-w-2xl">
@@ -124,7 +124,7 @@ export function RecommendationsSection({
           })}
         </div>
       ) : (
-        <div className="flex flex-col justify-between gap-6 border-t border-b border-[var(--border)] py-8 md:flex-row md:items-center">
+        <div className="flex flex-col justify-between gap-6 border-t border-[var(--border)] pt-8 md:flex-row md:items-center">
           <p className="max-w-[58ch] text-[14.5px] leading-[1.72] text-[var(--ink-secondary)]">
             Verified peer, client, and executive recommendations are published on LinkedIn.
           </p>

@@ -631,7 +631,7 @@ export default function App() {
         {/* ================================================================
             CLOSING — Direct Executive Contact
             ================================================================ */}
-        <section id="contact" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
+        <section id="contact" className="scroll-mt-20 border-t border-[var(--border)] py-12 md:py-16">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <ContactSketchSpot enabled={motionEnabled} />

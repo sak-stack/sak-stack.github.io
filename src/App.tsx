@@ -72,6 +72,13 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
         if (!Array.isArray(parsed.mandateLenses) || parsed.mandateLenses.length === 0) {
           parsed.mandateLenses = DEFAULT_CONTENT.mandateLenses ?? [];
         }
+        if (Array.isArray(parsed.profile.phones)) {
+          parsed.profile.phones = parsed.profile.phones.map((p) =>
+            p.number.replace(/\s+/g, '') === '+37061161466'
+              ? { ...p, number: '+48 798 000 106' }
+              : p
+          );
+        }
         return { data: parsed, hasDraft: true };
       }
     }

@@ -40,6 +40,15 @@ export interface MandateItem {
   summary: string;
 }
 
+export interface MandateLensItem {
+  id: string;
+  label: string;
+  headline: string;
+  summary: string;
+  focus: string[];
+  mandateIndices: string[];
+}
+
 export interface CareerItem {
   id: string;
   period: string;
@@ -101,6 +110,7 @@ export interface ExecutiveContent {
   profile: ProfileData;
   metrics: MetricItem[];
   mandates: MandateItem[];
+  mandateLenses?: MandateLensItem[];
   career: CareerItem[];
   honors: HonorItem[];
   certifications: CertificationItem[];

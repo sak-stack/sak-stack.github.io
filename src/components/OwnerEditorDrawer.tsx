@@ -102,6 +102,9 @@ export function OwnerEditorDrawer({
   const [languagesDraft, setLanguagesDraft] = useState(() =>
     content.profile.languages.join(', ')
   );
+  const [lensFocusDrafts, setLensFocusDrafts] = useState<Record<string, string>>(() =>
+    Object.fromEntries((content.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')]))
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recCsvInputRef = useRef<HTMLInputElement>(null);
 
@@ -110,6 +113,9 @@ export function OwnerEditorDrawer({
       setTab(initialTab);
       setIndustriesDraft(content.profile.industries.join(', '));
       setLanguagesDraft(content.profile.languages.join(', '));
+      setLensFocusDrafts(
+        Object.fromEntries((content.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')]))
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialTab]);
@@ -180,6 +186,9 @@ export function OwnerEditorDrawer({
         onChange(parsed);
         setIndustriesDraft(parsed.profile.industries.join(', '));
         setLanguagesDraft(parsed.profile.languages.join(', '));
+        setLensFocusDrafts(
+          Object.fromEntries((parsed.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')]))
+        );
         flash('Imported draft successfully.');
       } catch {
         setImportError('File is not a valid executive content.json export.');
@@ -671,6 +680,111 @@ export function OwnerEditorDrawer({
                   />
                 </div>
               ))}
+
+              {/* Audience Perspectives (Sample 1 Switcher Tabs) */}
+              <div className="space-y-4 border-t border-[var(--border)] pt-6">
+                <div>
+                  <h3 className="text-[13px] font-semibold text-[var(--ink)]">
+                    Audience Perspectives ({(content.mandateLenses ?? []).length})
+                  </h3>
+                  <p className="text-[11px] text-[var(--ink-muted)]">
+                    Controls the perspective tabs above the Mandate pillars and which pillars they
+                    highlight.
+                  </p>
+                </div>
+                {(content.mandateLenses ?? []).map((lens, idx) => (
+                  <div
+                    key={lens.id}
+                    className="space-y-3 border border-[var(--border)] bg-[var(--surface)] p-4"
+                  >
+                    <input
+                      className={INPUT_CLASS}
+                      placeholder="Tab label"
+                      value={lens.label}
+                      onChange={(e) => {
+                        const next = [...(content.mandateLenses ?? [])];
+                        next[idx] = { ...next[idx], label: e.target.value };
+                        onChange({ ...content, mandateLenses: next });
+                      }}
+                    />
+                    <input
+                      className={INPUT_CLASS}
+                      placeholder="Perspective headline"
+                      value={lens.headline}
+                      onChange={(e) => {
+                        const next = [...(content.mandateLenses ?? [])];
+                        next[idx] = { ...next[idx], headline: e.target.value };
+                        onChange({ ...content, mandateLenses: next });
+                      }}
+                    />
+                    <RichTextEditor
+                      compact
+                      minRows={2}
+                      value={lens.summary}
+                      placeholder="Perspective summary…"
+                      onChange={(nextHtml) => {
+                        const next = [...(content.mandateLenses ?? [])];
+                        next[idx] = { ...next[idx], summary: nextHtml };
+                        onChange({ ...content, mandateLenses: next });
+                      }}
+                    />
+                    <div>
+                      <label className={LABEL_CLASS}>Primary Focus Areas (one per line)</label>
+                      <textarea
+                        rows={3}
+                        className={INPUT_CLASS}
+                        value={lensFocusDrafts[lens.id] ?? lens.focus.join('\n')}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setLensFocusDrafts((prev) => ({ ...prev, [lens.id]: raw }));
+                          const next = [...(content.mandateLenses ?? [])];
+                          next[idx] = {
+                            ...next[idx],
+                            focus: raw
+                              .split('\n')
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          };
+                          onChange({ ...content, mandateLenses: next });
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <span className={LABEL_CLASS}>Highlighted Mandate Pillars</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {content.mandates.map((m) => {
+                          const active = lens.mandateIndices.includes(m.index);
+                          return (
+                            <button
+                              key={m.index}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => {
+                                const next = [...(content.mandateLenses ?? [])];
+                                const set = new Set(next[idx].mandateIndices);
+                                if (set.has(m.index)) set.delete(m.index);
+                                else set.add(m.index);
+                                next[idx] = {
+                                  ...next[idx],
+                                  mandateIndices: Array.from(set).sort(),
+                                };
+                                onChange({ ...content, mandateLenses: next });
+                              }}
+                              className={`font-mono-tabular cursor-pointer rounded-sm border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                active
+                                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                                  : 'border-[var(--border)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                              }`}
+                            >
+                              {m.index}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -2002,6 +2116,11 @@ export function OwnerEditorDrawer({
                     onReset();
                     setIndustriesDraft(DEFAULT_CONTENT.profile.industries.join(', '));
                     setLanguagesDraft(DEFAULT_CONTENT.profile.languages.join(', '));
+                    setLensFocusDrafts(
+                      Object.fromEntries(
+                        (DEFAULT_CONTENT.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')])
+                      )
+                    );
                     setConfirmReset(false);
                     flash('Reset to published content.json.');
                   }}

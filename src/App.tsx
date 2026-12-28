@@ -19,6 +19,7 @@ import { Header } from './components/Header';
 import { InlineText } from './components/InlineText';
 import { RecognitionSection } from './components/RecognitionSection';
 import { ClientDirectory } from './components/ClientDirectory';
+import { MandateLensSwitcher } from './components/MandateLensSwitcher';
 import { RecommendationsSection } from './components/RecommendationsSection';
 import { CareerMilestoneVision } from './components/CareerMilestoneVision';
 import { AdvisoryModal } from './components/AdvisoryModal';
@@ -68,6 +69,9 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
         parsed.recommendations = Array.isArray(parsed.recommendations)
           ? parsed.recommendations
           : [];
+        if (!Array.isArray(parsed.mandateLenses) || parsed.mandateLenses.length === 0) {
+          parsed.mandateLenses = DEFAULT_CONTENT.mandateLenses ?? [];
+        }
         return { data: parsed, hasDraft: true };
       }
     }
@@ -86,6 +90,7 @@ export default function App() {
   const [editorTab, setEditorTab] = useState<EditorTab>('profile');
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [clientsOpen, setClientsOpen] = useState(false);
+  const [activeLensId, setActiveLensId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
@@ -435,25 +440,56 @@ export default function App() {
 
           <MandateSketchStrip enabled={motionEnabled} />
 
-          <div className="grid grid-cols-1 gap-x-12 gap-y-0 border-t border-[var(--border)] md:grid-cols-2">
-            {content.mandates.map((item) => (
-              <article
-                key={`${item.index}-${item.title}`}
-                className="border-b border-[var(--border)] py-8"
-              >
-                <span className="font-mono-tabular text-[12px] text-[var(--accent)]">
-                  {item.index}.
-                </span>
-                <h3 className="mt-2 font-display text-[1.7rem] font-medium leading-snug text-[var(--ink)]">
-                  {item.title}
-                </h3>
-                <RichTextView
-                  value={item.summary}
-                  className="mt-3 max-w-[54ch] text-[14.5px] leading-[1.72] text-[var(--ink-secondary)]"
-                />
-              </article>
-            ))}
-          </div>
+          <MandateLensSwitcher
+            lenses={content.mandateLenses ?? []}
+            activeLensId={activeLensId}
+            onSelectLens={setActiveLensId}
+          />
+
+          {(() => {
+            const activeLens = activeLensId
+              ? (content.mandateLenses ?? []).find((l) => l.id === activeLensId) ?? null
+              : null;
+            const highlighted = activeLens ? new Set(activeLens.mandateIndices) : null;
+
+            return (
+              <div className="grid grid-cols-1 gap-x-12 gap-y-0 border-t border-[var(--border)] md:grid-cols-2">
+                {content.mandates.map((item) => {
+                  const isMatch = !highlighted || highlighted.has(item.index);
+                  return (
+                    <article
+                      key={`${item.index}-${item.title}`}
+                      className={`border-b border-[var(--border)] py-8 transition-all duration-200 ${
+                        highlighted
+                          ? isMatch
+                            ? 'border-t border-t-[var(--accent)] -mt-[1px]'
+                            : 'opacity-45 hover:opacity-90'
+                          : ''
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-tabular text-[12px] text-[var(--accent)]">
+                          {item.index}.
+                        </span>
+                        {highlighted && isMatch && (
+                          <span className="font-mono-tabular text-[11px] text-[var(--accent)]">
+                            Key pillar
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-2 font-display text-[1.7rem] font-medium leading-snug text-[var(--ink)]">
+                        {item.title}
+                      </h3>
+                      <RichTextView
+                        value={item.summary}
+                        className="mt-3 max-w-[54ch] text-[14.5px] leading-[1.72] text-[var(--ink-secondary)]"
+                      />
+                    </article>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </section>
 
         {/* ================================================================

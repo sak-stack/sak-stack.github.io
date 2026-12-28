@@ -86,6 +86,44 @@
       "summary": "Safeguarding enterprise continuity through ITIL governance and composed crisis command while mentoring high-performing global teams."
     }
   ],
+  "mandateLenses": [
+    {
+      "id": "board-advisory",
+      "label": "Board & Advisory",
+      "headline": "Safeguarding enterprise resilience, regulatory readiness, and multi-vendor governance.",
+      "summary": "Translating regulatory mandates—including DORA, GDPR, HIPAA, 21 CFR Part 11, and Annex 11 GMP—into auditable operating models across regulated global estates.",
+      "focus": [
+        "Regulatory & audit-ready platform governance",
+        "Independent multi-vendor accountability & SLA/SLO oversight",
+        "Crisis command, operational continuity & executive alignment"
+      ],
+      "mandateIndices": ["04", "05", "06"]
+    },
+    {
+      "id": "transformation",
+      "label": "Transformation Leadership",
+      "headline": "Steering mission-critical transitions from fragile handover to steady-state excellence.",
+      "summary": "Accountable for ~$3B TCV in SAP, Oracle, cloud, and infrastructure transitions and governing ~500-FTE multi-shore delivery portfolios across internal and supplier teams.",
+      "focus": [
+        "Blueprint-to-steady-state Transition & Transformation",
+        "Tribe Operating Models & build-to-run continuity",
+        "Multi-shore supplier orchestration across Europe, India & global hubs"
+      ],
+      "mandateIndices": ["01", "03", "04"]
+    },
+    {
+      "id": "solution-shaping",
+      "label": "Solution Shaping",
+      "headline": "Turning complex business ambition into executable, commercially sound propositions.",
+      "summary": "Shaping ~$600M in high-value consulting and managed-service engagements, linking TOGAF® enterprise architecture directly to TCO, ROI, and measurable client outcomes.",
+      "focus": [
+        "Pre-sales architecture, SOW shaping & executive storylines",
+        "TCO, ROI & financial value realization modeling",
+        "Account expansion across regulated global enterprises"
+      ],
+      "mandateIndices": ["01", "02", "05"]
+    }
+  ],
   "career": [
     {
       "id": "kyndryl",

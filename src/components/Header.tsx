@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { HeaderScrollWalker } from './SketchMotion';
+import { StickNameBuilder } from './StickNameBuilder';
 
 interface HeaderProps {
   brandName: string;
@@ -19,6 +20,7 @@ export function Header({ brandName, motionEnabled = true }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [nameBuildDone, setNameBuildDone] = useState(!motionEnabled);
 
   useEffect(() => {
     const onScroll = () => {
@@ -53,13 +55,12 @@ export function Header({ brandName, motionEnabled = true }: HeaderProps) {
       }`}
     >
       <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 sm:gap-8 px-6 md:px-10">
-        {/* Zone 1: Single text element wordmark */}
-        <a
-          href="#top"
-          className="font-display text-[1.35rem] sm:text-[1.65rem] md:text-[1.95rem] font-medium leading-none tracking-[-0.01em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--accent)]"
-        >
-          {brandName}
-        </a>
+        {/* Zone 1: Stick-line builders construct the executive wordmark brick by brick */}
+        <StickNameBuilder
+          name={brandName}
+          enabled={motionEnabled}
+          onCompleteChange={setNameBuildDone}
+        />
 
         {/* Zone 2: 5 concise single-line text links */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
@@ -98,7 +99,12 @@ export function Header({ brandName, motionEnabled = true }: HeaderProps) {
           transition: 'opacity 180ms ease',
         }}
       />
-      <HeaderScrollWalker progress={progress} scrolled={scrolled} enabled={motionEnabled} />
+      <HeaderScrollWalker
+        progress={progress}
+        scrolled={scrolled}
+        enabled={motionEnabled}
+        showIdle={nameBuildDone}
+      />
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (

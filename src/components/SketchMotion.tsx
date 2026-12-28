@@ -82,17 +82,53 @@ export function MarginSketchLayer({ enabled }: { enabled: boolean }) {
   );
 }
 
-/** Tiny smooth-head stick-line cartoon figure walking along the top progress rule */
+/** Tiny smooth-head stick-line cartoon figure walking along the top progress rule or strolling across the header edge */
 export function HeaderScrollWalker({
   progress,
   scrolled,
   enabled,
+  showIdle = false,
 }: {
   progress: number;
   scrolled: boolean;
   enabled: boolean;
+  showIdle?: boolean;
 }) {
-  if (!enabled || !scrolled) return null;
+  if (!enabled) return null;
+
+  const walkingFigure = (
+    <svg viewBox="0 0 36 38" fill="none" className="sketch-stride-bob h-7 w-6 text-[var(--ink)]">
+      {/* Clean round stick-line head (no crown) */}
+      <circle cx="18" cy="10" r="5" stroke="currentColor" strokeWidth="1.5" fill="var(--bg)" />
+      <circle cx="19.8" cy="9.5" r="0.85" fill="currentColor" />
+      <path d="M18.2 12.2 Q20.4 13.4 21.8 11.9" stroke="currentColor" strokeWidth="1.1" {...STROKE_BASE} />
+      {/* Simple stick torso */}
+      <path d="M18 15 V26" stroke="currentColor" strokeWidth="1.55" {...STROKE_BASE} />
+      {/* Swinging stick arms */}
+      <path d="M18 18.5 L24 22" stroke="currentColor" strokeWidth="1.45" className="sketch-arm-front" {...STROKE_BASE} />
+      <path d="M18 18.5 L12 22.5" stroke="currentColor" strokeWidth="1.45" className="sketch-arm-back" {...STROKE_BASE} />
+      {/* Striding stick legs */}
+      <path d="M18 26 L23.5 35.5" stroke="currentColor" strokeWidth="1.55" className="sketch-leg-front" {...STROKE_BASE} />
+      <path d="M18 26 L12.5 35.5" stroke="currentColor" strokeWidth="1.55" className="sketch-leg-back" {...STROKE_BASE} />
+      {/* Tiny bronze step sparks */}
+      <path d="M23.5 35.5 H26.2" stroke="var(--rule-bronze)" strokeWidth="1.55" {...STROKE_BASE} />
+      <path d="M12.5 35.5 H15" stroke="var(--rule-bronze)" strokeWidth="1.55" {...STROKE_BASE} />
+    </svg>
+  );
+
+  if (!scrolled) {
+    if (!showIdle) return null;
+    return (
+      <div
+        aria-hidden="true"
+        className="no-print pointer-events-none absolute bottom-[1px] left-0 z-10 h-8 w-full overflow-hidden opacity-75 animate-fade-in"
+      >
+        <div className="sketch-walk-across absolute bottom-0 left-0">
+          {walkingFigure}
+        </div>
+      </div>
+    );
+  }
 
   const pct = Math.min(97, Math.max(1, progress * 96));
 
@@ -108,23 +144,7 @@ export function HeaderScrollWalker({
           transform: 'translateX(-50%)',
         }}
       >
-        <svg viewBox="0 0 36 38" fill="none" className="sketch-stride-bob h-7 w-6 text-[var(--ink)]">
-          {/* Clean round stick-line head (no crown) */}
-          <circle cx="18" cy="10" r="5" stroke="currentColor" strokeWidth="1.5" fill="var(--bg)" />
-          <circle cx="19.8" cy="9.5" r="0.85" fill="currentColor" />
-          <path d="M18.2 12.2 Q20.4 13.4 21.8 11.9" stroke="currentColor" strokeWidth="1.1" {...STROKE_BASE} />
-          {/* Simple stick torso */}
-          <path d="M18 15 V26" stroke="currentColor" strokeWidth="1.55" {...STROKE_BASE} />
-          {/* Swinging stick arms */}
-          <path d="M18 18.5 L24 22" stroke="currentColor" strokeWidth="1.45" className="sketch-arm-front" {...STROKE_BASE} />
-          <path d="M18 18.5 L12 22.5" stroke="currentColor" strokeWidth="1.45" className="sketch-arm-back" {...STROKE_BASE} />
-          {/* Striding stick legs */}
-          <path d="M18 26 L23.5 35.5" stroke="currentColor" strokeWidth="1.55" className="sketch-leg-front" {...STROKE_BASE} />
-          <path d="M18 26 L12.5 35.5" stroke="currentColor" strokeWidth="1.55" className="sketch-leg-back" {...STROKE_BASE} />
-          {/* Tiny bronze step sparks */}
-          <path d="M23.5 35.5 H26.2" stroke="var(--rule-bronze)" strokeWidth="1.55" {...STROKE_BASE} />
-          <path d="M12.5 35.5 H15" stroke="var(--rule-bronze)" strokeWidth="1.55" {...STROKE_BASE} />
-        </svg>
+        {walkingFigure}
       </div>
     </div>
   );

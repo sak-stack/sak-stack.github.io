@@ -223,7 +223,7 @@ export function SketchTourGuide({ content, enabled, ownerMode }: SketchTourGuide
         id: 'career',
         title: 'Career Journey',
         note: '2000 → Present milestones',
-        quip: '20+ years, 3 regions',
+        quip: '~25 years, 3 regions',
         pose: 'flag',
         side: 'right',
       },

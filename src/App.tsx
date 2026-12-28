@@ -31,6 +31,7 @@ import {
   MarginSketchLayer,
   SignatureStroke,
 } from './components/SketchMotion';
+import { MetricStickVignette } from './components/MetricStickVignette';
 import { SketchTourGuide } from './components/SketchTourGuide';
 import { RichTextView } from './lib/richText';
 
@@ -82,6 +83,13 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
               ...(isLegacyRegion ? { region: 'Europe (Poland)' } : {}),
             };
           });
+        }
+        if (Array.isArray(parsed.metrics)) {
+          parsed.metrics = parsed.metrics.map((m) =>
+            m.value.trim().toLowerCase() === '20+ yrs'
+              ? { ...m, value: '~25 yrs' }
+              : m
+          );
         }
         return { data: parsed, hasDraft: true };
       }
@@ -286,7 +294,15 @@ export default function App() {
             className="mt-16 grid scroll-mt-24 grid-cols-2 gap-x-8 gap-y-8 border-y border-[var(--border)] py-9 lg:grid-cols-4"
           >
             {content.metrics.map((metric, idx) => (
-              <div key={idx}>
+              <div key={idx} className="flex flex-col items-start">
+                <div className="no-print mb-1.5">
+                  <MetricStickVignette
+                    metricValue={metric.value}
+                    metricLabel={metric.label}
+                    index={idx}
+                    enabled={motionEnabled}
+                  />
+                </div>
                 <InlineText
                   as="span"
                   value={metric.value}

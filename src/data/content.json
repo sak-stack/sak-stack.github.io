@@ -12,13 +12,12 @@
     "location": "Poland & India",
     "credentialLine": "Agentic AI Business Solution Architect· TOGAF® 9 · CGEIT · Azure Solutions Architect · DORATPro",
     "industries": [
-      "Information Technology & Consulting",
-      "Cloud & Data Center Infrastructure",
-      "B2B Enterprise Solutions",
-      "BPO & KPO Service Delivery",
-      "Life Sciences",
-      "Healthcare",
-      "Oil & Petroleum"
+      "Banking & Insurance",
+      "Aviation & Logistics",
+      "Energy & Industry",
+      "Telecom & Media",
+      "Consumer & Retail",
+      "Healthcare & Life Sciences"
     ],
     "languages": [
       "English",
@@ -153,7 +152,7 @@
       "id": "career-1798482805497",
       "period": "2021 —> Present",
       "company": "Kyndryl",
-      "role": "Executive Role Title",
+      "role": "Senior Managing Consultant — Information Technology",
       "location": "Poland, Lithuania, India",
       "summary": "<p>Present:</p><p>A Senior IT Consultant — Engineering Home &amp; IDP designs, implements, and drives adoption of Internal Developer Platforms (IDPs) and centralized \"Engineering Home\" portals (such as Backstage) for client organizations. The role bridges platform engineering, developer experience (DX), and strategic advisory to reduce cognitive load and standardize software delivery.</p><p>Past:</p><p>As a Tribe Lead, you operate at the intersection of hands-on technical leadership, agile delivery management, and strategic client consulting. You lead a cross-functional squad through deep-dive technical assessments of client environments, translate diagnostic findings into actionable, phased execution roadmaps, and serve as a trusted advisor guiding client leadership on modernization, platform evolution, and long-term architectural decisions.</p>",
       "highlights": [
@@ -175,7 +174,7 @@
     },
     {
       "id": "career-1798481296235",
-      "period": "2007 -> 2015",
+      "period": "2007 —> 2015",
       "company": "Synowledge | Mobile Aspects | Synowledge",
       "role": "Senior IT Manager | Systems Engineer",
       "location": "India",

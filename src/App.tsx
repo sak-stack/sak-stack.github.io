@@ -40,9 +40,9 @@ const CONTENT_STORAGE_KEY = 'sak-boardroom-content-v3';
 
 function getInitialDark(): boolean {
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+    return window.localStorage.getItem(THEME_STORAGE_KEY) !== 'light';
   } catch {
-    return false;
+    return true;
   }
 }
 

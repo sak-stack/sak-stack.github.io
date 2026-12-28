@@ -2,9 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
-  Check,
   ChevronDown,
-  Copy,
   Moon,
   PenLine,
   Printer,
@@ -21,6 +19,7 @@ import { RecognitionSection } from './components/RecognitionSection';
 import { ClientDirectory } from './components/ClientDirectory';
 import { MandateLensSwitcher } from './components/MandateLensSwitcher';
 import { RecommendationsSection } from './components/RecommendationsSection';
+import { GlobalFootprintMap } from './components/GlobalFootprintMap';
 import { CareerMilestoneVision } from './components/CareerMilestoneVision';
 import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
@@ -103,7 +102,6 @@ export default function App() {
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [clientsOpen, setClientsOpen] = useState(false);
   const [activeLensId, setActiveLensId] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const content = contentState.data;
@@ -205,16 +203,6 @@ export default function App() {
     setEditorOpen(false);
     setOwnerMode(false);
   }, []);
-
-  const handleCopy = async (key: string, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      window.setTimeout(() => setCopiedKey(null), 1800);
-    } catch {
-      setCopiedKey(null);
-    }
-  };
 
   return (
     <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
@@ -640,24 +628,24 @@ export default function App() {
             CLOSING — Direct Executive Contact
             ================================================================ */}
         <section id="contact" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
                     06. Correspondence
                   </p>
-                  <h2 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
+                  <h2 className="mt-3 font-display text-[clamp(2.2rem,3.6vw,3.15rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
                     {profile.ctaTitle}
                   </h2>
                 </div>
                 <ContactSketchSpot enabled={motionEnabled} />
               </div>
-              <p className="mt-5 max-w-[58ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
+              <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
                 {profile.ctaSubtitle}
               </p>
               <SignatureStroke initials={profile.initials} enabled={motionEnabled} />
-              <div className="no-print mt-7 flex flex-wrap items-center gap-5">
+              <div className="no-print mt-7 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={() => setInquiryOpen(true)}
@@ -674,75 +662,12 @@ export default function App() {
                   <span>Print Dossier</span>
                 </button>
               </div>
-            </div>
-
-            <div className="divide-y divide-[var(--border)] border-y border-[var(--border)] lg:col-span-5">
-              <div className="flex items-center justify-between gap-4 py-4">
-                <div className="min-w-0">
-                  <p className="text-[11px] text-[var(--ink-muted)]">Email</p>
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="font-mono-tabular block truncate text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
-                  >
-                    {profile.email}
-                  </a>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('email', profile.email)}
-                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[var(--border)] px-3 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                >
-                  {copiedKey === 'email' ? (
-                    <>
-                      <Check className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {profile.phones.map((phone) => (
-                <div key={phone.number} className="flex items-center justify-between gap-4 py-4">
-                  <div>
-                    <p className="text-[11px] text-[var(--ink-muted)]">{phone.region}</p>
-                    <a
-                      href={`tel:${phone.number.replace(/\s+/g, '')}`}
-                      className="font-mono-tabular text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
-                    >
-                      {phone.number}
-                    </a>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(phone.number, phone.number)}
-                    className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-[var(--border)] px-3 text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    {copiedKey === phone.number ? (
-                      <>
-                        <Check className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" aria-hidden="true" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              ))}
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4 text-[13px] font-medium">
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium">
                 <a
                   href={profile.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
+                  className="inline-flex items-center gap-1 border-b border-transparent pb-0.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   <span>LinkedIn</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -751,12 +676,16 @@ export default function App() {
                   href={profile.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
+                  className="inline-flex items-center gap-1 border-b border-transparent pb-0.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   <span>GitHub</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <GlobalFootprintMap dark={dark} motionEnabled={motionEnabled} />
             </div>
           </div>
         </section>

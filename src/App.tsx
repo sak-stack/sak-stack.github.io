@@ -249,16 +249,6 @@ export default function App() {
                 onSave={(v) => updateProfileField('valueProposition', v)}
                 className="mt-6 max-w-[62ch] text-[16px] leading-[1.75] text-[var(--ink-secondary)]"
               />
-
-              <div className="mt-9 flex flex-wrap items-center gap-6">
-                <button
-                  type="button"
-                  onClick={() => setInquiryOpen(true)}
-                  className="min-h-[44px] cursor-pointer rounded-sm bg-[var(--accent)] px-7 py-2.5 text-[14px] font-medium text-[var(--accent-ink)] whitespace-nowrap shrink-0 transition-colors hover:bg-[var(--accent-hover)]"
-                >
-                  Schedule a Briefing
-                </button>
-              </div>
             </div>
 
             {/* Right Column: Curated Editorial Portrait Plate */}
@@ -644,20 +634,7 @@ export default function App() {
         <section id="contact" className="scroll-mt-20 border-t border-[var(--border)] py-16 md:py-24">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
-                    06. Correspondence
-                  </p>
-                  <h2 className="mt-3 font-display text-[clamp(2.2rem,3.6vw,3.15rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
-                    {profile.ctaTitle}
-                  </h2>
-                </div>
-                <ContactSketchSpot enabled={motionEnabled} />
-              </div>
-              <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.72] text-[var(--ink-secondary)]">
-                {profile.ctaSubtitle}
-              </p>
+              <ContactSketchSpot enabled={motionEnabled} />
               <SignatureStroke initials={profile.initials} enabled={motionEnabled} />
               <div className="no-print mt-7 flex flex-wrap items-center gap-4">
                 <button

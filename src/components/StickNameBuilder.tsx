@@ -249,7 +249,10 @@ export function StickNameBuilder({ name, enabled, onCompleteChange }: StickNameB
           href="#top"
           className="font-display text-[1.45rem] sm:text-[1.85rem] md:text-[2.2rem] font-medium leading-none tracking-[-0.01em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--accent)]"
         >
-          {name}
+          <span className="font-bold text-[var(--accent)] underline decoration-[var(--rule-bronze)] decoration-[1.5px] underline-offset-[5px]">
+            {name.slice(0, 5)}
+          </span>
+          {name.slice(5)}
         </a>
         {enabled && (
           <button
@@ -295,17 +298,21 @@ export function StickNameBuilder({ name, enabled, onCompleteChange }: StickNameB
             );
           }
 
+          const isLead = idx < 5;
+
           return (
             <span
               key={`${runId}-${idx}`}
               ref={(node) => {
                 charRefs.current[idx] = node;
               }}
-              className={
-                isPlaced
-                  ? 'brick-drop-active'
-                  : 'inline-block opacity-0'
-              }
+              className={`${
+                isPlaced ? 'brick-drop-active' : 'inline-block opacity-0'
+              }${
+                isLead
+                  ? ' font-bold text-[var(--accent)] underline decoration-[var(--rule-bronze)] decoration-[1.5px] underline-offset-[5px]'
+                  : ''
+              }`}
             >
               {ch}
             </span>

@@ -599,11 +599,18 @@
       "useCasePrompt": "Teams face cognitive load, fragmented CI/CD, and manual environment tickets.",
       "programTitle": "Engineering Home & Backstage Developer Portal",
       "company": "Kyndryl",
-      "period": "2021 —> Present",
-      "location": "Poland, Lithuania, India",
+      "period": "2025 —> Present",
+      "location": "Poland, Lithuania",
       "careerMatch": "Kyndryl",
-      "mandateIndices": ["01", "03"],
-      "sectors": ["Banking & Insurance", "Telecom & Media"],
+      "mandateIndices": [
+        "01",
+        "03",
+        "06"
+      ],
+      "sectors": [
+        "Banking & Insurance",
+        "Telecom & Media"
+      ],
       "executionPoints": [
         "Designed and implemented centralized Backstage developer portals with unified service catalogs, software templates, and technical documentation.",
         "Built paved-road self-service workflows allowing developers to provision infrastructure, spin up environments, and deploy without manual tickets.",
@@ -613,55 +620,25 @@
       "outcomeSignal": "Standardized software delivery & enforced security by default across platform templates."
     },
     {
-      "id": "cloud-erp-tt",
-      "index": "02",
-      "useCaseLabel": "Cloud, SAP & Oracle Transitions",
-      "useCasePrompt": "Mission-critical ERP and hybrid workloads need low-risk migration to modern cloud.",
-      "programTitle": "Enterprise Transition & Transformation Programs",
-      "company": "IBM & Kyndryl",
-      "period": "2015 —> Present",
-      "location": "Poland, Lithuania, India",
-      "careerMatch": "IBM",
-      "mandateIndices": ["01", "03", "04"],
-      "sectors": ["Energy & Industry", "Aviation & Logistics", "Banking & Insurance"],
-      "executionPoints": [
-        "Led complex SAP, Oracle, and strategic outsourced workload migrations across IBM Cloud, AWS, GCP, and on-premises environments.",
-        "Operated as primary catalyst between client leadership and delivery teams across every transition phase to protect timelines and quality.",
-        "Established standardized transition, transformation, and IT service frameworks connecting blueprint through steady-state acceptance."
-      ],
-      "outcomeSignal": "Anchored within ~$3B TCV digital transitions and ERP/cloud transformation governance."
-    },
-    {
-      "id": "tribe-advisory",
-      "index": "03",
-      "useCaseLabel": "Technical Audits & Roadmaps",
-      "useCasePrompt": "CTOs need objective diagnosis of legacy bottlenecks backed by ROI/TCO clarity.",
-      "programTitle": "Tribe Lead Assessments & Modernization Roadmaps",
-      "company": "Kyndryl",
-      "period": "2021 —> Present",
-      "location": "Poland, Lithuania, India",
-      "careerMatch": "Kyndryl",
-      "mandateIndices": ["01", "05", "06"],
-      "sectors": ["Banking & Insurance", "Consumer & Retail"],
-      "executionPoints": [
-        "Led cross-functional squads in deep-dive audits of client architectures, codebases, cloud setups, CI/CD pipelines, and engineering workflows.",
-        "Translated diagnostic findings into phased execution roadmaps balancing quick wins with durable architectural foundations and dependency maps.",
-        "Advised CTOs, VPs of Engineering, and Product Owners on build-vs.-buy, cloud modernization, and platform evolution framed in ROI and TCO."
-      ],
-      "outcomeSignal": "Aligned day-to-day squad sprint goals directly to executive business priorities."
-    },
-    {
       "id": "commercial-shaping",
-      "index": "04",
+      "index": "02",
       "useCaseLabel": "Commercial Shaping & Portfolio",
       "useCasePrompt": "Custom client needs must become repeatable, commercially sound service offerings.",
       "programTitle": "Business Cases, Portfolio Lifecycle & SOW Governance",
-      "company": "IBM",
-      "period": "2015 —> 2021",
-      "location": "India",
+      "company": "IBM, Kyndryl",
+      "period": "2015 —> Present",
+      "location": "India, Lithuania, Poland",
       "careerMatch": "IBM",
-      "mandateIndices": ["02", "04", "05"],
-      "sectors": ["Energy & Industry", "Consumer & Retail", "Telecom & Media"],
+      "mandateIndices": [
+        "02",
+        "04",
+        "05"
+      ],
+      "sectors": [
+        "Energy & Industry",
+        "Consumer & Retail",
+        "Telecom & Media"
+      ],
       "executionPoints": [
         "Conducted market, financial, and business analyses to build strategic plans, investment business cases, and senior-management recommendations.",
         "Owned end-to-end solution roadmaps and phase-in/phase-out plans, turning first-of-a-kind custom engagements into repeatable offerings.",
@@ -670,17 +647,75 @@
       "outcomeSignal": "Delivered within ~$600M consult shaping & ~500-FTE multi-shore portfolio scope."
     },
     {
+      "id": "tribe-advisory",
+      "index": "03",
+      "useCaseLabel": "Technical Audits & Roadmaps",
+      "useCasePrompt": "CTOs need objective diagnosis of legacy bottlenecks backed by ROI/TCO clarity.",
+      "programTitle": "Tribe Lead Assessments & Modernization Roadmaps",
+      "company": "IBM, Kyndryl",
+      "period": "2019 —> 2025",
+      "location": "Poland, Lithuania, India",
+      "careerMatch": "Kyndryl",
+      "mandateIndices": [
+        "01",
+        "05",
+        "06"
+      ],
+      "sectors": [
+        "Banking & Insurance",
+        "Consumer & Retail"
+      ],
+      "executionPoints": [
+        "Led cross-functional squads in deep-dive audits of client architectures, codebases, cloud setups, CI/CD pipelines, and engineering workflows.",
+        "Translated diagnostic findings into phased execution roadmaps balancing quick wins with durable architectural foundations and dependency maps.",
+        "Advised CTOs, VPs of Engineering, and Product Owners on build-vs.-buy, cloud modernization, and platform evolution framed in ROI and TCO."
+      ],
+      "outcomeSignal": "Aligned day-to-day squad sprint goals directly to executive business priorities."
+    },
+    {
+      "id": "cloud-erp-tt",
+      "index": "04",
+      "useCaseLabel": "Cloud, SAP & Oracle Transitions",
+      "useCasePrompt": "Mission-critical ERP and hybrid workloads need low-risk migration to modern cloud.",
+      "programTitle": "Enterprise Transition & Transformation Programs",
+      "company": "IBM",
+      "period": "2015 —> 2019",
+      "location": "India",
+      "careerMatch": "IBM",
+      "mandateIndices": [
+        "01",
+        "03",
+        "04"
+      ],
+      "sectors": [
+        "Energy & Industry",
+        "Aviation & Logistics",
+        "Banking & Insurance"
+      ],
+      "executionPoints": [
+        "Led complex SAP, Oracle, and strategic outsourced workload migrations across IBM Cloud, AWS, GCP, and on-premises environments.",
+        "Operated as primary catalyst between client leadership and delivery teams across every transition phase to protect timelines and quality.",
+        "Established standardized transition, transformation, and IT service frameworks connecting blueprint through steady-state acceptance."
+      ],
+      "outcomeSignal": "Anchored within ~$3B TCV digital transitions and ERP/cloud transformation governance."
+    },
+    {
       "id": "regulated-ops",
       "index": "05",
       "useCaseLabel": "Compliance, Data Centers & IT Ops",
       "useCasePrompt": "Regulated life sciences & clinical systems demand audit readiness and global uptime.",
       "programTitle": "Data Center Ops, Regulatory Validation & HFAT",
-      "company": "Synowledge & Mobile Aspects",
+      "company": "Mobile Aspects, Synowledge  & NuNet Technologies",
       "period": "2007 —> 2015",
       "location": "India",
-      "careerMatch": "Synowledge",
-      "mandateIndices": ["04", "06"],
-      "sectors": ["Healthcare & Life Sciences"],
+      "careerMatch": "Synowledge | Mobile Aspects | Synowledge",
+      "mandateIndices": [
+        "04",
+        "06"
+      ],
+      "sectors": [
+        "Healthcare & Life Sciences"
+      ],
       "executionPoints": [
         "Directed multi-geo data center infrastructure, budgets, vendor management, RFI/RFQ/SOW pre-sales support, and global escalation governance.",
         "Led ISO 27K and 21 CFR Part 11 IT audits alongside IQ & OQ application validation practices for regulated healthcare and life sciences engagements.",
@@ -698,8 +733,14 @@
       "period": "2000 —> 2007",
       "location": "India, Kuwait",
       "careerMatch": "Multiple Projects",
-      "mandateIndices": ["05", "06"],
-      "sectors": ["Healthcare & Life Sciences", "Energy & Industry"],
+      "mandateIndices": [
+        "05",
+        "06"
+      ],
+      "sectors": [
+        "Healthcare & Life Sciences",
+        "Energy & Industry"
+      ],
       "executionPoints": [
         "Administered Novell NetWare/OES, SUSE Linux, Windows, eDirectory, ZENworks, GroupWise, NSS storage, iPrint, and DR backup operations.",
         "Acted as L2/L3 escalation point maintaining uptime, security permissions, and endpoint compliance across distributed environments.",

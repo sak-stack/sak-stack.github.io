@@ -16,6 +16,10 @@ import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawe
 import { SketchTourGuide } from './components/SketchTourGuide';
 import { LiveCasesView } from './components/LiveCasesView';
 import { ContentProtection } from './components/ContentProtection';
+import {
+  ExecutivePrintPreviewModal,
+  ExecutivePrintSheet,
+} from './components/ExecutivePrintSheet';
 
 const THEME_STORAGE_KEY = 'sak-monograph-theme';
 const MOTION_STORAGE_KEY = 'sak-monograph-motion';
@@ -107,6 +111,7 @@ export default function App() {
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
   const [editorTab, setEditorTab] = useState<EditorTab>('profile');
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const content = contentState.data;
@@ -189,30 +194,32 @@ export default function App() {
   }, []);
 
   return (
-    <div
-      id="top"
-      className={`relative min-h-screen bg-[var(--bg)] text-[var(--ink)] ${
-        ownerMode ? '' : 'content-protected'
-      }`}
-    >
-      <Header
-        brandName={profile.name}
-        motionEnabled={motionEnabled}
-      />
+    <>
+      <div
+        id="top"
+        className={`relative min-h-screen bg-[var(--bg)] text-[var(--ink)] print:hidden ${
+          ownerMode ? '' : 'content-protected'
+        }`}
+      >
+        <Header
+          brandName={profile.name}
+          motionEnabled={motionEnabled}
+        />
 
-      <LiveCasesView
-        content={content}
-        dark={dark}
-        motionEnabled={motionEnabled}
-        avatarFailed={avatarFailed}
-        onAvatarError={() => setAvatarFailed(true)}
-        onOpenInquiry={() => setInquiryOpen(true)}
-        ownerMode={ownerMode}
-        onEditUseCases={() => {
-          setEditorTab('usecases');
-          setEditorOpen(true);
-        }}
-      />
+        <LiveCasesView
+          content={content}
+          dark={dark}
+          motionEnabled={motionEnabled}
+          avatarFailed={avatarFailed}
+          onAvatarError={() => setAvatarFailed(true)}
+          onOpenInquiry={() => setInquiryOpen(true)}
+          ownerMode={ownerMode}
+          onEditUseCases={() => {
+            setEditorTab('usecases');
+            setEditorOpen(true);
+          }}
+          onOpenPrintPreview={() => setPrintPreviewOpen(true)}
+        />
 
       {/* Quiet Footer */}
       <footer className="border-t border-[var(--border)]">
@@ -301,6 +308,19 @@ export default function App() {
           />
         </>
       )}
-    </div>
+      </div>
+
+      {/* Dedicated 2-page print-only dossier (shown when printing or Ctrl/Cmd+P) */}
+      <div className="hidden print:block">
+        <ExecutivePrintSheet content={content} mode="print" />
+      </div>
+
+      {/* Interactive 2-page Print Preview Modal */}
+      <ExecutivePrintPreviewModal
+        open={printPreviewOpen}
+        content={content}
+        onClose={() => setPrintPreviewOpen(false)}
+      />
+    </>
   );
 }

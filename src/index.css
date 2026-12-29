@@ -639,6 +639,11 @@
   -webkit-touch-callout: default;
 }
 
+@page {
+  size: A4 portrait;
+  margin: 10mm 11mm;
+}
+
 @media print {
   header,
   .no-print {
@@ -648,24 +653,28 @@
   html,
   body {
     background: #ffffff !important;
-    color: #111111 !important;
+    color: #141923 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  section {
-    break-inside: avoid;
-    padding-top: 20px !important;
-    padding-bottom: 20px !important;
+  .print-sheet-root {
+    display: block !important;
+    width: 100% !important;
   }
 
-  body::after {
-    content: "© Srinivas Arun Komandoor · sak-stack.github.io";
-    display: block;
-    margin-top: 18px;
-    padding-top: 8px;
-    border-top: 1px solid #d4d4d8;
-    font-size: 9px;
-    color: #71717a;
-    letter-spacing: 0.06em;
-    text-align: center;
+  .print-sheet-page {
+    min-height: calc(297mm - 20mm);
+    max-height: calc(297mm - 20mm);
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 0 !important;
+  }
+
+  .print-page-break {
+    break-after: page;
+    page-break-after: always;
   }
 }

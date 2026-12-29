@@ -20,6 +20,7 @@ interface LiveCasesViewProps {
   onOpenInquiry: () => void;
   ownerMode?: boolean;
   onEditUseCases?: () => void;
+  onOpenPrintPreview?: () => void;
 }
 
 export function LiveCasesView({
@@ -31,6 +32,7 @@ export function LiveCasesView({
   onOpenInquiry,
   ownerMode = false,
   onEditUseCases,
+  onOpenPrintPreview,
 }: LiveCasesViewProps) {
   const useCases = useMemo(
     () =>
@@ -632,11 +634,11 @@ export function LiveCasesView({
                 </button>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => (onOpenPrintPreview ? onOpenPrintPreview() : window.print())}
                   className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] px-4 py-2 text-[13px] font-medium text-[var(--ink)] whitespace-nowrap transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Print</span>
+                  <span>Print (2-Page)</span>
                 </button>
                 {linkedinHref && (
                   <a

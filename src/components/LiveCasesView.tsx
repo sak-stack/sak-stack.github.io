@@ -6,6 +6,10 @@ import { RichTextView, safeHref } from '../lib/richText';
 import { MetricStickVignette } from './MetricStickVignette';
 import { GlobalFootprintMap } from './GlobalFootprintMap';
 import { HeroSketchSpot, SignatureStroke } from './SketchMotion';
+import portraitGraphiteCutout from '../assets/images/portrait_graphite_cutout.png';
+import portraitGraphiteTransparent from '../assets/images/portrait_graphite_transparent.png';
+
+const DEFAULT_GITHUB_AVATAR_URL = 'https://avatars.githubusercontent.com/u/219034945?v=4';
 
 interface LiveCasesViewProps {
   content: ExecutiveContent;
@@ -130,21 +134,31 @@ export function LiveCasesView({
             <div className="flex items-end justify-between gap-4">
               <div className="w-[116px] shrink-0 overflow-hidden sm:w-[132px]">
                 <div className="aspect-square w-full overflow-hidden">
-                  {profile.avatarUrl && !avatarFailed ? (
-                    <img
-                      src={profile.avatarUrl}
-                      alt={profile.name}
-                      referrerPolicy="no-referrer"
-                      onError={onAvatarError}
-                      className="h-full w-full object-cover object-center grayscale-[18%] contrast-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-[var(--bg-subtle)]">
-                      <span className="font-display text-4xl font-medium italic text-[var(--accent)]">
-                        {profile.initials}
-                      </span>
-                    </div>
-                  )}
+                  {(() => {
+                    const useCustomAvatar =
+                      Boolean(profile.avatarUrl) &&
+                      profile.avatarUrl !== DEFAULT_GITHUB_AVATAR_URL &&
+                      !avatarFailed;
+                    if (useCustomAvatar) {
+                      return (
+                        <img
+                          src={profile.avatarUrl}
+                          alt={profile.name}
+                          referrerPolicy="no-referrer"
+                          onError={onAvatarError}
+                          className="h-full w-full object-cover object-center grayscale-[18%] contrast-[1.03]"
+                        />
+                      );
+                    }
+                    return (
+                      <img
+                        src={dark ? portraitGraphiteCutout : portraitGraphiteTransparent}
+                        alt={profile.name}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover object-center"
+                      />
+                    );
+                  })()}
                 </div>
               </div>
               <div className="hidden sm:block">

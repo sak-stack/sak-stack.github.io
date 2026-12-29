@@ -32,11 +32,22 @@ import {
 } from './components/SketchMotion';
 import { MetricStickVignette } from './components/MetricStickVignette';
 import { SketchTourGuide } from './components/SketchTourGuide';
+import { LiveCasesView } from './components/LiveCasesView';
+import type { ViewMode } from './components/Header';
 import { RichTextView } from './lib/richText';
 
 const THEME_STORAGE_KEY = 'sak-monograph-theme';
 const MOTION_STORAGE_KEY = 'sak-monograph-motion';
+const VIEW_STORAGE_KEY = 'sak-monograph-view';
 const CONTENT_STORAGE_KEY = 'sak-boardroom-content-v3';
+
+function getInitialView(): ViewMode {
+  try {
+    return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'cases' ? 'cases' : 'classic';
+  } catch {
+    return 'classic';
+  }
+}
 
 function getInitialDark(): boolean {
   try {
@@ -106,6 +117,7 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
 export default function App() {
   const [dark, setDark] = useState<boolean>(getInitialDark);
   const [motionEnabled, setMotionEnabled] = useState<boolean>(getInitialMotion);
+  const [viewMode, setViewMode] = useState<ViewMode>(getInitialView);
   const [contentState, setContentState] = useState(getInitialContent);
   const [ownerMode, setOwnerMode] = useState<boolean>(false);
   const [editorOpen, setEditorOpen] = useState<boolean>(false);
@@ -136,6 +148,19 @@ export default function App() {
       // Ignore storage errors
     }
   }, [motionEnabled]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, viewMode);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [viewMode]);
+
+  const handleViewModeChange = useCallback((next: ViewMode) => {
+    setViewMode(next);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -221,8 +246,20 @@ export default function App() {
       <Header
         brandName={profile.name}
         motionEnabled={motionEnabled}
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
       />
 
+      {viewMode === 'cases' ? (
+        <LiveCasesView
+          content={content}
+          dark={dark}
+          motionEnabled={motionEnabled}
+          avatarFailed={avatarFailed}
+          onAvatarError={() => setAvatarFailed(true)}
+          onOpenInquiry={() => setInquiryOpen(true)}
+        />
+      ) : (
       <main className="relative z-10 mx-auto max-w-[1200px] px-6 md:px-10">
         {/* ================================================================
             CHAPTER I — Executive Hero Split & Proof Strip
@@ -755,6 +792,7 @@ export default function App() {
           </div>
         </section>
       </main>
+      )}
 
       {/* Quiet Footer */}
       <footer className="border-t border-[var(--border)]">

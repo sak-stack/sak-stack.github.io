@@ -9,11 +9,10 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
-  { href: '#mandate', label: 'Mandate' },
-  { href: '#career', label: 'Career' },
-  { href: '#clients', label: 'Clients' },
-  { href: '#recognition', label: 'Recognition' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#overview', label: 'Overview' },
+  { href: '#use-cases', label: 'Use Cases' },
+  { href: '#ledger', label: 'Ledger' },
+  { href: '#footprint', label: 'Footprint' },
 ];
 
 export function Header({ brandName, motionEnabled = true }: HeaderProps) {

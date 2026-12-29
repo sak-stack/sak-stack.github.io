@@ -5,7 +5,7 @@
     "avatarUrl": "https://avatars.githubusercontent.com/u/219034945?v=4",
     "briefPdfUrl": "/assets/aistudio/aistudio_81cda364.pdf",
     "handle": "sak-stack.github.io",
-    "kicker": "TOGAF® Certified · IT Consulting & Delivery Executive",
+    "kicker": "Built for complex transformations, trusted when the stakes are highest.",
     "headline": "Bridging the gap between commercial objectives and scalable technology.",
     "valueProposition": "<p style=\"text-align: justify\">Consulting-oriented transformation pioneer translating complex business priorities into practical technology strategies, client propositions and delivery approaches. Brings international, cross-industry experience spanning advisory, solution shaping, enterprise modernization and stakeholder alignment. Combines architectural credibility with an emphasis on client value, execution confidence and lasting business outcomes.</p>",
     "executiveSummary": "<div style=\"line-height: 1.4\"><p style=\"text-align: justify\">Certified IT Consultant &amp; Delivery Executive bridging enterprise architecture and operational execution across global, cross-industry ecosystems.</p><p style=\"text-align: justify\">Translates complex business priorities into practical technology strategies, winning client propositions, and resilient consult-to-operate transformations. Proven track record of originating strategic advisory deals, steering mission-critical SAP and cloud modernizations, and governing multi-shore outsourcing portfolios.</p><p style=\"text-align: justify\">Trusted by C-suite leaders and industry boards to unite multi-vendor alliances and scale high-trust global teams through servant leadership.</p></div>",
@@ -199,16 +199,23 @@
   ],
   "honors": [
     {
+      "award": "Consult Expert",
+      "issuer": "Kyndryl",
+      "period": "2026",
+      "detail": "<p style=\"text-align: justify\"></p><ul><li>Executive Engagement &amp; C-Suite Selling. Leading strategic conversations with senior stakeholders to align enterprise technology roadmaps with measurable business outcomes.</li><li>Transformational Negotiations. Structuring and navigating complex, high-value commercial agreements.</li><li>Customer-Centric Thought Leadership. Anticipating market dynamics to craft authoritative, forward-looking industry perspectives.</li><li>AI-Driven Solutioning. Integrating modern AI tools into consulting workflows to design innovative, tailored client solutions.</li></ul><p></p>",
+      "url": "https://lnkd.in/p/dzhHDjCB"
+    },
+    {
+      "award": "Academic & Thought Leadership — Guest of Honor",
+      "issuer": "Basaveshwar Engineering College",
+      "period": "2021",
+      "detail": "Invited Guest of Honor bridging global enterprise IT leadership with engineering academia."
+    },
+    {
       "award": "Client-Value Outstanding Technical Achievement Award",
       "issuer": "IBM",
       "period": "2018",
       "detail": "Honored for delivering high-impact architectural and technical solutions that drove measurable client business value."
-    },
-    {
-      "award": "Eminence & Excellence Cash Award & 6× Manager’s Choice Awards",
-      "issuer": "IBM",
-      "period": "2016–2018",
-      "detail": "Repeatedly recognized across consecutive cycles (2016–2018) for sustained delivery leadership, client impact, and operational excellence."
     },
     {
       "award": "Technical Industry Leadership — Outstanding Contribution",
@@ -217,22 +224,22 @@
       "detail": "Awarded as an Initiative Leader driving cross-organizational technical programs."
     },
     {
+      "award": "Eminence & Excellence Cash Award & 6× Manager’s Choice Awards",
+      "issuer": "IBM",
+      "period": "2016–2018",
+      "detail": "Repeatedly recognized across consecutive cycles (2016–2018) for sustained delivery leadership, client impact, and operational excellence."
+    },
+    {
       "award": "Best Strategy Program Manager",
       "issuer": "IBM",
       "period": "2016",
       "detail": "Recognized for strategically steering a mission-critical enterprise SAP delivery program through a complex transition phase to full operational success."
-    },
-    {
-      "award": "Academic & Thought Leadership — Guest of Honor",
-      "issuer": "Basaveshwar Engineering College",
-      "period": "2021",
-      "detail": "Invited Guest of Honor bridging global enterprise IT leadership with engineering academia."
     }
   ],
   "certifications": [
     {
-      "name": "TOGAF® 9 Certified Enterprise Architect",
-      "issuer": "The Open Group",
+      "name": "Agentic AI Business Solutions Architect",
+      "issuer": "Microsoft",
       "group": "Architecture",
       "featured": true
     },
@@ -255,9 +262,15 @@
       "featured": true
     },
     {
-      "name": "Digital Operational Resiliency Act (DORA) Trained",
-      "issuer": "Regulatory Resilience",
+      "name": "Digital Operational Resiliency Act (DORA) Trained Professional",
+      "issuer": "Cyber Risk GmbH",
       "group": "Governance",
+      "featured": true
+    },
+    {
+      "name": "TOGAF® 9 Certified Enterprise Architect",
+      "issuer": "The Open Group",
+      "group": "Architecture",
       "featured": true
     },
     {

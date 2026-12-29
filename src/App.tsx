@@ -53,6 +53,9 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
         if (!Array.isArray(parsed.mandateLenses) || parsed.mandateLenses.length === 0) {
           parsed.mandateLenses = DEFAULT_CONTENT.mandateLenses ?? [];
         }
+        if (!Array.isArray(parsed.useCases) || parsed.useCases.length === 0) {
+          parsed.useCases = DEFAULT_CONTENT.useCases ?? [];
+        }
         if (Array.isArray(parsed.profile.phones)) {
           parsed.profile.phones = parsed.profile.phones.map((p) => {
             const isLegacyNumber = p.number.replace(/\s+/g, '') === '+37061161466';
@@ -188,6 +191,11 @@ export default function App() {
         avatarFailed={avatarFailed}
         onAvatarError={() => setAvatarFailed(true)}
         onOpenInquiry={() => setInquiryOpen(true)}
+        ownerMode={ownerMode}
+        onEditUseCases={() => {
+          setEditorTab('usecases');
+          setEditorOpen(true);
+        }}
       />
 
       {/* Quiet Footer */}

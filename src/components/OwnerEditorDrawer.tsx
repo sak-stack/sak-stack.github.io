@@ -25,6 +25,7 @@ import {
   type HonorItem,
   type MandateItem,
   type RecommendationItem,
+  type UseCaseProgram,
 } from '../data/portfolioData';
 import { RichTextEditor } from './RichTextEditor';
 import { arrayToBulletHtml } from '../lib/richText';
@@ -33,6 +34,7 @@ import { parseLinkedInRecommendationsCsv } from '../lib/linkedinCsv';
 export type EditorTab =
   | 'profile'
   | 'figures'
+  | 'usecases'
   | 'mandate'
   | 'career'
   | 'honors'
@@ -60,6 +62,7 @@ const EDITOR_SECTIONS: EditorSectionGroup[] = [
     id: 'use-cases',
     label: 'Use Cases',
     tabs: [
+      { id: 'usecases', label: 'Use Cases' },
       { id: 'mandate', label: 'Mandate Pillars' },
       { id: 'career', label: 'Career Roles' },
       { id: 'clients', label: 'Sector Clients' },
@@ -148,6 +151,14 @@ export function OwnerEditorDrawer({
   const [lensFocusDrafts, setLensFocusDrafts] = useState<Record<string, string>>(() =>
     Object.fromEntries((content.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')]))
   );
+  const [useCasePointsDrafts, setUseCasePointsDrafts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      (content.useCases ?? DEFAULT_CONTENT.useCases ?? []).map((u) => [
+        u.id,
+        u.executionPoints.join('\n'),
+      ])
+    )
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recCsvInputRef = useRef<HTMLInputElement>(null);
 
@@ -158,6 +169,14 @@ export function OwnerEditorDrawer({
       setLanguagesDraft(content.profile.languages.join(', '));
       setLensFocusDrafts(
         Object.fromEntries((content.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')]))
+      );
+      setUseCasePointsDrafts(
+        Object.fromEntries(
+          (content.useCases ?? DEFAULT_CONTENT.useCases ?? []).map((u) => [
+            u.id,
+            u.executionPoints.join('\n'),
+          ])
+        )
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -232,6 +251,14 @@ export function OwnerEditorDrawer({
         setLensFocusDrafts(
           Object.fromEntries((parsed.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')]))
         );
+        setUseCasePointsDrafts(
+          Object.fromEntries(
+            (parsed.useCases ?? DEFAULT_CONTENT.useCases ?? []).map((u) => [
+              u.id,
+              u.executionPoints.join('\n'),
+            ])
+          )
+        );
         flash('Imported draft successfully.');
       } catch {
         setImportError('File is not a valid executive content.json export.');
@@ -249,6 +276,72 @@ export function OwnerEditorDrawer({
       summary: 'Concise description of advisory or delivery accountability.',
     };
     onChange({ ...content, mandates: [...content.mandates, item] });
+  };
+
+  const reindexUseCases = (items: UseCaseProgram[]): UseCaseProgram[] =>
+    items.map((item, i) => ({
+      ...item,
+      index: String(i + 1).padStart(2, '0'),
+    }));
+
+  const currentUseCases: UseCaseProgram[] =
+    Array.isArray(content.useCases) && content.useCases.length > 0
+      ? content.useCases
+      : (DEFAULT_CONTENT.useCases ?? []);
+
+  const addUseCase = () => {
+    const id = `use-case-${Date.now()}`;
+    const newItem: UseCaseProgram = {
+      id,
+      index: String(currentUseCases.length + 1).padStart(2, '0'),
+      useCaseLabel: 'New Use Case',
+      useCasePrompt: 'Describe the client business challenge or executive mandate.',
+      programTitle: 'Realized Program Name',
+      company: content.career[0]?.company ?? '',
+      period: content.career[0]?.period ?? '',
+      location: content.career[0]?.location ?? '',
+      careerMatch: content.career[0]?.company ?? '',
+      mandateIndices: [],
+      sectors: [],
+      executionPoints: ['Key verified deliverable or scope item.'],
+      outcomeSignal: 'Concise factual outcome signal.',
+    };
+    setUseCasePointsDrafts((prev) => ({
+      ...prev,
+      [id]: newItem.executionPoints.join('\n'),
+    }));
+    onChange({
+      ...content,
+      useCases: reindexUseCases([...currentUseCases, newItem]),
+    });
+  };
+
+  const updateUseCase = (idx: number, patch: Partial<UseCaseProgram>) => {
+    const next = [...currentUseCases];
+    next[idx] = { ...next[idx], ...patch };
+    onChange({ ...content, useCases: reindexUseCases(next) });
+  };
+
+  const moveUseCase = (idx: number, delta: -1 | 1) => {
+    const target = idx + delta;
+    if (target < 0 || target >= currentUseCases.length) return;
+    const next = [...currentUseCases];
+    const [moved] = next.splice(idx, 1);
+    next.splice(target, 0, moved);
+    onChange({ ...content, useCases: reindexUseCases(next) });
+  };
+
+  const removeUseCase = (idx: number) => {
+    const removed = currentUseCases[idx];
+    const next = currentUseCases.filter((_, i) => i !== idx);
+    if (removed) {
+      setUseCasePointsDrafts((prev) => {
+        const copy = { ...prev };
+        delete copy[removed.id];
+        return copy;
+      });
+    }
+    onChange({ ...content, useCases: reindexUseCases(next) });
   };
 
   const addCareer = () => {
@@ -720,6 +813,256 @@ export function OwnerEditorDrawer({
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {tab === 'usecases' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[12px] text-[var(--ink-muted)]">
+                  {currentUseCases.length} use case{currentUseCases.length === 1 ? '' : 's'} shown live
+                </span>
+                <button
+                  type="button"
+                  onClick={addUseCase}
+                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Use Case</span>
+                </button>
+              </div>
+
+              {currentUseCases.map((item, idx) => {
+                const availableSectors = Array.from(
+                  new Set(content.clients.map((c) => c.sector))
+                );
+                const draftPoints =
+                  useCasePointsDrafts[item.id] ?? item.executionPoints.join('\n');
+
+                return (
+                  <div
+                    key={item.id}
+                    className="space-y-3 border border-[var(--border)] bg-[var(--bg)]/50 p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--border)]/70 pb-2.5">
+                      <span className="font-mono-tabular text-[11.5px] font-medium text-[var(--accent)]">
+                        {item.index} · {item.useCaseLabel || 'Untitled Use Case'}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => moveUseCase(idx, -1)}
+                          disabled={idx === 0}
+                          aria-label={`Move ${item.useCaseLabel} up`}
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveUseCase(idx, 1)}
+                          disabled={idx === currentUseCases.length - 1}
+                          aria-label={`Move ${item.useCaseLabel} down`}
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeUseCase(idx)}
+                          aria-label={`Delete ${item.useCaseLabel}`}
+                          className="ml-1 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm border border-[var(--border)] text-[var(--ink-muted)] hover:border-red-500 hover:text-red-500"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className={LABEL_CLASS}>Use Case Label</label>
+                        <input
+                          className={INPUT_CLASS}
+                          value={item.useCaseLabel}
+                          onChange={(e) =>
+                            updateUseCase(idx, { useCaseLabel: e.target.value })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={LABEL_CLASS}>Realized Program Title</label>
+                        <input
+                          className={INPUT_CLASS}
+                          value={item.programTitle}
+                          onChange={(e) =>
+                            updateUseCase(idx, { programTitle: e.target.value })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className={LABEL_CLASS}>Company</label>
+                        <input
+                          className={INPUT_CLASS}
+                          value={item.company}
+                          onChange={(e) =>
+                            updateUseCase(idx, { company: e.target.value })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={LABEL_CLASS}>Period</label>
+                        <input
+                          className={INPUT_CLASS}
+                          value={item.period}
+                          onChange={(e) =>
+                            updateUseCase(idx, { period: e.target.value })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className={LABEL_CLASS}>Location</label>
+                        <input
+                          className={INPUT_CLASS}
+                          value={item.location}
+                          onChange={(e) =>
+                            updateUseCase(idx, { location: e.target.value })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className={LABEL_CLASS}>Business Challenge</label>
+                      <textarea
+                        rows={2}
+                        className={INPUT_CLASS}
+                        value={item.useCasePrompt}
+                        onChange={(e) =>
+                          updateUseCase(idx, { useCasePrompt: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label className={LABEL_CLASS}>Outcome Signal</label>
+                      <input
+                        className={INPUT_CLASS}
+                        value={item.outcomeSignal}
+                        onChange={(e) =>
+                          updateUseCase(idx, { outcomeSignal: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label className={LABEL_CLASS}>
+                        Executed Scope &amp; Deliverables (one bullet per line)
+                      </label>
+                      <textarea
+                        rows={4}
+                        className={INPUT_CLASS}
+                        value={draftPoints}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setUseCasePointsDrafts((prev) => ({
+                            ...prev,
+                            [item.id]: raw,
+                          }));
+                          updateUseCase(idx, {
+                            executionPoints: raw
+                              .split('\n')
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          });
+                        }}
+                      />
+                    </div>
+
+                    <div>
+                      <label className={LABEL_CLASS}>Linked Career Role Record</label>
+                      <select
+                        className={INPUT_CLASS}
+                        value={item.careerMatch}
+                        onChange={(e) =>
+                          updateUseCase(idx, { careerMatch: e.target.value })
+                        }
+                      >
+                        <option value="">None</option>
+                        {content.career.map((c) => (
+                          <option key={c.id} value={c.company}>
+                            {c.company} ({c.period})
+                          </option>
+                        ))}
+                        {item.careerMatch &&
+                          !content.career.some((c) =>
+                            c.company.toLowerCase().includes(item.careerMatch.toLowerCase())
+                          ) && (
+                            <option value={item.careerMatch}>{item.careerMatch}</option>
+                          )}
+                      </select>
+                    </div>
+
+                    <div>
+                      <p className={LABEL_CLASS}>Aligned Mandate Pillars</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {content.mandates.map((m) => {
+                          const selected = item.mandateIndices.includes(m.index);
+                          return (
+                            <button
+                              key={m.index}
+                              type="button"
+                              onClick={() => {
+                                const nextIndices = selected
+                                  ? item.mandateIndices.filter((v) => v !== m.index)
+                                  : [...item.mandateIndices, m.index].sort();
+                                updateUseCase(idx, { mandateIndices: nextIndices });
+                              }}
+                              className={`cursor-pointer border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                selected
+                                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)]'
+                              }`}
+                            >
+                              {m.index} · {m.title}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className={LABEL_CLASS}>Applicable Client Sectors</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {availableSectors.map((sector) => {
+                          const selected = item.sectors.includes(sector);
+                          return (
+                            <button
+                              key={sector}
+                              type="button"
+                              onClick={() => {
+                                const nextSectors = selected
+                                  ? item.sectors.filter((s) => s !== sector)
+                                  : [...item.sectors, sector];
+                                updateUseCase(idx, { sectors: nextSectors });
+                              }}
+                              className={`cursor-pointer border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                selected
+                                  ? 'border-[var(--rule-bronze)] bg-[var(--rule-bronze)] text-white'
+                                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--rule-bronze)]'
+                              }`}
+                            >
+                              {sector}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 
@@ -2217,6 +2560,14 @@ export function OwnerEditorDrawer({
                     setLensFocusDrafts(
                       Object.fromEntries(
                         (DEFAULT_CONTENT.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')])
+                      )
+                    );
+                    setUseCasePointsDrafts(
+                      Object.fromEntries(
+                        (DEFAULT_CONTENT.useCases ?? []).map((u) => [
+                          u.id,
+                          u.executionPoints.join('\n'),
+                        ])
                       )
                     );
                     setConfirmReset(false);

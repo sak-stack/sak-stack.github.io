@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, LayoutList, Columns2, Printer } from 'lucide-react';
-import type { ExecutiveContent } from '../data/portfolioData';
+import { DEFAULT_CONTENT, type ExecutiveContent } from '../data/portfolioData';
 import { getLinkedInRecommendationsUrl } from '../lib/linkedinCsv';
 import { RichTextView, safeHref } from '../lib/richText';
 import { MetricStickVignette } from './MetricStickVignette';
@@ -14,141 +14,9 @@ interface LiveCasesViewProps {
   avatarFailed: boolean;
   onAvatarError: () => void;
   onOpenInquiry: () => void;
+  ownerMode?: boolean;
+  onEditUseCases?: () => void;
 }
-
-interface UseCaseProgram {
-  id: string;
-  index: string;
-  useCaseLabel: string;
-  useCasePrompt: string;
-  programTitle: string;
-  company: string;
-  period: string;
-  location: string;
-  careerMatch: string;
-  mandateIndices: string[];
-  sectors: string[];
-  executionPoints: string[];
-  outcomeSignal: string;
-}
-
-const USE_CASE_PROGRAMS: UseCaseProgram[] = [
-  {
-    id: 'idp-engineering-home',
-    index: '01',
-    useCaseLabel: 'Developer Experience & IDP',
-    useCasePrompt: 'Teams face cognitive load, fragmented CI/CD, and manual environment tickets.',
-    programTitle: 'Engineering Home & Backstage Developer Portal',
-    company: 'Kyndryl',
-    period: '2021 —> Present',
-    location: 'Poland, Lithuania, India',
-    careerMatch: 'Kyndryl',
-    mandateIndices: ['01', '03'],
-    sectors: ['Banking & Insurance', 'Telecom & Media'],
-    executionPoints: [
-      'Designed and implemented centralized Backstage developer portals with unified service catalogs, software templates, and technical documentation.',
-      'Built paved-road self-service workflows allowing developers to provision infrastructure, spin up environments, and deploy without manual tickets.',
-      'Standardized CI/CD pipelines (GitHub Actions, ADO) integrated with Infrastructure-as-Code, Kubernetes, policy-as-code, RBAC, and secrets management.',
-      'Established client office hours, feedback loops, and DORA metrics (time-to-first-deploy) to coach platform teams for sustained adoption.',
-    ],
-    outcomeSignal: 'Standardized software delivery & enforced security by default across platform templates.',
-  },
-  {
-    id: 'cloud-erp-tt',
-    index: '02',
-    useCaseLabel: 'Cloud, SAP & Oracle Transitions',
-    useCasePrompt: 'Mission-critical ERP and hybrid workloads need low-risk migration to modern cloud.',
-    programTitle: 'Enterprise Transition & Transformation Programs',
-    company: 'IBM & Kyndryl',
-    period: '2015 —> Present',
-    location: 'Poland, Lithuania, India',
-    careerMatch: 'IBM',
-    mandateIndices: ['01', '03', '04'],
-    sectors: ['Energy & Industry', 'Aviation & Logistics', 'Banking & Insurance'],
-    executionPoints: [
-      'Led complex SAP, Oracle, and strategic outsourced workload migrations across IBM Cloud, AWS, GCP, and on-premises environments.',
-      'Operated as primary catalyst between client leadership and delivery teams across every transition phase to protect timelines and quality.',
-      'Established standardized transition, transformation, and IT service frameworks connecting blueprint through steady-state acceptance.',
-    ],
-    outcomeSignal: 'Anchored within ~$3B TCV digital transitions and ERP/cloud transformation governance.',
-  },
-  {
-    id: 'tribe-advisory',
-    index: '03',
-    useCaseLabel: 'Technical Audits & Roadmaps',
-    useCasePrompt: 'CTOs need objective diagnosis of legacy bottlenecks backed by ROI/TCO clarity.',
-    programTitle: 'Tribe Lead Assessments & Modernization Roadmaps',
-    company: 'Kyndryl',
-    period: '2021 —> Present',
-    location: 'Poland, Lithuania, India',
-    careerMatch: 'Kyndryl',
-    mandateIndices: ['01', '05', '06'],
-    sectors: ['Banking & Insurance', 'Consumer & Retail'],
-    executionPoints: [
-      'Led cross-functional squads in deep-dive audits of client architectures, codebases, cloud setups, CI/CD pipelines, and engineering workflows.',
-      'Translated diagnostic findings into phased execution roadmaps balancing quick wins with durable architectural foundations and dependency maps.',
-      'Advised CTOs, VPs of Engineering, and Product Owners on build-vs.-buy, cloud modernization, and platform evolution framed in ROI and TCO.',
-    ],
-    outcomeSignal: 'Aligned day-to-day squad sprint goals directly to executive business priorities.',
-  },
-  {
-    id: 'commercial-shaping',
-    index: '04',
-    useCaseLabel: 'Commercial Shaping & Portfolio',
-    useCasePrompt: 'Custom client needs must become repeatable, commercially sound service offerings.',
-    programTitle: 'Business Cases, Portfolio Lifecycle & SOW Governance',
-    company: 'IBM',
-    period: '2015 —> 2021',
-    location: 'India',
-    careerMatch: 'IBM',
-    mandateIndices: ['02', '04', '05'],
-    sectors: ['Energy & Industry', 'Consumer & Retail', 'Telecom & Media'],
-    executionPoints: [
-      'Conducted market, financial, and business analyses to build strategic plans, investment business cases, and senior-management recommendations.',
-      'Owned end-to-end solution roadmaps and phase-in/phase-out plans, turning first-of-a-kind custom engagements into repeatable offerings.',
-      'Managed Statement of Work (SOW) reviews, matrix resource planning across Project Managers, vendor alignment, and annual operating budgets.',
-    ],
-    outcomeSignal: 'Delivered within ~$600M consult shaping & ~500-FTE multi-shore portfolio scope.',
-  },
-  {
-    id: 'regulated-ops',
-    index: '05',
-    useCaseLabel: 'Compliance, Data Centers & IT Ops',
-    useCasePrompt: 'Regulated life sciences & clinical systems demand audit readiness and global uptime.',
-    programTitle: 'Data Center Ops, Regulatory Validation & HFAT',
-    company: 'Synowledge & Mobile Aspects',
-    period: '2007 —> 2015',
-    location: 'India',
-    careerMatch: 'Synowledge',
-    mandateIndices: ['04', '06'],
-    sectors: ['Healthcare & Life Sciences'],
-    executionPoints: [
-      'Directed multi-geo data center infrastructure, budgets, vendor management, RFI/RFQ/SOW pre-sales support, and global escalation governance.',
-      'Led ISO 27K and 21 CFR Part 11 IT audits alongside IQ & OQ application validation practices for regulated healthcare and life sciences engagements.',
-      'Developed automated health-monitoring scripts (HFAT) and executed client infrastructure integrations supporting product development teams.',
-    ],
-    outcomeSignal: 'Sustained compliant, resilient operations spanning client onboarding and product engineering.',
-  },
-  {
-    id: 'foundations',
-    index: '06',
-    useCaseLabel: 'Systems & Regulatory Foundations',
-    useCasePrompt: 'Complex enterprise delivery relies on deep infrastructure craft and legal rigor.',
-    programTitle: 'Multi-Platform Infrastructure & Litigation Drafting',
-    company: 'Multiple Projects',
-    period: '2000 —> 2007',
-    location: 'India, Kuwait',
-    careerMatch: 'Multiple Projects',
-    mandateIndices: ['05', '06'],
-    sectors: ['Healthcare & Life Sciences', 'Energy & Industry'],
-    executionPoints: [
-      'Administered Novell NetWare/OES, SUSE Linux, Windows, eDirectory, ZENworks, GroupWise, NSS storage, iPrint, and DR backup operations.',
-      'Acted as L2/L3 escalation point maintaining uptime, security permissions, and endpoint compliance across distributed environments.',
-      'Drafted pleadings, notices, and precedent research under senior advocates — building lasting discipline in contract clarity and risk framing.',
-    ],
-    outcomeSignal: 'Dual foundation connecting hands-on enterprise systems with structured governance rigor.',
-  },
-];
 
 export function LiveCasesView({
   content,
@@ -157,29 +25,44 @@ export function LiveCasesView({
   avatarFailed,
   onAvatarError,
   onOpenInquiry,
+  ownerMode = false,
+  onEditUseCases,
 }: LiveCasesViewProps) {
-  const [selectedId, setSelectedId] = useState<string>(USE_CASE_PROGRAMS[0].id);
+  const useCases = useMemo(
+    () =>
+      Array.isArray(content.useCases) && content.useCases.length > 0
+        ? content.useCases
+        : (DEFAULT_CONTENT.useCases ?? []),
+    [content.useCases]
+  );
+
+  const [selectedId, setSelectedId] = useState<string>(() => useCases[0]?.id ?? '');
   const [studioMode, setStudioMode] = useState<'focus' | 'matrix'>('focus');
   const [expandedSector, setExpandedSector] = useState<string | null>(null);
   const [showFullRole, setShowFullRole] = useState(false);
 
   const profile = content.profile;
   const activeCase = useMemo(
-    () => USE_CASE_PROGRAMS.find((item) => item.id === selectedId) ?? USE_CASE_PROGRAMS[0],
-    [selectedId]
+    () => useCases.find((item) => item.id === selectedId) ?? useCases[0] ?? null,
+    [useCases, selectedId]
   );
 
   const linkedCareer = useMemo(
     () =>
-      content.career.find((c) =>
-        c.company.toLowerCase().includes(activeCase.careerMatch.toLowerCase())
-      ) ?? null,
-    [content.career, activeCase.careerMatch]
+      activeCase && activeCase.careerMatch
+        ? content.career.find((c) =>
+            c.company.toLowerCase().includes(activeCase.careerMatch.toLowerCase())
+          ) ?? null
+        : null,
+    [content.career, activeCase]
   );
 
   const matchedMandates = useMemo(
-    () => content.mandates.filter((m) => activeCase.mandateIndices.includes(m.index)),
-    [content.mandates, activeCase.mandateIndices]
+    () =>
+      activeCase
+        ? content.mandates.filter((m) => activeCase.mandateIndices.includes(m.index))
+        : [],
+    [content.mandates, activeCase]
   );
 
   const clientsBySector = useMemo(() => {
@@ -307,11 +190,21 @@ export function LiveCasesView({
             </h2>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Use case display mode"
-            className="inline-flex shrink-0 items-center self-start border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[12px] sm:self-auto"
-          >
+          <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+            {ownerMode && onEditUseCases && (
+              <button
+                type="button"
+                onClick={onEditUseCases}
+                className="no-print cursor-pointer border-b border-[var(--accent)] pb-0.5 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap"
+              >
+                Edit use cases
+              </button>
+            )}
+            <div
+              role="tablist"
+              aria-label="Use case display mode"
+              className="inline-flex shrink-0 items-center border border-[var(--border)] bg-[var(--surface)] p-0.5 text-[12px]"
+            >
             <button
               type="button"
               role="tab"
@@ -340,6 +233,7 @@ export function LiveCasesView({
               <LayoutList className="h-3.5 w-3.5" aria-hidden="true" />
               <span>All Matrix</span>
             </button>
+            </div>
           </div>
         </div>
 
@@ -351,8 +245,8 @@ export function LiveCasesView({
                 Select a Use Case
               </p>
               <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-                {USE_CASE_PROGRAMS.map((item) => {
-                  const isActive = item.id === activeCase.id;
+                {useCases.map((item) => {
+                  const isActive = activeCase?.id === item.id;
                   return (
                     <li key={item.id}>
                       <button
@@ -393,6 +287,7 @@ export function LiveCasesView({
             </div>
 
             {/* Right Stage: Live Realized Program Detail */}
+            {activeCase && (
             <article
               key={activeCase.id}
               className="animate-fade-in lg:col-span-8 border border-[var(--border)] bg-[var(--surface)] p-6 md:p-7"
@@ -539,6 +434,7 @@ export function LiveCasesView({
                 </div>
               )}
             </article>
+            )}
           </div>
         ) : (
           /* All Matrix View — Scannable Side-by-Side Table */
@@ -554,7 +450,7 @@ export function LiveCasesView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {USE_CASE_PROGRAMS.map((item) => (
+                {useCases.map((item) => (
                   <tr
                     key={item.id}
                     onClick={() => {

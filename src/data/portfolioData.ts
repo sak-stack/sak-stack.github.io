@@ -106,11 +106,28 @@ export interface RecommendationItem {
   url?: string;
 }
 
+export interface UseCaseProgram {
+  id: string;
+  index: string;
+  useCaseLabel: string;
+  useCasePrompt: string;
+  programTitle: string;
+  company: string;
+  period: string;
+  location: string;
+  careerMatch: string;
+  mandateIndices: string[];
+  sectors: string[];
+  executionPoints: string[];
+  outcomeSignal: string;
+}
+
 export interface ExecutiveContent {
   profile: ProfileData;
   metrics: MetricItem[];
   mandates: MandateItem[];
   mandateLenses?: MandateLensItem[];
+  useCases?: UseCaseProgram[];
   career: CareerItem[];
   honors: HonorItem[];
   certifications: CertificationItem[];

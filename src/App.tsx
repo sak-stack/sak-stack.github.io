@@ -90,6 +90,10 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
               : m
           );
         }
+        const normalizedLoc = (parsed.profile.location ?? '').trim().toLowerCase();
+        if (normalizedLoc === 'poland & india' || normalizedLoc === 'eur | asia | us | me') {
+          parsed.profile.location = 'Asia, Europe, Middle East, US';
+        }
         return { data: parsed, hasDraft: true };
       }
     }

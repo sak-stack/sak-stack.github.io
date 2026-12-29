@@ -44,7 +44,7 @@ export type EditorTab =
   | 'recommendations';
 
 interface EditorSectionGroup {
-  id: 'overview' | 'use-cases' | 'ledger' | 'footprint';
+  id: 'overview' | 'mandate' | 'career' | 'clients' | 'recognition' | 'contact';
   label: string;
   tabs: { id: EditorTab; label: string }[];
 }
@@ -59,30 +59,36 @@ const EDITOR_SECTIONS: EditorSectionGroup[] = [
     ],
   },
   {
-    id: 'use-cases',
-    label: 'Use Cases',
+    id: 'mandate',
+    label: 'Mandate',
     tabs: [
-      { id: 'usecases', label: 'Use Cases' },
       { id: 'mandate', label: 'Mandate Pillars' },
-      { id: 'career', label: 'Career Roles' },
-      { id: 'clients', label: 'Sector Clients' },
+      { id: 'usecases', label: 'Use Cases' },
     ],
   },
   {
-    id: 'ledger',
-    label: 'Ledger',
+    id: 'career',
+    label: 'Career',
+    tabs: [{ id: 'career', label: 'Career Roles' }],
+  },
+  {
+    id: 'clients',
+    label: 'Clients',
+    tabs: [{ id: 'clients', label: 'Sector Clients' }],
+  },
+  {
+    id: 'recognition',
+    label: 'Recognition',
     tabs: [
       { id: 'honors', label: 'Honors' },
       { id: 'credentials', label: 'Credentials' },
+      { id: 'recommendations', label: 'Recommendations' },
     ],
   },
   {
-    id: 'footprint',
-    label: 'Footprint',
-    tabs: [
-      { id: 'contact', label: 'Contact & Links' },
-      { id: 'recommendations', label: 'Recommendations' },
-    ],
+    id: 'contact',
+    label: 'Contact',
+    tabs: [{ id: 'contact', label: 'Contact & Links' }],
   },
 ];
 

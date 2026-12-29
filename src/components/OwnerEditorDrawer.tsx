@@ -38,7 +38,50 @@ export type EditorTab =
   | 'honors'
   | 'credentials'
   | 'clients'
+  | 'contact'
   | 'recommendations';
+
+interface EditorSectionGroup {
+  id: 'overview' | 'use-cases' | 'ledger' | 'footprint';
+  label: string;
+  tabs: { id: EditorTab; label: string }[];
+}
+
+const EDITOR_SECTIONS: EditorSectionGroup[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    tabs: [
+      { id: 'profile', label: 'Profile' },
+      { id: 'figures', label: 'Figures' },
+    ],
+  },
+  {
+    id: 'use-cases',
+    label: 'Use Cases',
+    tabs: [
+      { id: 'mandate', label: 'Mandate Pillars' },
+      { id: 'career', label: 'Career Roles' },
+      { id: 'clients', label: 'Sector Clients' },
+    ],
+  },
+  {
+    id: 'ledger',
+    label: 'Ledger',
+    tabs: [
+      { id: 'honors', label: 'Honors' },
+      { id: 'credentials', label: 'Credentials' },
+    ],
+  },
+  {
+    id: 'footprint',
+    label: 'Footprint',
+    tabs: [
+      { id: 'contact', label: 'Contact & Links' },
+      { id: 'recommendations', label: 'Recommendations' },
+    ],
+  },
+];
 
 interface OwnerEditorDrawerProps {
   open: boolean;
@@ -377,33 +420,50 @@ export function OwnerEditorDrawer({
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex shrink-0 items-center gap-4 overflow-x-auto border-b border-[var(--border)] bg-[var(--bg-subtle)] px-5 md:px-6">
-          {(
-            [
-              ['profile', 'Profile'],
-              ['figures', 'Figures'],
-              ['mandate', 'Mandate'],
-              ['career', 'Career'],
-              ['honors', 'Honors'],
-              ['credentials', 'Credentials'],
-              ['clients', 'Clients'],
-              ['recommendations', 'Recommendations'],
-            ] as [EditorTab, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={`min-h-[42px] cursor-pointer border-b-2 text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                tab === id
-                  ? 'border-[var(--accent)] text-[var(--ink)]'
-                  : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        {/* Primary Section Headers matching site navigation */}
+        <div className="shrink-0 border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+          <div className="flex items-center gap-5 overflow-x-auto px-5 md:px-6">
+            {EDITOR_SECTIONS.map((section) => {
+              const isActiveSection = section.tabs.some((t) => t.id === tab);
+              return (
+                <button
+                  key={section.id}
+                  type="button"
+                  onClick={() => {
+                    if (!isActiveSection) setTab(section.tabs[0].id);
+                  }}
+                  className={`min-h-[44px] cursor-pointer border-b-2 text-[12.5px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                    isActiveSection
+                      ? 'border-[var(--accent)] text-[var(--ink)]'
+                      : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {section.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Sub-tabs for the active header */}
+          <div className="flex items-center gap-3 overflow-x-auto border-t border-[var(--border)]/70 bg-[var(--bg)]/60 px-5 py-1.5 md:px-6">
+            {(
+              EDITOR_SECTIONS.find((section) => section.tabs.some((t) => t.id === tab)) ??
+              EDITOR_SECTIONS[0]
+            ).tabs.map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setTab(sub.id)}
+                className={`min-h-[30px] cursor-pointer border-b text-[11.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  tab === sub.id
+                    ? 'border-[var(--rule-bronze)] text-[var(--accent)]'
+                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {sub.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Scrollable Body */}
@@ -485,53 +545,13 @@ export function OwnerEditorDrawer({
                   onChange={(e) => updateProfile('credentialLine', e.target.value)}
                 />
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={LABEL_CLASS}>Operating Footprint</label>
-                  <input
-                    className={INPUT_CLASS}
-                    value={content.profile.location}
-                    onChange={(e) => updateProfile('location', e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className={LABEL_CLASS}>Email</label>
-                  <input
-                    className={INPUT_CLASS}
-                    value={content.profile.email}
-                    onChange={(e) => updateProfile('email', e.target.value)}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {content.profile.phones.map((phone, idx) => (
-                  <div key={idx} className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className={LABEL_CLASS}>Region</label>
-                      <input
-                        className={INPUT_CLASS}
-                        value={phone.region}
-                        onChange={(e) => {
-                          const next = [...content.profile.phones];
-                          next[idx] = { ...next[idx], region: e.target.value };
-                          updateProfile('phones', next);
-                        }}
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <label className={LABEL_CLASS}>Phone</label>
-                      <input
-                        className={INPUT_CLASS}
-                        value={phone.number}
-                        onChange={(e) => {
-                          const next = [...content.profile.phones];
-                          next[idx] = { ...next[idx], number: e.target.value };
-                          updateProfile('phones', next);
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
+              <div>
+                <label className={LABEL_CLASS}>Operating Footprint</label>
+                <input
+                  className={INPUT_CLASS}
+                  value={content.profile.location}
+                  onChange={(e) => updateProfile('location', e.target.value)}
+                />
               </div>
               <div>
                 <label className={LABEL_CLASS}>
@@ -573,6 +593,84 @@ export function OwnerEditorDrawer({
                     );
                   }}
                 />
+              </div>
+            </div>
+          )}
+
+          {tab === 'contact' && (
+            <div className="space-y-4">
+              <div>
+                <label className={LABEL_CLASS}>Operating Footprint</label>
+                <input
+                  className={INPUT_CLASS}
+                  value={content.profile.location}
+                  onChange={(e) => updateProfile('location', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Email</label>
+                <input
+                  className={INPUT_CLASS}
+                  value={content.profile.email}
+                  onChange={(e) => updateProfile('email', e.target.value)}
+                />
+              </div>
+              <div className="space-y-3">
+                <p className={LABEL_CLASS}>Phone Numbers</p>
+                {content.profile.phones.map((phone, idx) => (
+                  <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div>
+                      <label className={LABEL_CLASS}>Region</label>
+                      <input
+                        className={INPUT_CLASS}
+                        value={phone.region}
+                        onChange={(e) => {
+                          const next = [...content.profile.phones];
+                          next[idx] = { ...next[idx], region: e.target.value };
+                          updateProfile('phones', next);
+                        }}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className={LABEL_CLASS}>Phone</label>
+                      <input
+                        className={INPUT_CLASS}
+                        value={phone.number}
+                        onChange={(e) => {
+                          const next = [...content.profile.phones];
+                          next[idx] = { ...next[idx], number: e.target.value };
+                          updateProfile('phones', next);
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 gap-4 pt-2 border-t border-[var(--border)]">
+                <div>
+                  <label className={LABEL_CLASS}>LinkedIn URL</label>
+                  <input
+                    className={INPUT_CLASS}
+                    value={content.profile.linkedin}
+                    onChange={(e) => updateProfile('linkedin', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>GitHub URL</label>
+                  <input
+                    className={INPUT_CLASS}
+                    value={content.profile.github}
+                    onChange={(e) => updateProfile('github', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>Website URL</label>
+                  <input
+                    className={INPUT_CLASS}
+                    value={content.profile.website}
+                    onChange={(e) => updateProfile('website', e.target.value)}
+                  />
+                </div>
               </div>
             </div>
           )}

@@ -300,7 +300,7 @@ export function LiveCasesView({
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono-tabular text-[11.5px] text-[var(--ink-muted)]">
-              01. Live Brief · Use Case ↔ Realized Programs
+              Use Case ↔ Realized Programs
             </p>
             <h2 className="mt-1.5 font-display text-[clamp(1.85rem,3vw,2.55rem)] font-medium leading-[1.08] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
               Executive mandates paired with delivered proof.
@@ -595,7 +595,7 @@ export function LiveCasesView({
           <div className="lg:col-span-5 space-y-7">
             <div>
               <p className="font-mono-tabular text-[11.5px] text-[var(--ink-muted)]">
-                02. Recognition &amp; Credentials
+                Recognition &amp; Credentials
               </p>
               <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)] text-[13px]">
                 {content.honors.map((h, i) => (

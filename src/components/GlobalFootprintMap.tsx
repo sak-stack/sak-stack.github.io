@@ -15,8 +15,9 @@ interface FootprintPlace {
 }
 
 const PLACES: FootprintPlace[] = [
-  // Work
-  { id: '616', name: 'Poland', category: 'current', categoryLabel: 'Warsaw · Work' },
+  // Current Base
+  { id: '616', name: 'Poland', category: 'current', categoryLabel: 'Warsaw · Current Base' },
+  // Prior Work
   { id: '440', name: 'Lithuania', category: 'work', categoryLabel: 'Work' },
   { id: '356', name: 'India', category: 'work', categoryLabel: 'Work' },
   { id: '414', name: 'Kuwait', category: 'work', categoryLabel: 'Work' },
@@ -34,7 +35,8 @@ const PLACES: FootprintPlace[] = [
 ];
 
 const PLACE_BY_ID = new Map(PLACES.map((p) => [p.id, p]));
-const WORK_PLACES = PLACES.filter((p) => p.category === 'current' || p.category === 'work');
+const CURRENT_PLACE = PLACES.find((p) => p.category === 'current') ?? PLACES[0];
+const WORK_PLACES = PLACES.filter((p) => p.category === 'work');
 const ENGAGEMENT_PLACES = PLACES.filter((p) => p.category === 'engagement');
 
 function formatWarsawClock(): string {
@@ -108,15 +110,21 @@ export function GlobalFootprintMap({
   const palette = dark
     ? {
         land: '#323A46',
-        current: '#E0BA6F', // Warm antique gold
+        current: '#E8C574', // Luminous antique gold
         work: '#6B94BF',    // Executive slate-blue
         engagement: '#C48A64', // Muted bronze
+        pinContrast: '#0c111b',
+        calloutText: '#F3F4F6',
+        calloutMuted: '#A7B1C2',
       }
     : {
         land: '#D6CFC3',
-        current: '#C5A059', // Classic antique gold
+        current: '#B48832', // Rich antique bronze-gold (high contrast on alabaster)
         work: '#1B365D',    // Deep executive navy
         engagement: '#A67248', // Warm bronze
+        pinContrast: '#f9f8f5',
+        calloutText: '#141923',
+        calloutMuted: '#5C6676',
       };
 
   const getColor = (category: LocationCategory) => {
@@ -139,18 +147,24 @@ export function GlobalFootprintMap({
                 <span className="text-[var(--ink-muted)]"> — {activePlace.categoryLabel}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-[var(--ink-muted)]">
+              <span className="inline-flex items-center gap-1.5">
                 <span
                   className="inline-flex h-2.5 w-2.5 items-center justify-center rounded-full border"
                   style={{ borderColor: palette.current }}
                   aria-hidden="true"
                 >
                   <span
-                    className="h-1 w-1 rounded-full"
+                    className="h-1.5 w-1.5 rounded-full"
                     style={{ backgroundColor: palette.current }}
                   />
                 </span>
-                <span>Warsaw{warsawTime ? ` · ${warsawTime}` : ''}</span>
+                <span className="font-semibold" style={{ color: palette.current }}>
+                  Current Base
+                </span>
+                <span className="text-[var(--ink)]">Warsaw, Poland</span>
+                {warsawTime && (
+                  <span className="text-[var(--ink-muted)]">· {warsawTime}</span>
+                )}
               </span>
             )}
           </p>
@@ -159,15 +173,33 @@ export function GlobalFootprintMap({
         <svg
           viewBox={`0 0 ${WORLD_DOT_MAP_WIDTH} ${WORLD_DOT_MAP_HEIGHT}`}
           role="img"
-          aria-label="Dotted-matrix world map showing Work (Poland marked as home base, Lithuania, India, Kuwait) and Client Immersion Visits (US, Ireland, Netherlands, France, Czech, Estonia, Latvia, Finland, Thailand, Japan)"
+          aria-label="Dotted-matrix world map showing Current Base in Warsaw, Poland, prior Work (Lithuania, India, Kuwait), and Client Immersion Visits (US, Ireland, Netherlands, France, Czech, Estonia, Latvia, Finland, Thailand, Japan)"
           className="h-auto w-full select-none"
         >
+          <defs>
+            <radialGradient id="poland-base-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={palette.current} stopOpacity={dark ? 0.42 : 0.36} />
+              <stop offset="55%" stopColor={palette.current} stopOpacity={dark ? 0.14 : 0.12} />
+              <stop offset="100%" stopColor={palette.current} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
           {/* Quiet architectural base continent matrix */}
           <g fill={palette.land}>
             {baseDots.map((dot, idx) => (
-              <circle key={idx} cx={dot.x} cy={dot.y} r={1.45} />
+              <circle key={idx} cx={dot.x} cy={dot.y} r={1.4} />
             ))}
           </g>
+
+          {/* Soft ambient halo anchoring Poland (Current Base) */}
+          <circle
+            cx={polandCenter.x}
+            cy={polandCenter.y}
+            r={28}
+            fill="url(#poland-base-halo)"
+            className="pointer-events-none"
+            opacity={selectedId && selectedId !== '616' ? 0.35 : 1}
+          />
 
           {/* Featured country dot clusters */}
           <g>
@@ -183,10 +215,10 @@ export function GlobalFootprintMap({
                   key={`${dot.id}-${idx}`}
                   cx={dot.x}
                   cy={dot.y}
-                  r={isSelected ? 2.65 : isCurrent ? 2.3 : place.category === 'work' ? 2.05 : 1.95}
+                  r={isSelected ? 2.9 : isCurrent ? 2.65 : place.category === 'work' ? 2.0 : 1.9}
                   fill={getColor(place.category)}
                   opacity={isDimmed ? 0.25 : 1}
-                  onMouseEnter={() => setSelectedId(dot.id)}
+                  onMouseEnter={() => setSelectedId(place.id)}
                   onMouseLeave={() => setSelectedId(null)}
                   onClick={() =>
                     setSelectedId((prev) => (prev === dot.id ? null : dot.id))
@@ -197,20 +229,26 @@ export function GlobalFootprintMap({
             })}
           </g>
 
-          {/* Whisper-thin hairline Home Ring encircling Poland's gold dot cluster */}
+          {/* Promoted beacon ring + solid pin + hairline editorial callout for Poland */}
           <g
-            className="pointer-events-none"
-            opacity={selectedId && selectedId !== '616' ? 0.35 : 1}
+            className="cursor-pointer"
+            opacity={selectedId && selectedId !== '616' ? 0.4 : 1}
+            onMouseEnter={() => setSelectedId('616')}
+            onMouseLeave={() => setSelectedId(null)}
+            onClick={() => setSelectedId((prev) => (prev === '616' ? null : '616'))}
           >
+            {/* Outer target ring */}
             <circle
               cx={polandCenter.x}
               cy={polandCenter.y}
               r={10.5}
               fill="none"
               stroke={palette.current}
-              strokeWidth={1}
-              opacity={0.85}
+              strokeWidth={1.35}
+              opacity={0.95}
             />
+
+            {/* Animated pulse ring */}
             {motionEnabled && (
               <circle
                 cx={polandCenter.x}
@@ -218,80 +256,166 @@ export function GlobalFootprintMap({
                 r={10.5}
                 fill="none"
                 stroke={palette.current}
-                strokeWidth={0.9}
-                opacity={0.45}
+                strokeWidth={1.05}
+                opacity={0.65}
               >
                 <animate
                   attributeName="r"
-                  values="10.5;16.5"
-                  dur="3.2s"
+                  values="10.5;24"
+                  dur="2.8s"
                   repeatCount="indefinite"
                 />
                 <animate
                   attributeName="opacity"
-                  values="0.5;0"
-                  dur="3.2s"
+                  values="0.65;0"
+                  dur="2.8s"
                   repeatCount="indefinite"
                 />
               </circle>
             )}
+
+            {/* Central crisp pin marking Warsaw, Poland */}
+            <circle
+              cx={polandCenter.x}
+              cy={polandCenter.y}
+              r={3.5}
+              fill={palette.current}
+              stroke={palette.pinContrast}
+              strokeWidth={1.1}
+            />
+
+            {/* Architectural hairline leader into open space above Europe */}
+            <line
+              x1={polandCenter.x}
+              y1={polandCenter.y - 10.5}
+              x2={polandCenter.x}
+              y2={13}
+              stroke={palette.pinContrast}
+              strokeWidth={2.4}
+              opacity={0.65}
+            />
+            <line
+              x1={polandCenter.x}
+              y1={polandCenter.y - 10.5}
+              x2={polandCenter.x}
+              y2={13}
+              stroke={palette.current}
+              strokeWidth={0.95}
+              strokeDasharray="2.5 2"
+            />
+            <line
+              x1={polandCenter.x}
+              y1={13}
+              x2={polandCenter.x + 12}
+              y2={13}
+              stroke={palette.current}
+              strokeWidth={0.95}
+            />
+            <circle cx={polandCenter.x + 12} cy={13} r={1.6} fill={palette.current} />
+
+            {/* Crisp editorial callout label */}
+            <text
+              x={polandCenter.x + 17}
+              y={11.5}
+              fill={palette.current}
+              fontSize="8.8"
+              fontWeight="700"
+              letterSpacing="0.11em"
+              fontFamily="'IBM Plex Mono', ui-monospace, monospace"
+            >
+              POLAND · CURRENT BASE
+            </text>
+            <text
+              x={polandCenter.x + 17}
+              y={21.5}
+              fill={palette.calloutMuted}
+              fontSize="7.6"
+              letterSpacing="0.06em"
+              fontFamily="'IBM Plex Mono', ui-monospace, monospace"
+            >
+              Warsaw · Primary Work
+            </text>
           </g>
         </svg>
 
         {/* Clean 2-column color-coded interactive legend */}
         <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-4 sm:grid-cols-2">
-          <div>
-            <p className="flex items-center gap-2 text-[11px] font-medium text-[var(--ink-muted)]">
-              <span
-                className="inline-block h-2 w-2 rounded-full"
-                style={{ backgroundColor: palette.work }}
-                aria-hidden="true"
-              />
-              <span>Work</span>
-            </p>
-            <div className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[12.5px]">
-              {WORK_PLACES.map((place) => {
-                const isSelected = selectedId === place.id;
-                const isCurrent = place.category === 'current';
-                return (
-                  <button
-                    key={place.id}
-                    type="button"
-                    onMouseEnter={() => setSelectedId(place.id)}
-                    onMouseLeave={() => setSelectedId(null)}
-                    onClick={() =>
-                      setSelectedId((prev) => (prev === place.id ? null : place.id))
-                    }
-                    className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 transition-colors ${
-                      isSelected
-                        ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
-                        : isCurrent
-                          ? 'border-transparent font-medium text-[var(--ink)]'
+          <div className="space-y-3">
+            <div>
+              <p className="flex items-center gap-2 text-[11px] font-medium" style={{ color: palette.current }}>
+                <span
+                  className="inline-flex h-3 w-3 items-center justify-center rounded-full border"
+                  style={{ borderColor: palette.current }}
+                  aria-hidden="true"
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: palette.current }}
+                  />
+                </span>
+                <span>Current Base</span>
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[13px]">
+                <button
+                  type="button"
+                  onMouseEnter={() => setSelectedId(CURRENT_PLACE.id)}
+                  onMouseLeave={() => setSelectedId(null)}
+                  onClick={() =>
+                    setSelectedId((prev) =>
+                      prev === CURRENT_PLACE.id ? null : CURRENT_PLACE.id
+                    )
+                  }
+                  className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 font-semibold transition-colors ${
+                    selectedId === CURRENT_PLACE.id
+                      ? 'border-[var(--accent)] text-[var(--ink)]'
+                      : 'border-transparent text-[var(--ink)] hover:border-[var(--accent)]'
+                  }`}
+                >
+                  <span>Poland</span>
+                  <span className="font-mono-tabular text-[11px] font-normal text-[var(--ink-muted)]">
+                    (Warsaw)
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p className="flex items-center gap-2 text-[11px] font-medium text-[var(--ink-muted)]">
+                <span
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{ backgroundColor: palette.work }}
+                  aria-hidden="true"
+                />
+                <span>Prior Work</span>
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[12.5px]">
+                {WORK_PLACES.map((place) => {
+                  const isSelected = selectedId === place.id;
+                  return (
+                    <button
+                      key={place.id}
+                      type="button"
+                      onMouseEnter={() => setSelectedId(place.id)}
+                      onMouseLeave={() => setSelectedId(null)}
+                      onClick={() =>
+                        setSelectedId((prev) => (prev === place.id ? null : place.id))
+                      }
+                      className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 transition-colors ${
+                        isSelected
+                          ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
                           : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {isCurrent ? (
-                      <span
-                        className="inline-flex h-3 w-3 items-center justify-center rounded-full border"
-                        style={{ borderColor: palette.current }}
-                        aria-hidden="true"
-                      >
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: palette.current }}
-                        />
-                      </span>
-                    ) : (
+                      }`}
+                    >
                       <span
                         className="inline-block h-2 w-2 rounded-full"
                         style={{ backgroundColor: palette.work }}
                         aria-hidden="true"
                       />
-                    )}
-                    <span>{place.name}</span>
-                  </button>
-                );
-              })}
+                      <span>{place.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

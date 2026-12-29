@@ -550,9 +550,52 @@ export function LiveCasesView({
             </div>
           </div>
 
-          {/* Right: Live Global Footprint Map + Compact Direct Actions */}
+          {/* Right: Live Global Footprint Map + Primary Poland Contact + Direct Actions */}
           <div id="footprint" className="scroll-mt-20 lg:col-span-7 space-y-5">
             <GlobalFootprintMap dark={dark} motionEnabled={motionEnabled} />
+            {profile.phones && profile.phones.length > 0 && (() => {
+              const sortedPhones = [...profile.phones].sort((a, b) => {
+                const aPl = a.region.toLowerCase().includes('poland') ? 0 : 1;
+                const bPl = b.region.toLowerCase().includes('poland') ? 0 : 1;
+                return aPl - bPl;
+              });
+              const primaryPhone = sortedPhones[0];
+              const secondaryPhones = sortedPhones.slice(1);
+              const primaryRegion = primaryPhone.region
+                .replace(/\s*[—–-]\s*primary$/i, '')
+                .trim();
+              return (
+                <div className="flex flex-col justify-between gap-2 border-l-2 border-[var(--accent)] pl-3.5 text-[12.5px] sm:flex-row sm:items-center">
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                    <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
+                      Primary Contact
+                    </span>
+                    <span className="text-[var(--ink-muted)]">{primaryRegion}</span>
+                    <a
+                      href={`tel:${primaryPhone.number.replace(/\s+/g, '')}`}
+                      className="font-mono-tabular font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                    >
+                      {primaryPhone.number}
+                    </a>
+                  </div>
+                  {secondaryPhones.length > 0 && (
+                    <div className="flex flex-wrap items-baseline gap-x-2 text-[11.5px] text-[var(--ink-muted)]">
+                      {secondaryPhones.map((p) => (
+                        <span key={p.number} className="inline-flex items-baseline gap-1.5">
+                          <span>{p.region.replace(/\s*[—–-]\s*primary$/i, '').trim()}:</span>
+                          <a
+                            href={`tel:${p.number.replace(/\s+/g, '')}`}
+                            className="font-mono-tabular text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+                          >
+                            {p.number}
+                          </a>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
             <div className="flex flex-col justify-between gap-5 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-center">
               <SignatureStroke initials="Srini" enabled={motionEnabled} />
               <div className="no-print flex flex-wrap items-center gap-3">

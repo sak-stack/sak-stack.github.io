@@ -57,16 +57,26 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
           parsed.useCases = DEFAULT_CONTENT.useCases ?? [];
         }
         if (Array.isArray(parsed.profile.phones)) {
-          parsed.profile.phones = parsed.profile.phones.map((p) => {
-            const isLegacyNumber = p.number.replace(/\s+/g, '') === '+37061161466';
-            const isLegacyRegion = p.region.toLowerCase().includes('lithuania');
-            if (!isLegacyNumber && !isLegacyRegion) return p;
-            return {
-              ...p,
-              ...(isLegacyNumber ? { number: '+48 798 000 106' } : {}),
-              ...(isLegacyRegion ? { region: 'Europe (Poland)' } : {}),
-            };
-          });
+          parsed.profile.phones = parsed.profile.phones
+            .map((p) => {
+              const isLegacyNumber = p.number.replace(/\s+/g, '') === '+37061161466';
+              const isLegacyRegion = p.region.toLowerCase().includes('lithuania');
+              const isUnlabeledPoland =
+                p.region.trim().toLowerCase() === 'europe (poland)';
+              if (!isLegacyNumber && !isLegacyRegion && !isUnlabeledPoland) return p;
+              return {
+                ...p,
+                ...(isLegacyNumber ? { number: '+48 798 000 106' } : {}),
+                ...(isLegacyRegion || isUnlabeledPoland
+                  ? { region: 'Europe (Poland) — Primary' }
+                  : {}),
+              };
+            })
+            .sort((a, b) => {
+              const aPl = a.region.toLowerCase().includes('poland') ? 0 : 1;
+              const bPl = b.region.toLowerCase().includes('poland') ? 0 : 1;
+              return aPl - bPl;
+            });
         }
         if (Array.isArray(parsed.metrics)) {
           parsed.metrics = parsed.metrics.map((m) =>

@@ -106,36 +106,63 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
             </button>
           </div>
 
-          {profile.phones.map((phone) => (
-            <div key={phone.number} className="flex items-center justify-between gap-4 py-3.5">
-              <div className="min-w-0">
-                <p className="text-[11px] text-[var(--ink-muted)]">{phone.region}</p>
-                <a
-                  href={`tel:${phone.number.replace(/\s+/g, '')}`}
-                  className="font-mono-tabular text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
+          {[...profile.phones]
+            .sort((a, b) => {
+              const aPl = a.region.toLowerCase().includes('poland') ? 0 : 1;
+              const bPl = b.region.toLowerCase().includes('poland') ? 0 : 1;
+              return aPl - bPl;
+            })
+            .map((phone, idx) => {
+              const isPrimary =
+                idx === 0 || phone.region.toLowerCase().includes('poland');
+              const cleanRegion = phone.region
+                .replace(/\s*[—–-]\s*primary$/i, '')
+                .trim();
+              return (
+                <div
+                  key={phone.number}
+                  className={`flex items-center justify-between gap-4 py-3.5 ${
+                    isPrimary ? 'border-l-2 border-[var(--accent)] pl-3' : ''
+                  }`}
                 >
-                  {phone.number}
-                </a>
-              </div>
-              <button
-                type="button"
-                onClick={() => copy(phone.number, phone.number)}
-                className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border)] px-3 py-1.5 text-[12px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                {copiedKey === phone.number ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
-            </div>
-          ))}
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
+                      <span>{cleanRegion}</span>
+                      {isPrimary && (
+                        <span className="font-mono-tabular text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
+                          Primary · Current Base
+                        </span>
+                      )}
+                    </p>
+                    <a
+                      href={`tel:${phone.number.replace(/\s+/g, '')}`}
+                      className={`font-mono-tabular text-[13px] hover:text-[var(--accent)] ${
+                        isPrimary ? 'font-semibold text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      {phone.number}
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copy(phone.number, phone.number)}
+                    className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border)] px-3 py-1.5 text-[12px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    {copiedKey === phone.number ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">

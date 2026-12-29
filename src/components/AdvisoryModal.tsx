@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Mail, X } from 'lucide-react';
 import type { ProfileData } from '../data/portfolioData';
+import { safeEmail, safeHref, safeTel } from '../lib/richText';
 
 interface AdvisoryModalProps {
   profile: ProfileData;
@@ -36,6 +37,9 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
       setCopiedKey(null);
     }
   };
+
+  const emailSafe = safeEmail(profile.email);
+  const linkedinHref = safeHref(profile.linkedin);
 
   return (
     <div
@@ -76,35 +80,40 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
           {profile.ctaSubtitle}
         </p>
 
-        <div className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <p className="text-[11px] text-[var(--ink-muted)]">Email</p>
-              <a
-                href={`mailto:${profile.email}`}
-                className="font-mono-tabular block truncate text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
+        <div
+          data-allow-copy="true"
+          className="allow-select mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]"
+        >
+          {emailSafe && (
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <p className="text-[11px] text-[var(--ink-muted)]">Email</p>
+                <a
+                  href={`mailto:${emailSafe}`}
+                  className="font-mono-tabular block truncate text-[13px] text-[var(--ink)] hover:text-[var(--accent)]"
+                >
+                  {emailSafe}
+                </a>
+              </div>
+              <button
+                type="button"
+                onClick={() => copy('email', emailSafe)}
+                className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border)] px-3 py-1.5 text-[12px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
-                {profile.email}
-              </a>
+                {copiedKey === 'email' ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => copy('email', profile.email)}
-              className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border)] px-3 py-1.5 text-[12px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              {copiedKey === 'email' ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-          </div>
+          )}
 
           {[...profile.phones]
             .sort((a, b) => {
@@ -118,6 +127,7 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
               const cleanRegion = phone.region
                 .replace(/\s*[—–-]\s*primary$/i, '')
                 .trim();
+              const telHref = safeTel(phone.number);
               return (
                 <div
                   key={phone.number}
@@ -134,14 +144,24 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
                         </span>
                       )}
                     </p>
-                    <a
-                      href={`tel:${phone.number.replace(/\s+/g, '')}`}
-                      className={`font-mono-tabular text-[13px] hover:text-[var(--accent)] ${
-                        isPrimary ? 'font-semibold text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
-                      }`}
-                    >
-                      {phone.number}
-                    </a>
+                    {telHref ? (
+                      <a
+                        href={`tel:${telHref}`}
+                        className={`font-mono-tabular text-[13px] hover:text-[var(--accent)] ${
+                          isPrimary ? 'font-semibold text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
+                        }`}
+                      >
+                        {phone.number}
+                      </a>
+                    ) : (
+                      <span
+                        className={`font-mono-tabular text-[13px] ${
+                          isPrimary ? 'font-semibold text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
+                        }`}
+                      >
+                        {phone.number}
+                      </span>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -166,22 +186,26 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <a
-            href={`mailto:${profile.email}?subject=Executive%20Briefing%20Request`}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-[var(--accent)] px-5 py-2.5 text-[13px] font-medium text-[var(--accent-ink)] whitespace-nowrap transition-colors hover:bg-[var(--accent-hover)]"
-          >
-            <Mail className="h-4 w-4" aria-hidden="true" />
-            <span>Send Email</span>
-          </a>
-          <a
-            href={profile.linkedin}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-[42px] items-center gap-1 px-2 text-[13px] font-medium text-[var(--ink-secondary)] whitespace-nowrap hover:text-[var(--accent)]"
-          >
-            <span>LinkedIn</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          {emailSafe && (
+            <a
+              href={`mailto:${emailSafe}?subject=Executive%20Briefing%20Request`}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-[var(--accent)] px-5 py-2.5 text-[13px] font-medium text-[var(--accent-ink)] whitespace-nowrap transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              <span>Send Email</span>
+            </a>
+          )}
+          {linkedinHref && (
+            <a
+              href={linkedinHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[42px] items-center gap-1 px-2 text-[13px] font-medium text-[var(--ink-secondary)] whitespace-nowrap hover:text-[var(--accent)]"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
     </div>

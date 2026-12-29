@@ -616,6 +616,29 @@
   }
 }
 
+.content-protected {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.content-protected img,
+.content-protected svg {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.content-protected input,
+.content-protected textarea,
+.content-protected select,
+.content-protected [contenteditable="true"],
+.content-protected [data-allow-copy="true"],
+.content-protected .allow-select {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 @media print {
   header,
   .no-print {
@@ -632,5 +655,17 @@
     break-inside: avoid;
     padding-top: 20px !important;
     padding-bottom: 20px !important;
+  }
+
+  body::after {
+    content: "© Srinivas Arun Komandoor · sak-stack.github.io";
+    display: block;
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #d4d4d8;
+    font-size: 9px;
+    color: #71717a;
+    letter-spacing: 0.06em;
+    text-align: center;
   }
 }

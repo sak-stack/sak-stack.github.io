@@ -238,24 +238,61 @@ export function OwnerEditorDrawer({
     const file = e.target.files?.[0];
     if (!file) return;
     setImportError(null);
+    if (file.size > 2 * 1024 * 1024) {
+      setImportError('File is too large (maximum 2 MB allowed).');
+      e.target.value = '';
+      return;
+    }
+    if (
+      !file.name.toLowerCase().endsWith('.json') &&
+      file.type &&
+      file.type !== 'application/json'
+    ) {
+      setImportError('Please select a valid .json file.');
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as ExecutiveContent;
-        if (!parsed?.profile || !Array.isArray(parsed.career) || !Array.isArray(parsed.mandates)) {
+        const parsed = JSON.parse(String(reader.result), (key, value) => {
+          if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+            return undefined;
+          }
+          return value;
+        }) as ExecutiveContent;
+        if (
+          !parsed ||
+          typeof parsed !== 'object' ||
+          !parsed.profile ||
+          typeof parsed.profile !== 'object' ||
+          !Array.isArray(parsed.career) ||
+          !Array.isArray(parsed.mandates) ||
+          !Array.isArray(parsed.profile.industries) ||
+          !Array.isArray(parsed.profile.languages) ||
+          !Array.isArray(parsed.profile.phones)
+        ) {
           throw new Error('Invalid schema');
         }
         onChange(parsed);
-        setIndustriesDraft(parsed.profile.industries.join(', '));
-        setLanguagesDraft(parsed.profile.languages.join(', '));
+        setIndustriesDraft(parsed.profile.industries.map(String).join(', '));
+        setLanguagesDraft(parsed.profile.languages.map(String).join(', '));
         setLensFocusDrafts(
-          Object.fromEntries((parsed.mandateLenses ?? []).map((l) => [l.id, l.focus.join('\n')]))
+          Object.fromEntries(
+            (Array.isArray(parsed.mandateLenses) ? parsed.mandateLenses : []).map((l) => [
+              l.id,
+              Array.isArray(l.focus) ? l.focus.join('\n') : '',
+            ])
+          )
         );
         setUseCasePointsDrafts(
           Object.fromEntries(
-            (parsed.useCases ?? DEFAULT_CONTENT.useCases ?? []).map((u) => [
+            (Array.isArray(parsed.useCases) && parsed.useCases.length > 0
+              ? parsed.useCases
+              : (DEFAULT_CONTENT.useCases ?? [])
+            ).map((u) => [
               u.id,
-              u.executionPoints.join('\n'),
+              Array.isArray(u.executionPoints) ? u.executionPoints.join('\n') : '',
             ])
           )
         );

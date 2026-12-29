@@ -15,6 +15,7 @@ import { AdvisoryModal } from './components/AdvisoryModal';
 import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
 import { SketchTourGuide } from './components/SketchTourGuide';
 import { LiveCasesView } from './components/LiveCasesView';
+import { ContentProtection } from './components/ContentProtection';
 
 const THEME_STORAGE_KEY = 'sak-monograph-theme';
 const MOTION_STORAGE_KEY = 'sak-monograph-motion';
@@ -188,7 +189,12 @@ export default function App() {
   }, []);
 
   return (
-    <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+    <div
+      id="top"
+      className={`relative min-h-screen bg-[var(--bg)] text-[var(--ink)] ${
+        ownerMode ? '' : 'content-protected'
+      }`}
+    >
       <Header
         brandName={profile.name}
         motionEnabled={motionEnabled}
@@ -260,6 +266,8 @@ export default function App() {
         enabled={motionEnabled}
         ownerMode={ownerMode}
       />
+
+      <ContentProtection ownerMode={ownerMode} ownerName={profile.name} />
 
       {/* Hidden Owner-Only Drawer Edit Mode (in-memory only) */}
       {ownerMode && (

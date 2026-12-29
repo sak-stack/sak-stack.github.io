@@ -23,8 +23,9 @@ const ALLOWED_TAGS = new Set([
 export function safeHref(raw?: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (trimmed.startsWith('/')) return trimmed;
+  if (!trimmed || /[\u0000-\u001f\u007f]/.test(trimmed)) return null;
+  // Allow single-slash same-origin paths, block protocol-relative URLs (//evil.com)
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) return trimmed;
   if (/^www\./i.test(trimmed)) return `https://${trimmed}`;
   try {
@@ -36,6 +37,22 @@ export function safeHref(raw?: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+export function safeEmail(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(trimmed) ? trimmed : null;
+}
+
+export function safeTel(raw?: string | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().replace(/[^\d+]/g, '');
+  if (!cleaned) return null;
+  const normalized = cleaned.startsWith('+')
+    ? `+${cleaned.slice(1).replace(/\+/g, '')}`
+    : cleaned.replace(/\+/g, '');
+  return normalized.replace(/\D/g, '').length >= 6 ? normalized : null;
 }
 
 const BLOCK_TAGS = new Set(['p', 'div', 'ul', 'ol', 'li', 'blockquote']);
@@ -175,7 +192,11 @@ function sanitizeNode(node: Node, outDoc: Document): Node | null {
 export function sanitizeRichHtml(input: string): string {
   if (!input.trim()) return '';
   if (typeof window === 'undefined' || typeof DOMParser === 'undefined') {
-    return input.trim();
+    return input
+      .trim()
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   }
   const parser = new DOMParser();
   const parsed = parser.parseFromString(input, 'text/html');

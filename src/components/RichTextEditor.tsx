@@ -165,7 +165,15 @@ export function RichTextEditor({
     // Wrap top-level styles only when non-default wrap or line-height is explicitly set
     const containerStyles: string[] = [];
     if (!nextWrap) containerStyles.push('white-space: pre');
-    if (nextLineHeight !== '1.65') containerStyles.push(`line-height: ${nextLineHeight}`);
+    const numericLineHeight = Number.parseFloat(nextLineHeight);
+    if (
+      nextLineHeight !== '1.65' &&
+      Number.isFinite(numericLineHeight) &&
+      numericLineHeight >= 1 &&
+      numericLineHeight <= 3
+    ) {
+      containerStyles.push(`line-height: ${numericLineHeight}`);
+    }
 
     // Avoid nesting redundant outer wrapper if inner already is a single styled div
     const temp = document.createElement('div');
@@ -277,7 +285,12 @@ export function RichTextEditor({
           child.style.textAlign = target;
         }
       } else if (el.textContent?.trim()) {
-        el.innerHTML = `<p style="text-align: ${target}">${el.innerHTML}</p>`;
+        const wrapper = document.createElement('p');
+        wrapper.style.textAlign = target;
+        while (el.firstChild) {
+          wrapper.appendChild(el.firstChild);
+        }
+        el.appendChild(wrapper);
       }
     }
 

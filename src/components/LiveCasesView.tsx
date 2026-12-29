@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, LayoutList, Columns2, Printer } from 'lucide-react';
 import { DEFAULT_CONTENT, type ExecutiveContent } from '../data/portfolioData';
 import { getLinkedInRecommendationsUrl } from '../lib/linkedinCsv';
-import { RichTextView, safeHref } from '../lib/richText';
+import { RichTextView, safeHref, safeTel } from '../lib/richText';
 import { MetricStickVignette } from './MetricStickVignette';
 import { GlobalFootprintMap } from './GlobalFootprintMap';
 import { HeroSketchSpot, SignatureStroke } from './SketchMotion';
@@ -85,6 +85,9 @@ export function LiveCasesView({
   );
 
   const verifiedListHref = safeHref(getLinkedInRecommendationsUrl(profile.linkedin));
+  const linkedinHref = safeHref(profile.linkedin);
+  const githubHref = safeHref(profile.github);
+  const customAvatarHref = safeHref(profile.avatarUrl);
 
   const handleSelectCase = (id: string) => {
     setSelectedId(id);
@@ -136,15 +139,16 @@ export function LiveCasesView({
                 <div className="aspect-square w-full overflow-hidden">
                   {(() => {
                     const useCustomAvatar =
-                      Boolean(profile.avatarUrl) &&
+                      Boolean(customAvatarHref) &&
                       profile.avatarUrl !== DEFAULT_GITHUB_AVATAR_URL &&
                       !avatarFailed;
-                    if (useCustomAvatar) {
+                    if (useCustomAvatar && customAvatarHref) {
                       return (
                         <img
-                          src={profile.avatarUrl}
+                          src={customAvatarHref}
                           alt={profile.name}
                           referrerPolicy="no-referrer"
+                          draggable={false}
                           onError={onAvatarError}
                           className="h-full w-full object-cover object-center grayscale-[18%] contrast-[1.03]"
                         />
@@ -155,6 +159,7 @@ export function LiveCasesView({
                         src={dark ? portraitGraphiteCutout : portraitGraphiteTransparent}
                         alt={profile.name}
                         referrerPolicy="no-referrer"
+                        draggable={false}
                         className="h-full w-full object-cover object-center"
                       />
                     );
@@ -564,33 +569,52 @@ export function LiveCasesView({
               const primaryRegion = primaryPhone.region
                 .replace(/\s*[—–-]\s*primary$/i, '')
                 .trim();
+              const primaryTel = safeTel(primaryPhone.number);
               return (
-                <div className="flex flex-col justify-between gap-2 border-l-2 border-[var(--accent)] pl-3.5 text-[12.5px] sm:flex-row sm:items-center">
+                <div
+                  data-allow-copy="true"
+                  className="allow-select flex flex-col justify-between gap-2 border-l-2 border-[var(--accent)] pl-3.5 text-[12.5px] sm:flex-row sm:items-center"
+                >
                   <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                     <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
                       Primary Contact
                     </span>
                     <span className="text-[var(--ink-muted)]">{primaryRegion}</span>
-                    <a
-                      href={`tel:${primaryPhone.number.replace(/\s+/g, '')}`}
-                      className="font-mono-tabular font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
-                    >
-                      {primaryPhone.number}
-                    </a>
+                    {primaryTel ? (
+                      <a
+                        href={`tel:${primaryTel}`}
+                        className="font-mono-tabular font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                      >
+                        {primaryPhone.number}
+                      </a>
+                    ) : (
+                      <span className="font-mono-tabular font-semibold text-[var(--ink)]">
+                        {primaryPhone.number}
+                      </span>
+                    )}
                   </div>
                   {secondaryPhones.length > 0 && (
                     <div className="flex flex-wrap items-baseline gap-x-2 text-[11.5px] text-[var(--ink-muted)]">
-                      {secondaryPhones.map((p) => (
-                        <span key={p.number} className="inline-flex items-baseline gap-1.5">
-                          <span>{p.region.replace(/\s*[—–-]\s*primary$/i, '').trim()}:</span>
-                          <a
-                            href={`tel:${p.number.replace(/\s+/g, '')}`}
-                            className="font-mono-tabular text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                          >
-                            {p.number}
-                          </a>
-                        </span>
-                      ))}
+                      {secondaryPhones.map((p) => {
+                        const secTel = safeTel(p.number);
+                        return (
+                          <span key={p.number} className="inline-flex items-baseline gap-1.5">
+                            <span>{p.region.replace(/\s*[—–-]\s*primary$/i, '').trim()}:</span>
+                            {secTel ? (
+                              <a
+                                href={`tel:${secTel}`}
+                                className="font-mono-tabular text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+                              >
+                                {p.number}
+                              </a>
+                            ) : (
+                              <span className="font-mono-tabular text-[var(--ink-secondary)]">
+                                {p.number}
+                              </span>
+                            )}
+                          </span>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -614,24 +638,28 @@ export function LiveCasesView({
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Print</span>
                 </button>
-                <a
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                >
-                  <span>LinkedIn</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a
-                  href={profile.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                >
-                  <span>GitHub</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                {linkedinHref && (
+                  <a
+                    href={linkedinHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+                  >
+                    <span>LinkedIn</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+                {githubHref && (
+                  <a
+                    href={githubHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -649,7 +677,7 @@ export function LiveCasesView({
           <a
             href={verifiedListHref}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
           >
             <span>Read recommendations on LinkedIn</span>

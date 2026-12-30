@@ -290,6 +290,40 @@
   100% { transform: translate3d(calc(100vw + 44px), 0, 0); }
 }
 
+@keyframes sketch-sand-trail {
+  0% { transform: scaleX(0); opacity: 0.72; }
+  88% { transform: scaleX(1); opacity: 0.65; }
+  97% { transform: scaleX(1); opacity: 0.14; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes sketch-sand-toss {
+  0%, 100% { transform: rotate(-18deg); }
+  45% { transform: rotate(22deg); }
+  65% { transform: rotate(6deg); }
+}
+
+@keyframes sketch-sand-grain-arc-a {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0; }
+  14% { opacity: 0.95; }
+  55% { transform: translate3d(-9px, -6px, 0) scale(0.85); opacity: 0.8; }
+  100% { transform: translate3d(-19px, 14px, 0) scale(0.45); opacity: 0; }
+}
+
+@keyframes sketch-sand-grain-arc-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+  18% { opacity: 0.9; }
+  60% { transform: translate3d(-13px, -3px, 0) scale(0.75); opacity: 0.72; }
+  100% { transform: translate3d(-26px, 15px, 0) scale(0.4); opacity: 0; }
+}
+
+@keyframes sketch-sand-grain-arc-c {
+  0% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0; }
+  20% { opacity: 0.85; }
+  52% { transform: translate3d(-6px, -8px, 0) scale(0.7); opacity: 0.65; }
+  100% { transform: translate3d(-15px, 13px, 0) scale(0.35); opacity: 0; }
+}
+
 @keyframes sketch-drift {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
   50% { transform: translate3d(10px, -12px, 0) rotate(2deg); }
@@ -364,6 +398,41 @@
 
 .sketch-walk-across {
   animation: sketch-walk-across 26s linear infinite;
+}
+
+.sketch-sand-trail {
+  transform-origin: left center;
+  animation: sketch-sand-trail 26s linear infinite;
+}
+
+.sketch-sand-toss {
+  transform-box: fill-box;
+  transform-origin: 100% 25%;
+  animation: sketch-sand-toss 0.9s ease-in-out infinite;
+}
+
+.sketch-sand-grain-1 {
+  animation: sketch-sand-grain-arc-a 0.95s ease-out infinite;
+}
+
+.sketch-sand-grain-2 {
+  animation: sketch-sand-grain-arc-b 1.05s ease-out 0.16s infinite;
+}
+
+.sketch-sand-grain-3 {
+  animation: sketch-sand-grain-arc-c 0.88s ease-out 0.34s infinite;
+}
+
+.sketch-sand-grain-4 {
+  animation: sketch-sand-grain-arc-a 1.12s ease-out 0.52s infinite;
+}
+
+.sketch-sand-grain-5 {
+  animation: sketch-sand-grain-arc-b 0.92s ease-out 0.68s infinite;
+}
+
+.sketch-sand-grain-6 {
+  animation: sketch-sand-grain-arc-c 1.02s ease-out 0.8s infinite;
 }
 
 .sketch-drift-slow {

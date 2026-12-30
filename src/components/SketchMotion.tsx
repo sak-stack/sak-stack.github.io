@@ -97,16 +97,29 @@ export function HeaderScrollWalker({
   if (!enabled) return null;
 
   const walkingFigure = (
-    <svg viewBox="0 0 36 38" fill="none" className="sketch-stride-bob h-7 w-6 text-[var(--ink)]">
+    <svg viewBox="-18 0 64 38" fill="none" className="sketch-stride-bob h-7 w-11 overflow-visible text-[var(--ink)]">
       {/* Clean round stick-line head (no crown) */}
       <circle cx="18" cy="10" r="5" stroke="currentColor" strokeWidth="1.5" fill="var(--bg)" />
       <circle cx="19.8" cy="9.5" r="0.85" fill="currentColor" />
       <path d="M18.2 12.2 Q20.4 13.4 21.8 11.9" stroke="currentColor" strokeWidth="1.1" {...STROKE_BASE} />
       {/* Simple stick torso */}
       <path d="M18 15 V26" stroke="currentColor" strokeWidth="1.55" {...STROKE_BASE} />
-      {/* Swinging stick arms */}
-      <path d="M18 18.5 L24 22" stroke="currentColor" strokeWidth="1.45" className="sketch-arm-front" {...STROKE_BASE} />
-      <path d="M18 18.5 L12 22.5" stroke="currentColor" strokeWidth="1.45" className="sketch-arm-back" {...STROKE_BASE} />
+      {/* Back swinging arm holding small bronze sand pouch */}
+      <g className="sketch-arm-back">
+        <path d="M18 18.5 L12 22.5" stroke="currentColor" strokeWidth="1.45" {...STROKE_BASE} />
+        <path d="M10.5 22 C10.2 24.4 12.4 25.2 13.6 24 C14 22.6 12.2 21.4 10.5 22 Z" stroke="var(--rule-bronze)" strokeWidth="1.1" fill="var(--rule-bronze)" fillOpacity="0.28" />
+      </g>
+      {/* Front arm tossing sparkling sand backward to draw the trail */}
+      <path d="M18 18.5 L13.5 19.5 L8.5 18" stroke="currentColor" strokeWidth="1.45" className="sketch-sand-toss" {...STROKE_BASE} />
+      {/* Arcing golden sand grains falling onto the header line */}
+      <g transform="translate(8.5, 19.5)">
+        <circle cx="0" cy="0" r="1.15" fill="var(--rule-bronze)" className="sketch-sand-grain-1" />
+        <circle cx="-1" cy="1" r="0.9" fill="var(--accent)" className="sketch-sand-grain-2" />
+        <circle cx="0.5" cy="-0.5" r="0.8" fill="var(--rule-bronze)" className="sketch-sand-grain-3" />
+        <circle cx="-0.8" cy="0.6" r="1" fill="var(--accent)" className="sketch-sand-grain-4" />
+        <circle cx="0.2" cy="1.1" r="0.75" fill="var(--rule-bronze)" className="sketch-sand-grain-5" />
+        <circle cx="-0.4" cy="-0.2" r="0.85" fill="var(--accent)" className="sketch-sand-grain-6" />
+      </g>
       {/* Striding stick legs */}
       <path d="M18 26 L23.5 35.5" stroke="currentColor" strokeWidth="1.55" className="sketch-leg-front" {...STROKE_BASE} />
       <path d="M18 26 L12.5 35.5" stroke="currentColor" strokeWidth="1.55" className="sketch-leg-back" {...STROKE_BASE} />
@@ -121,9 +134,17 @@ export function HeaderScrollWalker({
     return (
       <div
         aria-hidden="true"
-        className="no-print pointer-events-none absolute bottom-[1px] left-0 z-10 h-8 w-full overflow-hidden opacity-75 animate-fade-in"
+        className="no-print pointer-events-none absolute bottom-[0px] left-0 z-10 h-9 w-full overflow-hidden opacity-85 animate-fade-in"
       >
-        <div className="sketch-walk-across absolute bottom-0 left-0">
+        {/* Golden sand-drawn line left behind as he walks */}
+        <div
+          className="sketch-sand-trail absolute bottom-0 left-0 h-[1.5px] w-full"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(to right, var(--rule-bronze) 0 4px, transparent 4px 7px, var(--accent) 7px 11px, transparent 11px 14px)',
+          }}
+        />
+        <div className="sketch-walk-across absolute bottom-[1px] left-0">
           {walkingFigure}
         </div>
       </div>

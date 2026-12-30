@@ -349,6 +349,7 @@ export function SeasonalAudio({
   const ctxRef = useRef<AudioContext | null>(null);
   const graphRef = useRef<AudioGraph | null>(null);
   const activeSeasonRef = useRef<SeasonId | null>(null);
+  const pendingCleanupRef = useRef<Array<{ timer: number; graph: AudioGraph }>>([]);
 
   const detectedSeason = detectCurrentSeason();
   const activeSeason: SeasonId =
@@ -423,7 +424,13 @@ export function SeasonalAudio({
         const now = ctx.currentTime;
         prevGraph.masterGain.gain.cancelScheduledValues(now);
         prevGraph.masterGain.gain.setTargetAtTime(0, now, 0.25);
-        window.setTimeout(() => prevGraph.cleanupNodes(), 1200);
+        const timer = window.setTimeout(() => {
+          prevGraph.cleanupNodes();
+          pendingCleanupRef.current = pendingCleanupRef.current.filter(
+            (entry) => entry.timer !== timer
+          );
+        }, 1200);
+        pendingCleanupRef.current.push({ timer, graph: prevGraph });
       }
       graphRef.current = buildSeasonGraph(ctx, profile);
       activeSeasonRef.current = activeSeason;
@@ -438,6 +445,11 @@ export function SeasonalAudio({
   // Dispose audio resources on unmount
   useEffect(() => {
     return () => {
+      pendingCleanupRef.current.forEach(({ timer, graph }) => {
+        window.clearTimeout(timer);
+        graph.cleanupNodes();
+      });
+      pendingCleanupRef.current = [];
       graphRef.current?.cleanupNodes();
       graphRef.current = null;
       if (ctxRef.current) {

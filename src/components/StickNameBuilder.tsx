@@ -243,6 +243,24 @@ export function StickNameBuilder({ name, enabled, onCompleteChange }: StickNameB
   }, [placedCount, phase, chars.length]);
 
   if (!enabled || phase === 'done') {
+    const lead = name.slice(0, 5);
+    const rest = name.slice(5);
+    const ooIdx = enabled ? rest.toLowerCase().indexOf('oo') : -1;
+
+    const renderEyeChar = (ch: string, key: string) => (
+      <span key={key} className="relative inline-block">
+        <span className="komandoor-eye-ball">{ch}</span>
+        <span
+          aria-hidden="true"
+          className="no-print komandoor-eye-pupil pointer-events-none absolute left-1/2 top-[59%] -ml-[0.068em] -mt-[0.068em] h-[0.136em] w-[0.136em] rounded-full bg-[var(--rule-bronze)]"
+        />
+        <span
+          aria-hidden="true"
+          className="no-print komandoor-eye-lid pointer-events-none absolute left-[0.04em] right-[0.04em] top-[38%] h-[0.40em] rounded-full border-b-[1.5px] border-[var(--ink)] bg-[var(--bg)]"
+        />
+      </span>
+    );
+
     return (
       <span className="group/brand relative inline-flex items-center gap-2">
         <a
@@ -250,9 +268,33 @@ export function StickNameBuilder({ name, enabled, onCompleteChange }: StickNameB
           className="font-display text-[1.45rem] sm:text-[1.85rem] md:text-[2.2rem] font-medium leading-none tracking-[-0.01em] text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--accent)]"
         >
           <span className="font-bold text-[var(--accent)] underline decoration-[var(--rule-bronze)] decoration-[1.5px] underline-offset-[5px]">
-            {name.slice(0, 5)}
+            {lead}
           </span>
-          {name.slice(5)}
+          {ooIdx >= 0 ? (
+            <>
+              {rest.slice(0, ooIdx)}
+              <span className="relative inline-block">
+                {renderEyeChar(rest[ooIdx], 'oo-left')}
+                {renderEyeChar(rest[ooIdx + 1], 'oo-right')}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 36 12"
+                  fill="none"
+                  className="no-print pointer-events-none absolute left-[10%] right-[10%] bottom-[-0.09em] h-[0.22em] w-[80%] text-[var(--rule-bronze)]"
+                >
+                  <path
+                    d="M4 3 Q18 11.5 32 3"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+              {rest.slice(ooIdx + 2)}
+            </>
+          ) : (
+            rest
+          )}
         </a>
         {enabled && (
           <button

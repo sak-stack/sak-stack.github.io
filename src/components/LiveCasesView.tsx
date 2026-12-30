@@ -6,6 +6,7 @@ import { RichTextView, safeHref, safeTel } from '../lib/richText';
 import { MetricStickVignette } from './MetricStickVignette';
 import { GlobalFootprintMap } from './GlobalFootprintMap';
 import { HeroSketchSpot, SignatureStroke } from './SketchMotion';
+import { LivePortrait } from './LivePortrait';
 import type { ExternalCaseCommand } from './VoiceNavigator';
 import portraitGraphiteCutout from '../assets/images/portrait_graphite_cutout.png';
 import portraitGraphiteTransparent from '../assets/images/portrait_graphite_transparent.png';
@@ -392,12 +393,11 @@ export function LiveCasesView({
                       );
                     }
                     return (
-                      <img
+                      <LivePortrait
                         src={dark ? portraitGraphiteCutout : portraitGraphiteTransparent}
                         alt={profile.name}
-                        referrerPolicy="no-referrer"
-                        draggable={false}
-                        className="h-full w-full object-cover object-center"
+                        dark={dark}
+                        motionEnabled={motionEnabled}
                       />
                     );
                   })()}

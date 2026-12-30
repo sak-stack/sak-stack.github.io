@@ -435,6 +435,47 @@
   animation: sketch-sand-grain-arc-c 1.02s ease-out 0.8s infinite;
 }
 
+@keyframes komandoor-eye-pupil {
+  0%, 14% { transform: translate3d(0, 0, 0); }
+  20%, 34% { transform: translate3d(-0.075em, 0, 0); }
+  42%, 56% { transform: translate3d(0.075em, 0, 0); }
+  62%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes komandoor-eye-lid {
+  0%, 71%, 80%, 100% { transform: scaleY(0); opacity: 0; }
+  74.5%, 76.5% { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes komandoor-eye-ball {
+  0%, 71%, 80%, 100% { transform: scaleY(1); }
+  74.5%, 76.5% { transform: scaleY(0.18); }
+}
+
+.komandoor-eye-ball {
+  display: inline-block;
+  transform-origin: 50% 59%;
+  animation: komandoor-eye-ball 6.4s ease-in-out infinite;
+}
+
+.komandoor-eye-pupil {
+  animation: komandoor-eye-pupil 6.4s ease-in-out infinite;
+}
+
+.komandoor-eye-lid {
+  transform-origin: center center;
+  animation: komandoor-eye-lid 6.4s ease-in-out infinite;
+}
+
+@keyframes portrait-eye-lid {
+  0%, 84%, 93%, 100% { transform: translateY(-105%); }
+  88%, 89.5% { transform: translateY(0%); }
+}
+
+.portrait-eye-lid {
+  animation: portrait-eye-lid 5.6s ease-in-out infinite;
+}
+
 .sketch-drift-slow {
   animation: sketch-drift 9s ease-in-out infinite;
 }

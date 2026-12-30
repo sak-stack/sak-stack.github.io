@@ -98,6 +98,11 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
         if (normalizedLoc === 'poland & india' || normalizedLoc === 'eur | asia | us | me') {
           parsed.profile.location = 'Asia, Europe, Middle East, US';
         }
+        const legacyCtaSubtitle =
+          'Available for executive advisory, consult-to-operate transformation leadership, global portfolio governance, and strategic solution shaping across Europe, India, and international markets.';
+        if ((parsed.profile.ctaSubtitle ?? '').trim() === legacyCtaSubtitle) {
+          parsed.profile.ctaSubtitle = DEFAULT_CONTENT.profile.ctaSubtitle;
+        }
         return { data: parsed, hasDraft: true };
       }
     }

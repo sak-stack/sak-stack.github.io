@@ -57,7 +57,7 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
               id="briefing-dialog-title"
               className="mt-1 font-display text-[2rem] font-medium leading-tight text-[var(--ink)]"
             >
-              Schedule a Briefing
+              Get in Touch!
             </h2>
           </div>
           <button

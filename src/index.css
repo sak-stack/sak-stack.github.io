@@ -22,7 +22,7 @@
   --border-strong: #c6c2b8;
   --ink: #141923;
   --ink-secondary: #374151;
-  --ink-muted: #5c6676;
+  --ink-muted: #505968;
   --accent: #162c5b;
   --accent-hover: #0e1f42;
   --accent-ink: #ffffff;
@@ -40,7 +40,7 @@
   --border-strong: rgba(210, 180, 122, 0.36);
   --ink: #f3f4f6;
   --ink-secondary: #cbd2de;
-  --ink-muted: #8e99ad;
+  --ink-muted: #9aa5b8;
   --accent: #d2b47a;
   --accent-hover: #e2c896;
   --accent-ink: #0c111b;
@@ -78,6 +78,28 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 2px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 600;
+    transform: translateY(-140%);
+    transition: transform 150ms ease;
+  }
+
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 }
 

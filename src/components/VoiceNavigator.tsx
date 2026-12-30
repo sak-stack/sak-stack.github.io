@@ -585,6 +585,9 @@ export function VoiceNavigator({
       aria-label="Voice navigation"
       className="no-print animate-fade-in fixed bottom-5 left-5 right-5 z-40 max-w-[360px] border border-[var(--border-strong)] bg-[var(--surface)]/95 p-3.5 text-[var(--ink)] shadow-lg backdrop-blur-xs sm:right-auto"
     >
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {errorMsg || status}
+      </div>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <span
@@ -601,7 +604,7 @@ export function VoiceNavigator({
             )}
           </span>
           <div className="min-w-0">
-            <p className="font-mono-tabular text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+            <p className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
               {listening ? 'Voice Control Active' : tourActive ? 'Guided Walkthrough' : 'Voice Navigation'}
             </p>
             {errorMsg ? (
@@ -641,7 +644,7 @@ export function VoiceNavigator({
 
       {tourActive && currentTourItem && (
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2.5">
-          <span className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)]">
+          <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
             {currentTourItem.index} / {String(useCases.length).padStart(2, '0')} {tourPaused ? '· Paused' : ''}
           </span>
           <div className="flex items-center gap-1">

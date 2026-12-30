@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { Printer, X } from 'lucide-react';
 import { DEFAULT_CONTENT, type ExecutiveContent } from '../data/portfolioData';
 import { RichTextView } from '../lib/richText';
+import { useDialogFocus } from '../lib/useDialogFocus';
 import portraitGraphiteTransparent from '../assets/images/portrait_graphite_transparent.png';
 
 interface ExecutivePrintSheetProps {
@@ -385,25 +386,16 @@ export function ExecutivePrintPreviewModal({
   content,
   onClose,
 }: ExecutivePrintPreviewModalProps) {
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(open, dialogRef, onClose);
 
   if (!open) return null;
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex flex-col bg-black/75 backdrop-blur-[2px]"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="no-print fixed inset-0 z-50 flex flex-col bg-black/75 backdrop-blur-[2px] focus:outline-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="print-preview-title"

@@ -229,6 +229,10 @@ export default function App() {
           ownerMode ? '' : 'content-protected'
         }`}
       >
+        <a href="#main-content" className="skip-link no-print">
+          Skip to main content
+        </a>
+
         <Header
           brandName={profile.name}
           motionEnabled={motionEnabled}

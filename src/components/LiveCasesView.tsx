@@ -189,7 +189,7 @@ export function LiveCasesView({
 
         <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
               Business Challenge
             </p>
             <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--ink-secondary)]">
@@ -197,7 +197,7 @@ export function LiveCasesView({
             </p>
           </div>
           <div className="md:col-span-7 md:border-l md:border-[var(--border)] md:pl-5">
-            <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
               Realized Program
             </p>
             <h3 className="mt-1 font-display text-[1.7rem] font-medium leading-[1.15] text-[var(--ink)]">
@@ -211,7 +211,7 @@ export function LiveCasesView({
 
         {/* Execution Scope */}
         <div className="mt-5 border-t border-[var(--border)] pt-5">
-          <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+          <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
             Executed Scope &amp; Deliverables
           </p>
           <ul className="mt-3 space-y-2 text-[13.5px] leading-[1.65] text-[var(--ink-secondary)]">
@@ -230,13 +230,13 @@ export function LiveCasesView({
         {/* Linked Mandate Pillars + Expandable Sector Clients */}
         <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[var(--border)] pt-5 md:grid-cols-2">
           <div>
-            <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
               Aligned Mandate Pillars
             </p>
             <ul className="mt-2 space-y-1.5 text-[13px] text-[var(--ink)]">
               {matchedMandates.map((m) => (
                 <li key={m.index} className="flex items-baseline gap-2">
-                  <span className="font-mono-tabular text-[10.5px] text-[var(--accent)]">
+                  <span className="font-mono-tabular text-[11px] text-[var(--accent)]">
                     {m.index}
                   </span>
                   <span>{m.title}</span>
@@ -246,7 +246,7 @@ export function LiveCasesView({
           </div>
 
           <div>
-            <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
               Applicable Sectors (click to view clients)
             </p>
             <ul className="mt-2 divide-y divide-[var(--border)]/60 border-l-[1.5px] border-[var(--rule-bronze)]/60 pl-3">
@@ -266,7 +266,7 @@ export function LiveCasesView({
                       <span className={isOpen ? 'font-medium text-[var(--accent)]' : ''}>
                         {sector}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-mono-tabular text-[10.5px] text-[var(--ink-muted)]">
+                      <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
                         <span>{list.length}</span>
                         <ChevronDown
                           className={`h-3 w-3 transition-transform duration-200 ${
@@ -324,7 +324,16 @@ export function LiveCasesView({
   };
 
   return (
-    <main className="relative z-10 mx-auto max-w-[1200px] px-6 md:px-10 animate-fade-in">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="relative z-10 mx-auto max-w-[1200px] px-6 md:px-10 animate-fade-in focus:outline-none"
+    >
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {activeCase
+          ? `Showing Use Case ${activeCase.index}: ${activeCase.programTitle} at ${activeCase.company}`
+          : ''}
+      </div>
       {/* ================================================================
           BAND 1 — Compact Executive Opening (Everything Fits Above the Fold)
           ================================================================ */}
@@ -346,13 +355,13 @@ export function LiveCasesView({
             {/* Tight horizontal dossier metadata ledger */}
             <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-4 text-[12.5px] sm:grid-cols-3">
               <div>
-                <dt className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+                <dt className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
                   Footprint
                 </dt>
                 <dd className="mt-0.5 text-[var(--ink)]">{profile.location}</dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+                <dt className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
                   Credentials
                 </dt>
                 <dd className="mt-0.5 text-[var(--ink)]">{profile.credentialLine}</dd>
@@ -488,7 +497,7 @@ export function LiveCasesView({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
             {/* Left Rail: Clickable Use Cases (inline accordion on < lg) */}
             <div className="lg:col-span-4 border-t border-[var(--border)]">
-              <p className="py-2.5 font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+              <p className="py-2.5 font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
                 Select a Use Case
               </p>
               <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
@@ -582,11 +591,21 @@ export function LiveCasesView({
                 {useCases.map((item) => (
                   <tr
                     key={item.id}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Open Use Case ${item.index}: ${item.useCaseLabel}`}
                     onClick={() => {
                       handleSelectCase(item.id, null, { forceOpen: true });
                       setStudioMode('focus');
                     }}
-                    className="cursor-pointer transition-colors hover:bg-[var(--bg-subtle)]/65"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelectCase(item.id, null, { forceOpen: true });
+                        setStudioMode('focus');
+                      }
+                    }}
+                    className="cursor-pointer transition-colors hover:bg-[var(--bg-subtle)]/65 focus-visible:bg-[var(--bg-subtle)]/65"
                   >
                     <td className="py-3.5 pr-4 font-mono-tabular text-[11px] text-[var(--accent)]">
                       {item.index}
@@ -635,7 +654,7 @@ export function LiveCasesView({
             </div>
 
             <div>
-              <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+              <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
                 Featured Certifications ({content.certifications.length} total)
               </p>
               <ul className="mt-2 space-y-1 text-[13px] text-[var(--ink-secondary)]">
@@ -649,7 +668,7 @@ export function LiveCasesView({
             </div>
 
             <div>
-              <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+              <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
                 Education
               </p>
               <ul className="mt-2 divide-y divide-[var(--border)]/60 text-[12.5px]">
@@ -686,7 +705,7 @@ export function LiveCasesView({
                   className="allow-select flex flex-col justify-between gap-2 border-l-2 border-[var(--accent)] pl-3.5 text-[12.5px] sm:flex-row sm:items-center"
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
+                    <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
                       Primary Contact
                     </span>
                     <span className="text-[var(--ink-muted)]">{primaryRegion}</span>

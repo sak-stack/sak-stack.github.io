@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Mail, X } from 'lucide-react';
 import type { ProfileData } from '../data/portfolioData';
 import { safeEmail, safeHref, safeTel } from '../lib/richText';
+import { useDialogFocus } from '../lib/useDialogFocus';
 
 interface AdvisoryModalProps {
   profile: ProfileData;
@@ -11,20 +12,9 @@ interface AdvisoryModalProps {
 
 export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
+  useDialogFocus(open, dialogRef, onClose);
 
   if (!open) return null;
 
@@ -55,7 +45,11 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
         className="animate-fade-in fixed inset-0 cursor-pointer bg-black/45 backdrop-blur-[2px]"
       />
 
-      <div className="animate-modal-rise relative z-10 w-full max-w-lg border border-[var(--border-strong)] bg-[var(--surface)] p-7 shadow-2xl sm:p-9">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-modal-rise relative z-10 w-full max-w-lg border border-[var(--border-strong)] bg-[var(--surface)] p-7 shadow-2xl sm:p-9 focus:outline-none"
+      >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
           <div>
             <p className="text-[12px] text-[var(--ink-muted)]">Direct Executive Contact</p>
@@ -139,7 +133,7 @@ export function AdvisoryModal({ profile, open, onClose }: AdvisoryModalProps) {
                     <p className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
                       <span>{cleanRegion}</span>
                       {isPrimary && (
-                        <span className="font-mono-tabular text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
+                        <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
                           Primary · Current Base
                         </span>
                       )}

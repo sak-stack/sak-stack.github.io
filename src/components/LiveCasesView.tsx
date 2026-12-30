@@ -43,7 +43,7 @@ export function LiveCasesView({
   );
 
   const [selectedId, setSelectedId] = useState<string>(() => useCases[0]?.id ?? '');
-  const [mobileOpenId, setMobileOpenId] = useState<string | null>(() => useCases[0]?.id ?? null);
+  const [mobileOpenId, setMobileOpenId] = useState<string | null>(null);
   const [studioMode, setStudioMode] = useState<'focus' | 'matrix'>('focus');
   const [expandedSector, setExpandedSector] = useState<string | null>(null);
   const [showFullRole, setShowFullRole] = useState(false);

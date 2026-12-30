@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, Mic, MicOff, X } from 'lucide-react';
+import { Menu, Mic, MicOff, Volume2, VolumeX, X } from 'lucide-react';
 import { HeaderScrollWalker } from './SketchMotion';
 import { StickNameBuilder } from './StickNameBuilder';
 
@@ -8,6 +8,9 @@ interface HeaderProps {
   motionEnabled?: boolean;
   voiceListening?: boolean;
   onToggleVoice?: () => void;
+  audioPlaying?: boolean;
+  audioSeasonLabel?: string;
+  onToggleAudio?: () => void;
 }
 
 const NAV_LINKS = [
@@ -22,6 +25,9 @@ export function Header({
   motionEnabled = true,
   voiceListening = false,
   onToggleVoice,
+  audioPlaying = false,
+  audioSeasonLabel = 'Seasonal',
+  onToggleAudio,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -82,30 +88,84 @@ export function Header({
             ))}
           </nav>
 
-          {onToggleVoice && (
+          <div className="flex items-center gap-2">
+            {onToggleAudio && (
+              <button
+                type="button"
+                onClick={onToggleAudio}
+                aria-pressed={audioPlaying}
+                aria-label={
+                  audioPlaying
+                    ? `Mute ${audioSeasonLabel} ambient sound`
+                    : `Play ${audioSeasonLabel} ambient sound`
+                }
+                title={
+                  audioPlaying
+                    ? `${audioSeasonLabel} ambient sound on — click to open controls`
+                    : `Play subtle ${audioSeasonLabel} ambient sound`
+                }
+                className={`no-print inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border transition-colors ${
+                  audioPlaying
+                    ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                }`}
+              >
+                {audioPlaying ? (
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            )}
+
+            {onToggleVoice && (
+              <button
+                type="button"
+                onClick={onToggleVoice}
+                aria-pressed={voiceListening}
+                aria-label={voiceListening ? 'Stop voice navigation' : 'Start voice navigation'}
+                title={voiceListening ? 'Listening — click to stop voice navigation' : 'Voice scroll (e.g., “walk through use cases”)'}
+                className={`no-print inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border transition-colors ${
+                  voiceListening
+                    ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                }`}
+              >
+                {voiceListening ? (
+                  <Mic className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
+                ) : (
+                  <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile sound + voice + menu triggers */}
+        <div className="flex items-center gap-2 lg:hidden shrink-0">
+          {onToggleAudio && (
             <button
               type="button"
-              onClick={onToggleVoice}
-              aria-pressed={voiceListening}
-              aria-label={voiceListening ? 'Stop voice navigation' : 'Start voice navigation'}
-              title={voiceListening ? 'Listening — click to stop voice navigation' : 'Voice scroll (e.g., “walk through use cases”)'}
-              className={`no-print inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border transition-colors ${
-                voiceListening
+              onClick={onToggleAudio}
+              aria-pressed={audioPlaying}
+              aria-label={
+                audioPlaying
+                  ? `Mute ${audioSeasonLabel} ambient sound`
+                  : `Play ${audioSeasonLabel} ambient sound`
+              }
+              className={`no-print inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-sm border transition-colors ${
+                audioPlaying
                   ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)]'
               }`}
             >
-              {voiceListening ? (
-                <Mic className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
+              {audioPlaying ? (
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
+                <VolumeX className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
           )}
-        </div>
-
-        {/* Mobile voice + menu triggers */}
-        <div className="flex items-center gap-2 lg:hidden shrink-0">
           {onToggleVoice && (
             <button
               type="button"

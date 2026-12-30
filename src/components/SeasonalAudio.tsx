@@ -350,6 +350,9 @@ export function SeasonalAudio({
   const graphRef = useRef<AudioGraph | null>(null);
   const activeSeasonRef = useRef<SeasonId | null>(null);
   const pendingCleanupRef = useRef<Array<{ timer: number; graph: AudioGraph }>>([]);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const [panelPaused, setPanelPaused] = useState(false);
+  const [activityTick, setActivityTick] = useState(0);
 
   const detectedSeason = detectCurrentSeason();
   const activeSeason: SeasonId =
@@ -459,11 +462,60 @@ export function SeasonalAudio({
     };
   }, []);
 
+  // Auto-collapse the soundscape panel after a quiet pause, or when clicking outside / pressing Escape
+  useEffect(() => {
+    if (!panelOpen) {
+      setPanelPaused(false);
+      return;
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onPanelOpenChange(false);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+      if (panelRef.current?.contains(target)) return;
+      if (target.closest('[aria-label*="ambient sound"]')) return;
+      onPanelOpenChange(false);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+
+    let timer: number | null = null;
+    if (!panelPaused) {
+      timer = window.setTimeout(() => {
+        onPanelOpenChange(false);
+      }, 3500);
+    }
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [panelOpen, panelPaused, activityTick, onPanelOpenChange]);
+
   if (!panelOpen) return null;
 
   return (
     <aside
+      ref={panelRef}
       aria-label="Seasonal ambient sound controls"
+      onMouseEnter={() => setPanelPaused(true)}
+      onMouseLeave={() => {
+        setPanelPaused(false);
+        setActivityTick((n) => n + 1);
+      }}
+      onFocusCapture={() => setPanelPaused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setPanelPaused(false);
+          setActivityTick((n) => n + 1);
+        }
+      }}
       className="no-print animate-fade-in fixed top-[72px] right-4 z-40 w-[292px] border border-[var(--border-strong)] bg-[var(--surface)]/95 p-4 text-[var(--ink)] shadow-lg backdrop-blur-xs sm:right-6 md:right-10"
     >
       <div role="status" aria-live="polite" className="sr-only">
@@ -518,7 +570,10 @@ export function SeasonalAudio({
           max={1}
           step={0.01}
           value={volume}
-          onChange={(e) => setVolume(Number(e.target.value))}
+          onChange={(e) => {
+            setVolume(Number(e.target.value));
+            setActivityTick((n) => n + 1);
+          }}
           aria-label="Ambient volume"
           className="h-1 flex-1 cursor-pointer accent-[var(--accent)]"
         />
@@ -563,6 +618,7 @@ export function SeasonalAudio({
                 onClick={() => {
                   onSeasonSelectionChange(id);
                   if (!playing) onPlayingChange(true);
+                  setActivityTick((n) => n + 1);
                 }}
                 aria-pressed={activeSeason === id}
                 className={`min-h-[30px] cursor-pointer rounded-sm border px-1.5 py-1 text-[11px] font-medium transition-colors ${

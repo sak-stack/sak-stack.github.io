@@ -112,6 +112,13 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
         if ((parsed.profile.ctaSubtitle ?? '').trim() === legacyCtaSubtitle) {
           parsed.profile.ctaSubtitle = DEFAULT_CONTENT.profile.ctaSubtitle;
         }
+        const legacyHeadlines = [
+          'bridging the gap between commercial objectives and scalable technology.',
+          'every generation inherits a system—and leaves one behind. true scale begins when our technology stops chasing the quarter and starts earning the future.',
+        ];
+        if (legacyHeadlines.includes((parsed.profile.headline ?? '').trim().toLowerCase())) {
+          parsed.profile.headline = DEFAULT_CONTENT.profile.headline;
+        }
         return { data: parsed, hasDraft: true };
       }
     }

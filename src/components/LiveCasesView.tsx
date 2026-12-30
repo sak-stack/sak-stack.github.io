@@ -345,7 +345,7 @@ export function LiveCasesView({
             <p className="font-mono-tabular text-[11.5px] tracking-wide text-[var(--accent)]">
               {profile.kicker}
             </p>
-            <h1 className="mt-3 font-display text-[clamp(2.25rem,4.1vw,3.35rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--ink)] [text-wrap:balance]">
+            <h1 className="mt-3 font-display text-[clamp(1.75rem,2.85vw,2.38rem)] font-medium leading-[1.15] tracking-[-0.015em] text-[var(--ink)] [text-wrap:balance]">
               {profile.headline}
             </h1>
             <RichTextView

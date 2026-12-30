@@ -12,11 +12,12 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,7 +28,7 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Build site
         env:
@@ -35,7 +36,9 @@ jobs:
           OWNER_PAGES_REPO: ${{ github.repository_owner }}.github.io
           VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
         run: |
-          if [ "$REPO_NAME" = "$OWNER_PAGES_REPO" ]; then
+          LOWER_REPO="$(echo "$REPO_NAME" | tr '[:upper:]' '[:lower:]')"
+          LOWER_OWNER_REPO="$(echo "$OWNER_PAGES_REPO" | tr '[:upper:]' '[:lower:]')"
+          if [ "$LOWER_REPO" = "$LOWER_OWNER_REPO" ]; then
             VITE_BASE="/" npm run build
           else
             VITE_BASE="/$REPO_NAME/" npm run build
@@ -51,6 +54,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: build
     steps:
       - name: Deploy to GitHub Pages

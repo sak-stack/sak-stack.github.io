@@ -5,8 +5,6 @@ import {
   PenLine,
   Sparkles,
   Sun,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import {
   DEFAULT_CONTENT,
@@ -26,13 +24,6 @@ import {
   VoiceNavigator,
   type ExternalCaseCommand,
 } from './components/VoiceNavigator';
-import {
-  SeasonalAudio,
-  SEASON_PROFILES,
-  detectCurrentSeason,
-  getInitialSeasonSelection,
-  type SeasonSelection,
-} from './components/SeasonalAudio';
 
 const THEME_STORAGE_KEY = 'sak-monograph-theme';
 const MOTION_STORAGE_KEY = 'sak-monograph-motion';
@@ -140,16 +131,8 @@ export default function App() {
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
   const [voicePanelOpen, setVoicePanelOpen] = useState(false);
-  const [audioPlaying, setAudioPlaying] = useState(false);
-  const [audioPanelOpen, setAudioPanelOpen] = useState(false);
-  const [seasonSelection, setSeasonSelection] = useState<SeasonSelection>(
-    getInitialSeasonSelection
-  );
   const [externalCaseCommand, setExternalCaseCommand] = useState<ExternalCaseCommand | null>(null);
   const commandSeqRef = useRef(0);
-
-  const activeSeasonLabel =
-    SEASON_PROFILES[seasonSelection === 'auto' ? detectCurrentSeason() : seasonSelection].label;
 
   const content = contentState.data;
   const profile = content.profile;
@@ -250,14 +233,6 @@ export default function App() {
     });
   }, []);
 
-  const handleToggleAudio = useCallback(() => {
-    setAudioPlaying((prev) => {
-      const next = !prev;
-      setAudioPanelOpen(next);
-      return next;
-    });
-  }, []);
-
   return (
     <>
       <div
@@ -275,9 +250,6 @@ export default function App() {
           motionEnabled={motionEnabled}
           voiceListening={voiceListening}
           onToggleVoice={handleToggleVoice}
-          audioPlaying={audioPlaying}
-          audioSeasonLabel={activeSeasonLabel}
-          onToggleAudio={handleToggleAudio}
         />
 
         <LiveCasesView
@@ -302,24 +274,7 @@ export default function App() {
           <p>
             © {new Date().getFullYear()} {profile.name} · {profile.handle}
           </p>
-          <div className="no-print flex flex-wrap items-center gap-5">
-            <button
-              type="button"
-              onClick={() => {
-                if (!audioPlaying) setAudioPlaying(true);
-                setAudioPanelOpen((prev) => !prev);
-              }}
-              aria-pressed={audioPlaying}
-              aria-label={`Toggle ${activeSeasonLabel} ambient sound`}
-              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink)]"
-            >
-              {audioPlaying ? (
-                <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-              ) : (
-                <VolumeX className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
-              )}
-              <span>{activeSeasonLabel} Sound</span>
-            </button>
+          <div className="no-print flex items-center gap-5">
             <button
               type="button"
               onClick={() => setMotionEnabled((prev) => !prev)}
@@ -379,16 +334,6 @@ export default function App() {
         onOpenPrintPreview={() => setPrintPreviewOpen(true)}
         onSetTheme={setDark}
         disabled={editorOpen}
-      />
-
-      <SeasonalAudio
-        playing={audioPlaying}
-        onPlayingChange={setAudioPlaying}
-        panelOpen={audioPanelOpen}
-        onPanelOpenChange={setAudioPanelOpen}
-        seasonSelection={seasonSelection}
-        onSeasonSelectionChange={setSeasonSelection}
-        ducked={voiceListening}
       />
 
       {/* Hidden Owner-Only Drawer Edit Mode (in-memory only) */}

@@ -43,6 +43,7 @@ export function LiveCasesView({
   );
 
   const [selectedId, setSelectedId] = useState<string>(() => useCases[0]?.id ?? '');
+  const [mobileOpenId, setMobileOpenId] = useState<string | null>(() => useCases[0]?.id ?? null);
   const [studioMode, setStudioMode] = useState<'focus' | 'matrix'>('focus');
   const [expandedSector, setExpandedSector] = useState<string | null>(null);
   const [showFullRole, setShowFullRole] = useState(false);
@@ -91,10 +92,182 @@ export function LiveCasesView({
   const githubHref = safeHref(profile.github);
   const customAvatarHref = safeHref(profile.avatarUrl);
 
-  const handleSelectCase = (id: string) => {
+  const handleSelectCase = (
+    id: string,
+    targetEl?: HTMLElement | null,
+    options?: { forceOpen?: boolean }
+  ) => {
+    const isMobile =
+      typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
+
+    if (isMobile && !options?.forceOpen && mobileOpenId === id) {
+      setMobileOpenId(null);
+      return;
+    }
+
     setSelectedId(id);
+    setMobileOpenId(id);
     setExpandedSector(null);
     setShowFullRole(false);
+    if (isMobile && targetEl) {
+      window.requestAnimationFrame(() => {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
+  const renderCaseDetail = (compact = false) => {
+    if (!activeCase) return null;
+    return (
+      <article
+        key={`${activeCase.id}-${compact ? 'mobile' : 'desktop'}`}
+        className={`animate-fade-in border border-[var(--border)] bg-[var(--surface)] ${
+          compact ? 'mt-0 border-x-0 border-t-0 px-4 py-5' : 'lg:col-span-8 p-6 md:p-7'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
+          <div className="font-mono-tabular text-[11.5px] text-[var(--accent)]">
+            Use Case {activeCase.index} · {activeCase.company} ({activeCase.period})
+          </div>
+          <div className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+            {activeCase.location}
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+              Business Challenge
+            </p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--ink-secondary)]">
+              {activeCase.useCasePrompt}
+            </p>
+          </div>
+          <div className="md:col-span-7 md:border-l md:border-[var(--border)] md:pl-5">
+            <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+              Realized Program
+            </p>
+            <h3 className="mt-1 font-display text-[1.7rem] font-medium leading-[1.15] text-[var(--ink)]">
+              {activeCase.programTitle}
+            </h3>
+            <p className="mt-1.5 text-[13px] font-medium text-[var(--rule-bronze)]">
+              {activeCase.outcomeSignal}
+            </p>
+          </div>
+        </div>
+
+        {/* Execution Scope */}
+        <div className="mt-5 border-t border-[var(--border)] pt-5">
+          <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+            Executed Scope &amp; Deliverables
+          </p>
+          <ul className="mt-3 space-y-2 text-[13.5px] leading-[1.65] text-[var(--ink-secondary)]">
+            {activeCase.executionPoints.map((pt, i) => (
+              <li key={i} className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-[9px] h-[1px] w-3 shrink-0 bg-[var(--rule-bronze)]"
+                />
+                <span>{pt}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Linked Mandate Pillars + Expandable Sector Clients */}
+        <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[var(--border)] pt-5 md:grid-cols-2">
+          <div>
+            <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+              Aligned Mandate Pillars
+            </p>
+            <ul className="mt-2 space-y-1.5 text-[13px] text-[var(--ink)]">
+              {matchedMandates.map((m) => (
+                <li key={m.index} className="flex items-baseline gap-2">
+                  <span className="font-mono-tabular text-[10.5px] text-[var(--accent)]">
+                    {m.index}
+                  </span>
+                  <span>{m.title}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
+              Applicable Sectors (click to view clients)
+            </p>
+            <ul className="mt-2 divide-y divide-[var(--border)]/60 border-l-[1.5px] border-[var(--rule-bronze)]/60 pl-3">
+              {activeCase.sectors.map((sector) => {
+                const list = clientsBySector.get(sector) ?? [];
+                const isOpen = expandedSector === sector;
+                return (
+                  <li key={sector} className="py-1.5 first:pt-0 last:pb-0">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() =>
+                        setExpandedSector((prev) => (prev === sector ? null : sector))
+                      }
+                      className="flex w-full cursor-pointer items-center justify-between gap-2 text-left text-[13px] text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                    >
+                      <span className={isOpen ? 'font-medium text-[var(--accent)]' : ''}>
+                        {sector}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono-tabular text-[10.5px] text-[var(--ink-muted)]">
+                        <span>{list.length}</span>
+                        <ChevronDown
+                          className={`h-3 w-3 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-[var(--accent)]' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </button>
+                    {isOpen && list.length > 0 && (
+                      <p className="animate-fade-in mt-1.5 border-l border-[var(--border-strong)] pl-2.5 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
+                        {list.join(' · ')}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        {/* Optional expandable verbatim career record */}
+        {linkedCareer && (
+          <div className="mt-5 border-t border-[var(--border)] pt-4">
+            <button
+              type="button"
+              aria-expanded={showFullRole}
+              onClick={() => setShowFullRole((prev) => !prev)}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--accent)] hover:underline underline-offset-4"
+            >
+              <span>
+                {showFullRole
+                  ? `Hide full ${linkedCareer.company} role record`
+                  : `Inspect full ${linkedCareer.company} role record (${linkedCareer.role})`}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  showFullRole ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            {showFullRole && (
+              <div className="animate-fade-in mt-3 space-y-3 border-l border-[var(--border-strong)] pl-4 text-[13px] leading-[1.65] text-[var(--ink-secondary)]">
+                <RichTextView value={linkedCareer.summary} />
+                {linkedCareer.highlightsRich && (
+                  <RichTextView value={linkedCareer.highlightsRich} />
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </article>
+    );
   };
 
   return (
@@ -260,202 +433,84 @@ export function LiveCasesView({
 
         {studioMode === 'focus' ? (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            {/* Left Rail: Clickable Use Cases */}
+            {/* Left Rail: Clickable Use Cases (inline accordion on < lg) */}
             <div className="lg:col-span-4 border-t border-[var(--border)]">
               <p className="py-2.5 font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
                 Select a Use Case
               </p>
               <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
                 {useCases.map((item) => {
-                  const isActive = activeCase?.id === item.id;
+                  const isDesktopActive = activeCase?.id === item.id;
+                  const isMobileOpen = mobileOpenId === item.id;
                   return (
-                    <li key={item.id}>
+                    <li key={item.id} className="scroll-mt-20">
                       <button
                         type="button"
-                        onClick={() => handleSelectCase(item.id)}
-                        className={`group flex w-full cursor-pointer items-start gap-3 border-l-2 py-3.5 pl-3.5 pr-2 text-left transition-colors ${
-                          isActive
+                        aria-expanded={isMobileOpen}
+                        onClick={(e) => handleSelectCase(item.id, e.currentTarget.parentElement)}
+                        className={`group flex w-full cursor-pointer items-start justify-between gap-3 border-l-2 py-3.5 pl-3.5 pr-2.5 text-left transition-colors ${
+                          isMobileOpen
                             ? 'border-l-[var(--accent)] bg-[var(--bg-subtle)]/75 text-[var(--ink)]'
                             : 'border-l-transparent hover:bg-[var(--bg-subtle)]/40 text-[var(--ink-secondary)]'
+                        } ${
+                          isDesktopActive
+                            ? 'lg:border-l-[var(--accent)] lg:bg-[var(--bg-subtle)]/75 lg:text-[var(--ink)]'
+                            : 'lg:border-l-transparent lg:bg-transparent lg:text-[var(--ink-secondary)] lg:hover:bg-[var(--bg-subtle)]/40'
                         }`}
                       >
-                        <span
-                          className={`font-mono-tabular mt-0.5 text-[11px] shrink-0 ${
-                            isActive ? 'text-[var(--accent)] font-medium' : 'text-[var(--ink-muted)]'
-                          }`}
-                        >
-                          {item.index}
-                        </span>
-                        <span className="min-w-0">
+                        <span className="flex min-w-0 items-start gap-3">
                           <span
-                            className={`block text-[14px] leading-snug ${
-                              isActive
-                                ? 'font-semibold text-[var(--ink)]'
-                                : 'font-medium group-hover:text-[var(--ink)]'
+                            className={`font-mono-tabular mt-0.5 text-[11px] shrink-0 ${
+                              isMobileOpen ? 'text-[var(--accent)] font-medium' : 'text-[var(--ink-muted)]'
+                            } ${
+                              isDesktopActive ? 'lg:text-[var(--accent)] lg:font-medium' : 'lg:text-[var(--ink-muted)] lg:font-normal'
                             }`}
                           >
-                            {item.useCaseLabel}
+                            {item.index}
                           </span>
-                          <span className="mt-1 block font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                            {item.company} · {item.period}
+                          <span className="min-w-0">
+                            <span
+                              className={`block text-[14px] leading-snug ${
+                                isMobileOpen
+                                  ? 'font-semibold text-[var(--ink)]'
+                                  : 'font-medium group-hover:text-[var(--ink)]'
+                              } ${
+                                isDesktopActive
+                                  ? 'lg:font-semibold lg:text-[var(--ink)]'
+                                  : 'lg:font-medium lg:text-[var(--ink-secondary)] lg:group-hover:text-[var(--ink)]'
+                              }`}
+                            >
+                              {item.useCaseLabel}
+                            </span>
+                            <span className="mt-1 block font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                              {item.company} · {item.period}
+                            </span>
                           </span>
                         </span>
+                        <ChevronDown
+                          className={`mt-1 h-4 w-4 shrink-0 transition-transform duration-200 lg:hidden ${
+                            isMobileOpen ? 'rotate-180 text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+                          }`}
+                          aria-hidden="true"
+                        />
                       </button>
+
+                      {/* Mobile/Tablet Inline Detail Panel — opens right beneath the tapped row */}
+                      {isMobileOpen && activeCase?.id === item.id && (
+                        <div className="lg:hidden">
+                          {renderCaseDetail(true)}
+                        </div>
+                      )}
                     </li>
                   );
                 })}
               </ul>
             </div>
 
-            {/* Right Stage: Live Realized Program Detail */}
-            {activeCase && (
-            <article
-              key={activeCase.id}
-              className="animate-fade-in lg:col-span-8 border border-[var(--border)] bg-[var(--surface)] p-6 md:p-7"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
-                <div className="font-mono-tabular text-[11.5px] text-[var(--accent)]">
-                  Use Case {activeCase.index} · {activeCase.company} ({activeCase.period})
-                </div>
-                <div className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                  {activeCase.location}
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-12">
-                <div className="md:col-span-5">
-                  <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
-                    Business Challenge
-                  </p>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--ink-secondary)]">
-                    {activeCase.useCasePrompt}
-                  </p>
-                </div>
-                <div className="md:col-span-7 md:border-l md:border-[var(--border)] md:pl-5">
-                  <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
-                    Realized Program
-                  </p>
-                  <h3 className="mt-1 font-display text-[1.7rem] font-medium leading-[1.15] text-[var(--ink)]">
-                    {activeCase.programTitle}
-                  </h3>
-                  <p className="mt-1.5 text-[13px] font-medium text-[var(--rule-bronze)]">
-                    {activeCase.outcomeSignal}
-                  </p>
-                </div>
-              </div>
-
-              {/* Execution Scope */}
-              <div className="mt-5 border-t border-[var(--border)] pt-5">
-                <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
-                  Executed Scope &amp; Deliverables
-                </p>
-                <ul className="mt-3 space-y-2 text-[13.5px] leading-[1.65] text-[var(--ink-secondary)]">
-                  {activeCase.executionPoints.map((pt, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="mt-[9px] h-[1px] w-3 shrink-0 bg-[var(--rule-bronze)]"
-                      />
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Linked Mandate Pillars + Expandable Sector Clients */}
-              <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[var(--border)] pt-5 md:grid-cols-2">
-                <div>
-                  <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
-                    Aligned Mandate Pillars
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-[13px] text-[var(--ink)]">
-                    {matchedMandates.map((m) => (
-                      <li key={m.index} className="flex items-baseline gap-2">
-                        <span className="font-mono-tabular text-[10.5px] text-[var(--accent)]">
-                          {m.index}
-                        </span>
-                        <span>{m.title}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <p className="font-mono-tabular text-[10.5px] text-[var(--ink-muted)] uppercase">
-                    Applicable Sectors (click to view clients)
-                  </p>
-                  <ul className="mt-2 divide-y divide-[var(--border)]/60 border-l-[1.5px] border-[var(--rule-bronze)]/60 pl-3">
-                    {activeCase.sectors.map((sector) => {
-                      const list = clientsBySector.get(sector) ?? [];
-                      const isOpen = expandedSector === sector;
-                      return (
-                        <li key={sector} className="py-1.5 first:pt-0 last:pb-0">
-                          <button
-                            type="button"
-                            aria-expanded={isOpen}
-                            onClick={() =>
-                              setExpandedSector((prev) => (prev === sector ? null : sector))
-                            }
-                            className="flex w-full cursor-pointer items-center justify-between gap-2 text-left text-[13px] text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
-                          >
-                            <span className={isOpen ? 'font-medium text-[var(--accent)]' : ''}>
-                              {sector}
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-mono-tabular text-[10.5px] text-[var(--ink-muted)]">
-                              <span>{list.length}</span>
-                              <ChevronDown
-                                className={`h-3 w-3 transition-transform duration-200 ${
-                                  isOpen ? 'rotate-180 text-[var(--accent)]' : ''
-                                }`}
-                                aria-hidden="true"
-                              />
-                            </span>
-                          </button>
-                          {isOpen && list.length > 0 && (
-                            <p className="animate-fade-in mt-1.5 border-l border-[var(--border-strong)] pl-2.5 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
-                              {list.join(' · ')}
-                            </p>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Optional expandable verbatim career record */}
-              {linkedCareer && (
-                <div className="mt-5 border-t border-[var(--border)] pt-4">
-                  <button
-                    type="button"
-                    aria-expanded={showFullRole}
-                    onClick={() => setShowFullRole((prev) => !prev)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--accent)] hover:underline underline-offset-4"
-                  >
-                    <span>
-                      {showFullRole
-                        ? `Hide full ${linkedCareer.company} role record`
-                        : `Inspect full ${linkedCareer.company} role record (${linkedCareer.role})`}
-                    </span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                        showFullRole ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {showFullRole && (
-                    <div className="animate-fade-in mt-3 space-y-3 border-l border-[var(--border-strong)] pl-4 text-[13px] leading-[1.65] text-[var(--ink-secondary)]">
-                      <RichTextView value={linkedCareer.summary} />
-                      {linkedCareer.highlightsRich && (
-                        <RichTextView value={linkedCareer.highlightsRich} />
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </article>
-            )}
+            {/* Desktop Right Stage: Live Realized Program Detail */}
+            <div className="hidden lg:col-span-8 lg:block">
+              {renderCaseDetail(false)}
+            </div>
           </div>
         ) : (
           /* All Matrix View — Scannable Side-by-Side Table */
@@ -475,7 +530,7 @@ export function LiveCasesView({
                   <tr
                     key={item.id}
                     onClick={() => {
-                      handleSelectCase(item.id);
+                      handleSelectCase(item.id, null, { forceOpen: true });
                       setStudioMode('focus');
                     }}
                     className="cursor-pointer transition-colors hover:bg-[var(--bg-subtle)]/65"

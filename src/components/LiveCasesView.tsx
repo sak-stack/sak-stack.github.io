@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, LayoutList, Columns2, Printer } from 'lucide-react';
 import { DEFAULT_CONTENT, type ExecutiveContent } from '../data/portfolioData';
 import { getLinkedInRecommendationsUrl } from '../lib/linkedinCsv';
@@ -6,6 +6,7 @@ import { RichTextView, safeHref, safeTel } from '../lib/richText';
 import { MetricStickVignette } from './MetricStickVignette';
 import { GlobalFootprintMap } from './GlobalFootprintMap';
 import { HeroSketchSpot, SignatureStroke } from './SketchMotion';
+import type { ExternalCaseCommand } from './VoiceNavigator';
 import portraitGraphiteCutout from '../assets/images/portrait_graphite_cutout.png';
 import portraitGraphiteTransparent from '../assets/images/portrait_graphite_transparent.png';
 
@@ -21,6 +22,7 @@ interface LiveCasesViewProps {
   ownerMode?: boolean;
   onEditUseCases?: () => void;
   onOpenPrintPreview?: () => void;
+  externalCaseCommand?: ExternalCaseCommand | null;
 }
 
 export function LiveCasesView({
@@ -33,6 +35,7 @@ export function LiveCasesView({
   ownerMode = false,
   onEditUseCases,
   onOpenPrintPreview,
+  externalCaseCommand = null,
 }: LiveCasesViewProps) {
   const useCases = useMemo(
     () =>
@@ -115,6 +118,56 @@ export function LiveCasesView({
       });
     }
   };
+
+  useEffect(() => {
+    if (!externalCaseCommand) return;
+    const isMobile =
+      typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
+
+    if (externalCaseCommand.action === 'matrix') {
+      setStudioMode('matrix');
+      if (externalCaseCommand.scroll) {
+        document.getElementById('use-cases')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+
+    if (externalCaseCommand.action === 'focus') {
+      setStudioMode('focus');
+      if (externalCaseCommand.scroll) {
+        document.getElementById('use-cases')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+
+    if (externalCaseCommand.action === 'collapse') {
+      setMobileOpenId(null);
+      return;
+    }
+
+    if (externalCaseCommand.action === 'select' && externalCaseCommand.caseId) {
+      const targetId = externalCaseCommand.caseId;
+      setStudioMode('focus');
+      setSelectedId(targetId);
+      setMobileOpenId(targetId);
+      setExpandedSector(null);
+      setShowFullRole(false);
+      if (externalCaseCommand.scroll) {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            if (isMobile) {
+              const row = document.getElementById(`use-case-row-${targetId}`);
+              if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+              }
+            }
+            document.getElementById('use-cases')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+    }
+  }, [externalCaseCommand]);
 
   const renderCaseDetail = (compact = false) => {
     if (!activeCase) return null;
@@ -443,7 +496,7 @@ export function LiveCasesView({
                   const isDesktopActive = activeCase?.id === item.id;
                   const isMobileOpen = mobileOpenId === item.id;
                   return (
-                    <li key={item.id} className="scroll-mt-20">
+                    <li key={item.id} id={`use-case-row-${item.id}`} className="scroll-mt-20">
                       <button
                         type="button"
                         aria-expanded={isMobileOpen}

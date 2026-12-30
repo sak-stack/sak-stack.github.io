@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
   Moon,
@@ -20,6 +20,10 @@ import {
   ExecutivePrintPreviewModal,
   ExecutivePrintSheet,
 } from './components/ExecutivePrintSheet';
+import {
+  VoiceNavigator,
+  type ExternalCaseCommand,
+} from './components/VoiceNavigator';
 
 const THEME_STORAGE_KEY = 'sak-monograph-theme';
 const MOTION_STORAGE_KEY = 'sak-monograph-motion';
@@ -113,9 +117,17 @@ export default function App() {
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voicePanelOpen, setVoicePanelOpen] = useState(false);
+  const [externalCaseCommand, setExternalCaseCommand] = useState<ExternalCaseCommand | null>(null);
+  const commandSeqRef = useRef(0);
 
   const content = contentState.data;
   const profile = content.profile;
+  const activeUseCases =
+    Array.isArray(content.useCases) && content.useCases.length > 0
+      ? content.useCases
+      : (DEFAULT_CONTENT.useCases ?? []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -193,6 +205,22 @@ export default function App() {
     setOwnerMode(false);
   }, []);
 
+  const handleVoiceCaseCommand = useCallback(
+    (command: Omit<ExternalCaseCommand, 'seq'>) => {
+      commandSeqRef.current += 1;
+      setExternalCaseCommand({ ...command, seq: commandSeqRef.current });
+    },
+    []
+  );
+
+  const handleToggleVoice = useCallback(() => {
+    setVoiceListening((prev) => {
+      const next = !prev;
+      if (next) setVoicePanelOpen(true);
+      return next;
+    });
+  }, []);
+
   return (
     <>
       <div
@@ -204,6 +232,8 @@ export default function App() {
         <Header
           brandName={profile.name}
           motionEnabled={motionEnabled}
+          voiceListening={voiceListening}
+          onToggleVoice={handleToggleVoice}
         />
 
         <LiveCasesView
@@ -219,6 +249,7 @@ export default function App() {
             setEditorOpen(true);
           }}
           onOpenPrintPreview={() => setPrintPreviewOpen(true)}
+          externalCaseCommand={externalCaseCommand}
         />
 
       {/* Quiet Footer */}
@@ -275,6 +306,19 @@ export default function App() {
       />
 
       <ContentProtection ownerMode={ownerMode} ownerName={profile.name} />
+
+      <VoiceNavigator
+        useCases={activeUseCases}
+        listening={voiceListening}
+        onListeningChange={setVoiceListening}
+        panelOpen={voicePanelOpen}
+        onPanelOpenChange={setVoicePanelOpen}
+        onCaseCommand={handleVoiceCaseCommand}
+        onOpenInquiry={() => setInquiryOpen(true)}
+        onOpenPrintPreview={() => setPrintPreviewOpen(true)}
+        onSetTheme={setDark}
+        disabled={editorOpen}
+      />
 
       {/* Hidden Owner-Only Drawer Edit Mode (in-memory only) */}
       {ownerMode && (

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Mic, MicOff, X } from 'lucide-react';
 import { HeaderScrollWalker } from './SketchMotion';
 import { StickNameBuilder } from './StickNameBuilder';
 
 interface HeaderProps {
   brandName: string;
   motionEnabled?: boolean;
+  voiceListening?: boolean;
+  onToggleVoice?: () => void;
 }
 
 const NAV_LINKS = [
@@ -15,7 +17,12 @@ const NAV_LINKS = [
   { href: '#footprint', label: 'Footprint' },
 ];
 
-export function Header({ brandName, motionEnabled = true }: HeaderProps) {
+export function Header({
+  brandName,
+  motionEnabled = true,
+  voiceListening = false,
+  onToggleVoice,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -61,21 +68,63 @@ export function Header({ brandName, motionEnabled = true }: HeaderProps) {
           onCompleteChange={setNameBuildDone}
         />
 
-        {/* Concise single-line navigation */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="relative py-1 text-[13px] font-medium text-[var(--ink-secondary)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--ink)] after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-[var(--accent)] after:transition-[width] after:duration-200 hover:after:w-full"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        {/* Concise single-line navigation + subtle voice trigger */}
+        <div className="hidden items-center gap-7 lg:flex">
+          <nav aria-label="Primary navigation" className="flex items-center gap-7">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="relative py-1 text-[13px] font-medium text-[var(--ink-secondary)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--ink)] after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-[var(--accent)] after:transition-[width] after:duration-200 hover:after:w-full"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
 
-        {/* Mobile menu trigger */}
-        <div className="flex items-center lg:hidden shrink-0">
+          {onToggleVoice && (
+            <button
+              type="button"
+              onClick={onToggleVoice}
+              aria-pressed={voiceListening}
+              aria-label={voiceListening ? 'Stop voice navigation' : 'Start voice navigation'}
+              title={voiceListening ? 'Listening — click to stop voice navigation' : 'Voice scroll (e.g., “walk through use cases”)'}
+              className={`no-print inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-sm border transition-colors ${
+                voiceListening
+                  ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+              }`}
+            >
+              {voiceListening ? (
+                <Mic className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
+              ) : (
+                <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </div>
+
+        {/* Mobile voice + menu triggers */}
+        <div className="flex items-center gap-2 lg:hidden shrink-0">
+          {onToggleVoice && (
+            <button
+              type="button"
+              onClick={onToggleVoice}
+              aria-pressed={voiceListening}
+              aria-label={voiceListening ? 'Stop voice navigation' : 'Start voice navigation'}
+              className={`no-print inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-sm border transition-colors ${
+                voiceListening
+                  ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)]'
+              }`}
+            >
+              {voiceListening ? (
+                <Mic className="h-4 w-4 animate-pulse" aria-hidden="true" />
+              ) : (
+                <MicOff className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}

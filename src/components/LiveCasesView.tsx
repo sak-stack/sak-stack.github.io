@@ -689,11 +689,60 @@ export function LiveCasesView({
       </section>
 
       {/* ================================================================
-          BAND 3 — Full-Width Global Footprint + Horizontal Credentials Ledger
+          BAND 3 — Horizontal Credentials Ledger + Full-Width Global Footprint
           ================================================================ */}
       <section id="ledger" className="scroll-mt-20 border-t border-[var(--border)] py-10 md:py-12 space-y-10">
+        {/* Full-Width 3-Column Recognition & Credentials Ledger */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <p className="font-mono-tabular text-[11.5px] text-[var(--ink-muted)]">
+              Recognition &amp; Credentials
+            </p>
+            <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)] text-[13px]">
+              {content.honors.map((h, i) => (
+                <li key={i} className="py-2.5">
+                  <div className="font-medium text-[var(--ink)]">{h.award}</div>
+                  <div className="mt-0.5 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                    {h.issuer} · {h.period}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-4">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
+              Featured Certifications ({content.certifications.length} total)
+            </p>
+            <ul className="mt-3 space-y-1.5 border-t border-[var(--border)] pt-3 text-[13px] text-[var(--ink-secondary)]">
+              {featuredCerts.map((cert, i) => (
+                <li key={i} className="flex items-baseline gap-2">
+                  <span aria-hidden="true" className="h-[1px] w-2.5 shrink-0 bg-[var(--rule-bronze)]" />
+                  <span>{cert.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
+              Education
+            </p>
+            <ul className="mt-3 divide-y divide-[var(--border)]/60 border-t border-[var(--border)] text-[12.5px]">
+              {content.education.map((edu, i) => (
+                <li key={i} className="flex items-baseline justify-between gap-3 py-2">
+                  <span className="text-[var(--ink)]">{edu.degree}</span>
+                  <span className="font-mono-tabular text-[11px] shrink-0 text-[var(--ink-muted)]">
+                    {edu.year}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
         {/* Full-Width: Collapsible Industry Exposure + Global Footprint Map + Primary Poland Contact + Direct Actions */}
-        <div id="footprint" className="scroll-mt-20 space-y-5">
+        <div id="footprint" className="scroll-mt-20 space-y-5 border-t border-[var(--border)] pt-10">
           <div
             id="industries"
             className="scroll-mt-20 border border-[var(--border)] bg-[var(--surface)]"
@@ -964,55 +1013,6 @@ export function LiveCasesView({
                 </a>
               )}
             </div>
-          </div>
-        </div>
-
-        {/* Full-Width 3-Column Recognition & Credentials Ledger */}
-        <div className="grid grid-cols-1 gap-8 border-t border-[var(--border)] pt-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
-            <p className="font-mono-tabular text-[11.5px] text-[var(--ink-muted)]">
-              Recognition &amp; Credentials
-            </p>
-            <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)] text-[13px]">
-              {content.honors.map((h, i) => (
-                <li key={i} className="py-2.5">
-                  <div className="font-medium text-[var(--ink)]">{h.award}</div>
-                  <div className="mt-0.5 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                    {h.issuer} · {h.period}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-4">
-            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
-              Featured Certifications ({content.certifications.length} total)
-            </p>
-            <ul className="mt-3 space-y-1.5 border-t border-[var(--border)] pt-3 text-[13px] text-[var(--ink-secondary)]">
-              {featuredCerts.map((cert, i) => (
-                <li key={i} className="flex items-baseline gap-2">
-                  <span aria-hidden="true" className="h-[1px] w-2.5 shrink-0 bg-[var(--rule-bronze)]" />
-                  <span>{cert.name}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-3">
-            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
-              Education
-            </p>
-            <ul className="mt-3 divide-y divide-[var(--border)]/60 border-t border-[var(--border)] text-[12.5px]">
-              {content.education.map((edu, i) => (
-                <li key={i} className="flex items-baseline justify-between gap-3 py-2">
-                  <span className="text-[var(--ink)]">{edu.degree}</span>
-                  <span className="font-mono-tabular text-[11px] shrink-0 text-[var(--ink-muted)]">
-                    {edu.year}
-                  </span>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </section>

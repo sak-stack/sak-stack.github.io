@@ -22,6 +22,7 @@ interface LiveCasesViewProps {
   onOpenInquiry: () => void;
   ownerMode?: boolean;
   onEditUseCases?: () => void;
+  onEditIndustries?: () => void;
   onOpenPrintPreview?: () => void;
   externalCaseCommand?: ExternalCaseCommand | null;
 }
@@ -35,6 +36,7 @@ export function LiveCasesView({
   onOpenInquiry,
   ownerMode = false,
   onEditUseCases,
+  onEditIndustries,
   onOpenPrintPreview,
   externalCaseCommand = null,
 }: LiveCasesViewProps) {
@@ -746,53 +748,64 @@ export function LiveCasesView({
               id="industries"
               className="scroll-mt-20 border border-[var(--border)] bg-[var(--surface)]"
             >
-              <button
-                type="button"
-                aria-expanded={industriesOpen}
-                aria-controls="industries-panel"
-                onClick={() => setIndustriesOpen((prev) => !prev)}
-                className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]/50"
-              >
-                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                  <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
-                    Industry Exposure &amp; Programs
-                  </span>
-                  <span className="text-[12px] text-[var(--ink-muted)]">
-                    {industriesOpen ? 'Click to collapse' : 'View sectors, counts & programs'}
-                  </span>
-                </div>
+              <div className="flex items-stretch">
+                <button
+                  type="button"
+                  aria-expanded={industriesOpen}
+                  aria-controls="industries-panel"
+                  onClick={() => setIndustriesOpen((prev) => !prev)}
+                  className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]/50"
+                >
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                    <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+                      Industry Exposure &amp; Programs
+                    </span>
+                    <span className="text-[12px] text-[var(--ink-muted)]">
+                      {industriesOpen ? 'Click to collapse' : 'View sectors, counts & programs'}
+                    </span>
+                  </div>
 
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11.5px] text-[var(--ink-secondary)]">
-                    <span>
-                      <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
-                        <RollingNumber value={industrySummary.length} enabled={motionEnabled} durationMs={950} />
-                      </strong>{' '}
-                      industries
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11.5px] text-[var(--ink-secondary)]">
+                      <span>
+                        <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
+                          <RollingNumber value={industrySummary.length} enabled={motionEnabled} durationMs={950} />
+                        </strong>{' '}
+                        industries
+                      </span>
+                      <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
+                      <span>
+                        <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
+                          <RollingNumber value={content.clients.length} enabled={motionEnabled} durationMs={1300} />
+                        </strong>{' '}
+                        clients
+                      </span>
+                      <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
+                      <span>
+                        <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
+                          <RollingNumber value={useCases.length} enabled={motionEnabled} durationMs={1050} />
+                        </strong>{' '}
+                        programs
+                      </span>
                     </span>
-                    <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
-                    <span>
-                      <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
-                        <RollingNumber value={content.clients.length} enabled={motionEnabled} durationMs={1300} />
-                      </strong>{' '}
-                      clients
-                    </span>
-                    <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
-                    <span>
-                      <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
-                        <RollingNumber value={useCases.length} enabled={motionEnabled} durationMs={1050} />
-                      </strong>{' '}
-                      programs
-                    </span>
-                  </span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                      industriesOpen ? 'rotate-180 text-[var(--accent)]' : 'text-[var(--ink-muted)]'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </div>
-              </button>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                        industriesOpen ? 'rotate-180 text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </button>
+                {ownerMode && onEditIndustries && (
+                  <button
+                    type="button"
+                    onClick={onEditIndustries}
+                    className="no-print shrink-0 cursor-pointer border-l border-[var(--border)] px-3.5 py-2 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap transition-colors hover:bg-[var(--bg-subtle)]/50"
+                  >
+                    Edit industries
+                  </button>
+                )}
+              </div>
 
               {industriesOpen && (
                 <div

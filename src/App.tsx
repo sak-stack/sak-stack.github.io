@@ -264,6 +264,10 @@ export default function App() {
             setEditorTab('usecases');
             setEditorOpen(true);
           }}
+          onEditIndustries={() => {
+            setEditorTab('clients');
+            setEditorOpen(true);
+          }}
           onOpenPrintPreview={() => setPrintPreviewOpen(true)}
           externalCaseCommand={externalCaseCommand}
         />

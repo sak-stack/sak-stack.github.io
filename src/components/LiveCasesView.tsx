@@ -689,330 +689,330 @@ export function LiveCasesView({
       </section>
 
       {/* ================================================================
-          BAND 3 — Balanced Ledger: Honors & Credentials ↔ Global Footprint
+          BAND 3 — Full-Width Global Footprint + Horizontal Credentials Ledger
           ================================================================ */}
-      <section id="ledger" className="scroll-mt-20 border-t border-[var(--border)] py-10 md:py-12">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-          {/* Left: Compact Honors, Featured Credentials & Education */}
-          <div className="lg:col-span-5 space-y-7">
-            <div>
-              <p className="font-mono-tabular text-[11.5px] text-[var(--ink-muted)]">
-                Recognition &amp; Credentials
-              </p>
-              <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)] text-[13px]">
-                {content.honors.map((h, i) => (
-                  <li key={i} className="py-2.5">
-                    <div className="font-medium text-[var(--ink)]">{h.award}</div>
-                    <div className="mt-0.5 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                      {h.issuer} · {h.period}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <section id="ledger" className="scroll-mt-20 border-t border-[var(--border)] py-10 md:py-12 space-y-10">
+        {/* Full-Width: Collapsible Industry Exposure + Global Footprint Map + Primary Poland Contact + Direct Actions */}
+        <div id="footprint" className="scroll-mt-20 space-y-5">
+          <div
+            id="industries"
+            className="scroll-mt-20 border border-[var(--border)] bg-[var(--surface)]"
+          >
+            <div className="flex items-stretch">
+              <button
+                type="button"
+                aria-expanded={industriesOpen}
+                aria-controls="industries-panel"
+                onClick={() => setIndustriesOpen((prev) => !prev)}
+                className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]/50"
+              >
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+                    Industry Exposure &amp; Programs
+                  </span>
+                  <span className="text-[12px] text-[var(--ink-muted)]">
+                    {industriesOpen ? 'Click to collapse' : 'View sectors, counts & programs'}
+                  </span>
+                </div>
 
-            <div>
-              <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
-                Featured Certifications ({content.certifications.length} total)
-              </p>
-              <ul className="mt-2 space-y-1 text-[13px] text-[var(--ink-secondary)]">
-                {featuredCerts.map((cert, i) => (
-                  <li key={i} className="flex items-baseline gap-2">
-                    <span aria-hidden="true" className="h-[1px] w-2.5 shrink-0 bg-[var(--rule-bronze)]" />
-                    <span>{cert.name}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
-                Education
-              </p>
-              <ul className="mt-2 divide-y divide-[var(--border)]/60 text-[12.5px]">
-                {content.education.map((edu, i) => (
-                  <li key={i} className="flex items-baseline justify-between gap-3 py-1.5">
-                    <span className="text-[var(--ink)]">{edu.degree}</span>
-                    <span className="font-mono-tabular text-[11px] shrink-0 text-[var(--ink-muted)]">
-                      {edu.year}
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11.5px] text-[var(--ink-secondary)]">
+                    <span>
+                      <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
+                        <RollingNumber value={industrySummary.length} enabled={motionEnabled} durationMs={950} />
+                      </strong>{' '}
+                      industries
                     </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Right: Collapsible Industry Exposure + Global Footprint Map + Primary Poland Contact + Direct Actions */}
-          <div id="footprint" className="scroll-mt-20 lg:col-span-7 space-y-5">
-            <div
-              id="industries"
-              className="scroll-mt-20 border border-[var(--border)] bg-[var(--surface)]"
-            >
-              <div className="flex items-stretch">
+                    <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
+                    <span>
+                      <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
+                        <RollingNumber value={content.clients.length} enabled={motionEnabled} durationMs={1300} />
+                      </strong>{' '}
+                      clients
+                    </span>
+                    <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
+                    <span>
+                      <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
+                        <RollingNumber value={useCases.length} enabled={motionEnabled} durationMs={1050} />
+                      </strong>{' '}
+                      programs
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                      industriesOpen ? 'rotate-180 text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </div>
+              </button>
+              {ownerMode && onEditIndustries && (
                 <button
                   type="button"
-                  aria-expanded={industriesOpen}
-                  aria-controls="industries-panel"
-                  onClick={() => setIndustriesOpen((prev) => !prev)}
-                  className="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]/50"
+                  onClick={onEditIndustries}
+                  className="no-print shrink-0 cursor-pointer border-l border-[var(--border)] px-3.5 py-2 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap transition-colors hover:bg-[var(--bg-subtle)]/50"
                 >
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
-                      Industry Exposure &amp; Programs
-                    </span>
-                    <span className="text-[12px] text-[var(--ink-muted)]">
-                      {industriesOpen ? 'Click to collapse' : 'View sectors, counts & programs'}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11.5px] text-[var(--ink-secondary)]">
-                      <span>
-                        <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
-                          <RollingNumber value={industrySummary.length} enabled={motionEnabled} durationMs={950} />
-                        </strong>{' '}
-                        industries
-                      </span>
-                      <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
-                      <span>
-                        <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
-                          <RollingNumber value={content.clients.length} enabled={motionEnabled} durationMs={1300} />
-                        </strong>{' '}
-                        clients
-                      </span>
-                      <span aria-hidden="true" className="text-[var(--border-strong)]">·</span>
-                      <span>
-                        <strong className="font-display text-[1.15rem] font-medium leading-none text-[var(--accent)]">
-                          <RollingNumber value={useCases.length} enabled={motionEnabled} durationMs={1050} />
-                        </strong>{' '}
-                        programs
-                      </span>
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                        industriesOpen ? 'rotate-180 text-[var(--accent)]' : 'text-[var(--ink-muted)]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </div>
+                  Edit industries
                 </button>
-                {ownerMode && onEditIndustries && (
-                  <button
-                    type="button"
-                    onClick={onEditIndustries}
-                    className="no-print shrink-0 cursor-pointer border-l border-[var(--border)] px-3.5 py-2 text-[12px] font-medium text-[var(--accent)] whitespace-nowrap transition-colors hover:bg-[var(--bg-subtle)]/50"
-                  >
-                    Edit industries
-                  </button>
-                )}
-              </div>
-
-              {industriesOpen && (
-                <div
-                  id="industries-panel"
-                  className="animate-fade-in border-t border-[var(--border)] px-4 py-4"
-                >
-                  <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-                    {industrySummary.map((entry) => {
-                      const sharePct = Math.round((entry.clients.length / maxIndustryCount) * 100);
-                      const isOpen = expandedIndustry === entry.sector;
-                      return (
-                        <div
-                          key={entry.sector}
-                          className="flex flex-col border-t border-[var(--border)] pt-3"
-                        >
-                          <div className="flex items-baseline justify-between gap-3">
-                            <h3 className="text-[13.5px] font-semibold text-[var(--ink)]">
-                              {entry.sector}
-                            </h3>
-                            <span className="font-display text-[1.5rem] font-medium leading-none text-[var(--accent)]">
-                              <RollingNumber value={entry.clients.length} enabled={motionEnabled} durationMs={950} />
-                            </span>
-                          </div>
-
-                          <div
-                            aria-hidden="true"
-                            className="mt-1.5 h-[1.5px] w-full bg-[var(--border)]"
-                          >
-                            <div
-                              className="h-full bg-[var(--rule-bronze)] transition-[width] duration-700 ease-out"
-                              style={{ width: `${sharePct}%` }}
-                            />
-                          </div>
-
-                          {entry.programs.length > 0 && (
-                            <div className="mt-2.5">
-                              <p className="font-mono-tabular text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-                                Aligned Programs
-                              </p>
-                              <ul className="mt-1 space-y-1 text-[12px] leading-snug text-[var(--ink-secondary)]">
-                                {entry.programs.map((prog) => (
-                                  <li key={`${entry.sector}-${prog.id}`}>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setStudioMode('focus');
-                                        setSelectedId(prog.id);
-                                        setMobileOpenId(prog.id);
-                                        setExpandedSector(null);
-                                        setShowFullRole(false);
-                                        window.requestAnimationFrame(() => {
-                                          document
-                                            .getElementById('use-cases')
-                                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                        });
-                                      }}
-                                      className="cursor-pointer text-left transition-colors hover:text-[var(--accent)]"
-                                    >
-                                      <span className="font-mono-tabular mr-1.5 text-[11px] text-[var(--accent)]">
-                                        {prog.index}
-                                      </span>
-                                      <span>{prog.programTitle}</span>
-                                    </button>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          <div className="mt-2 pt-1">
-                            <button
-                              type="button"
-                              aria-expanded={isOpen}
-                              onClick={() =>
-                                setExpandedIndustry((prev) => (prev === entry.sector ? null : entry.sector))
-                              }
-                              className="inline-flex cursor-pointer items-center gap-1.5 font-mono-tabular text-[11px] text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
-                            >
-                              <span>
-                                {isOpen ? 'Hide clients' : `View ${entry.clients.length} clients`}
-                              </span>
-                              <ChevronDown
-                                className={`h-3 w-3 transition-transform duration-200 ${
-                                  isOpen ? 'rotate-180 text-[var(--accent)]' : ''
-                                }`}
-                                aria-hidden="true"
-                              />
-                            </button>
-                            {isOpen && (
-                              <p className="animate-fade-in mt-1.5 border-l border-[var(--border-strong)] pl-2.5 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
-                                {entry.clients.join(' · ')}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
               )}
             </div>
 
-            <GlobalFootprintMap dark={dark} motionEnabled={motionEnabled} />
-            {profile.phones && profile.phones.length > 0 && (() => {
-              const sortedPhones = [...profile.phones].sort((a, b) => {
-                const aPl = a.region.toLowerCase().includes('poland') ? 0 : 1;
-                const bPl = b.region.toLowerCase().includes('poland') ? 0 : 1;
-                return aPl - bPl;
-              });
-              const primaryPhone = sortedPhones[0];
-              const secondaryPhones = sortedPhones.slice(1);
-              const primaryRegion = primaryPhone.region
-                .replace(/\s*[—–-]\s*primary$/i, '')
-                .trim();
-              const primaryTel = safeTel(primaryPhone.number);
-              return (
-                <div
-                  data-allow-copy="true"
-                  className="allow-select flex flex-col justify-between gap-2 border-l-2 border-[var(--accent)] pl-3.5 text-[12.5px] sm:flex-row sm:items-center"
-                >
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
-                      Primary Contact
-                    </span>
-                    <span className="text-[var(--ink-muted)]">{primaryRegion}</span>
-                    {primaryTel ? (
-                      <a
-                        href={`tel:${primaryTel}`}
-                        className="font-mono-tabular font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+            {industriesOpen && (
+              <div
+                id="industries-panel"
+                className="animate-fade-in border-t border-[var(--border)] px-4 py-5"
+              >
+                <div className="grid grid-cols-1 gap-x-7 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {industrySummary.map((entry) => {
+                    const sharePct = Math.round((entry.clients.length / maxIndustryCount) * 100);
+                    const isOpen = expandedIndustry === entry.sector;
+                    return (
+                      <div
+                        key={entry.sector}
+                        className="flex flex-col border-t border-[var(--border)] pt-3"
                       >
-                        {primaryPhone.number}
-                      </a>
-                    ) : (
-                      <span className="font-mono-tabular font-semibold text-[var(--ink)]">
-                        {primaryPhone.number}
-                      </span>
-                    )}
-                  </div>
-                  {secondaryPhones.length > 0 && (
-                    <div className="flex flex-wrap items-baseline gap-x-2 text-[11.5px] text-[var(--ink-muted)]">
-                      {secondaryPhones.map((p) => {
-                        const secTel = safeTel(p.number);
-                        return (
-                          <span key={p.number} className="inline-flex items-baseline gap-1.5">
-                            <span>{p.region.replace(/\s*[—–-]\s*primary$/i, '').trim()}:</span>
-                            {secTel ? (
-                              <a
-                                href={`tel:${secTel}`}
-                                className="font-mono-tabular text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                              >
-                                {p.number}
-                              </a>
-                            ) : (
-                              <span className="font-mono-tabular text-[var(--ink-secondary)]">
-                                {p.number}
-                              </span>
-                            )}
+                        <div className="flex items-baseline justify-between gap-3">
+                          <h3 className="text-[13.5px] font-semibold text-[var(--ink)]">
+                            {entry.sector}
+                          </h3>
+                          <span className="font-display text-[1.5rem] font-medium leading-none text-[var(--accent)]">
+                            <RollingNumber value={entry.clients.length} enabled={motionEnabled} durationMs={950} />
                           </span>
-                        );
-                      })}
-                    </div>
+                        </div>
+
+                        <div
+                          aria-hidden="true"
+                          className="mt-1.5 h-[1.5px] w-full bg-[var(--border)]"
+                        >
+                          <div
+                            className="h-full bg-[var(--rule-bronze)] transition-[width] duration-700 ease-out"
+                            style={{ width: `${sharePct}%` }}
+                          />
+                        </div>
+
+                        {entry.programs.length > 0 && (
+                          <div className="mt-2.5">
+                            <p className="font-mono-tabular text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                              Aligned Programs
+                            </p>
+                            <ul className="mt-1 space-y-1 text-[12px] leading-snug text-[var(--ink-secondary)]">
+                              {entry.programs.map((prog) => (
+                                <li key={`${entry.sector}-${prog.id}`}>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setStudioMode('focus');
+                                      setSelectedId(prog.id);
+                                      setMobileOpenId(prog.id);
+                                      setExpandedSector(null);
+                                      setShowFullRole(false);
+                                      window.requestAnimationFrame(() => {
+                                        document
+                                          .getElementById('use-cases')
+                                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                      });
+                                    }}
+                                    className="cursor-pointer text-left transition-colors hover:text-[var(--accent)]"
+                                  >
+                                    <span className="font-mono-tabular mr-1.5 text-[11px] text-[var(--accent)]">
+                                      {prog.index}
+                                    </span>
+                                    <span>{prog.programTitle}</span>
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        <div className="mt-2 pt-1">
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            onClick={() =>
+                              setExpandedIndustry((prev) => (prev === entry.sector ? null : entry.sector))
+                            }
+                            className="inline-flex cursor-pointer items-center gap-1.5 font-mono-tabular text-[11px] text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
+                          >
+                            <span>
+                              {isOpen ? 'Hide clients' : `View ${entry.clients.length} clients`}
+                            </span>
+                            <ChevronDown
+                              className={`h-3 w-3 transition-transform duration-200 ${
+                                isOpen ? 'rotate-180 text-[var(--accent)]' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </button>
+                          {isOpen && (
+                            <p className="animate-fade-in mt-1.5 border-l border-[var(--border-strong)] pl-2.5 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
+                              {entry.clients.join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <GlobalFootprintMap dark={dark} motionEnabled={motionEnabled} />
+
+          {profile.phones && profile.phones.length > 0 && (() => {
+            const sortedPhones = [...profile.phones].sort((a, b) => {
+              const aPl = a.region.toLowerCase().includes('poland') ? 0 : 1;
+              const bPl = b.region.toLowerCase().includes('poland') ? 0 : 1;
+              return aPl - bPl;
+            });
+            const primaryPhone = sortedPhones[0];
+            const secondaryPhones = sortedPhones.slice(1);
+            const primaryRegion = primaryPhone.region
+              .replace(/\s*[—–-]\s*primary$/i, '')
+              .trim();
+            const primaryTel = safeTel(primaryPhone.number);
+            return (
+              <div
+                data-allow-copy="true"
+                className="allow-select flex flex-col justify-between gap-2 border-l-2 border-[var(--accent)] pl-3.5 text-[12.5px] sm:flex-row sm:items-center"
+              >
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">
+                    Primary Contact
+                  </span>
+                  <span className="text-[var(--ink-muted)]">{primaryRegion}</span>
+                  {primaryTel ? (
+                    <a
+                      href={`tel:${primaryTel}`}
+                      className="font-mono-tabular font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                    >
+                      {primaryPhone.number}
+                    </a>
+                  ) : (
+                    <span className="font-mono-tabular font-semibold text-[var(--ink)]">
+                      {primaryPhone.number}
+                    </span>
                   )}
                 </div>
-              );
-            })()}
-            <div className="flex flex-col justify-between gap-5 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-center">
-              <SignatureStroke initials="Srini" enabled={motionEnabled} />
-              <div className="no-print flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onOpenInquiry}
-                  className="min-h-[42px] cursor-pointer rounded-sm bg-[var(--accent)] px-5 py-2 text-[13.5px] font-medium text-[var(--accent-ink)] whitespace-nowrap transition-colors hover:bg-[var(--accent-hover)]"
-                >
-                  Schedule a Briefing
-                </button>
-                <button
-                  type="button"
-                  onClick={() => (onOpenPrintPreview ? onOpenPrintPreview() : window.print())}
-                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] px-4 py-2 text-[13px] font-medium text-[var(--ink)] whitespace-nowrap transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                >
-                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Print (2-Page)</span>
-                </button>
-                {linkedinHref && (
-                  <a
-                    href={linkedinHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                  >
-                    <span>LinkedIn</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
-                {githubHref && (
-                  <a
-                    href={githubHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                  >
-                    <span>GitHub</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
+                {secondaryPhones.length > 0 && (
+                  <div className="flex flex-wrap items-baseline gap-x-2 text-[11.5px] text-[var(--ink-muted)]">
+                    {secondaryPhones.map((p) => {
+                      const secTel = safeTel(p.number);
+                      return (
+                        <span key={p.number} className="inline-flex items-baseline gap-1.5">
+                          <span>{p.region.replace(/\s*[—–-]\s*primary$/i, '').trim()}:</span>
+                          {secTel ? (
+                            <a
+                              href={`tel:${secTel}`}
+                              className="font-mono-tabular text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+                            >
+                              {p.number}
+                            </a>
+                          ) : (
+                            <span className="font-mono-tabular text-[var(--ink-secondary)]">
+                              {p.number}
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
+            );
+          })()}
+
+          <div className="flex flex-col justify-between gap-5 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-center">
+            <SignatureStroke initials="Srini" enabled={motionEnabled} />
+            <div className="no-print flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onOpenInquiry}
+                className="min-h-[42px] cursor-pointer rounded-sm bg-[var(--accent)] px-5 py-2 text-[13.5px] font-medium text-[var(--accent-ink)] whitespace-nowrap transition-colors hover:bg-[var(--accent-hover)]"
+              >
+                Schedule a Briefing
+              </button>
+              <button
+                type="button"
+                onClick={() => (onOpenPrintPreview ? onOpenPrintPreview() : window.print())}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-sm border border-[var(--border-strong)] px-4 py-2 text-[13px] font-medium text-[var(--ink)] whitespace-nowrap transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Print (2-Page)</span>
+              </button>
+              {linkedinHref && (
+                <a
+                  href={linkedinHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+              {githubHref && (
+                <a
+                  href={githubHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
             </div>
+          </div>
+        </div>
+
+        {/* Full-Width 3-Column Recognition & Credentials Ledger */}
+        <div className="grid grid-cols-1 gap-8 border-t border-[var(--border)] pt-8 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <p className="font-mono-tabular text-[11.5px] text-[var(--ink-muted)]">
+              Recognition &amp; Credentials
+            </p>
+            <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)] text-[13px]">
+              {content.honors.map((h, i) => (
+                <li key={i} className="py-2.5">
+                  <div className="font-medium text-[var(--ink)]">{h.award}</div>
+                  <div className="mt-0.5 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                    {h.issuer} · {h.period}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-4">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
+              Featured Certifications ({content.certifications.length} total)
+            </p>
+            <ul className="mt-3 space-y-1.5 border-t border-[var(--border)] pt-3 text-[13px] text-[var(--ink-secondary)]">
+              {featuredCerts.map((cert, i) => (
+                <li key={i} className="flex items-baseline gap-2">
+                  <span aria-hidden="true" className="h-[1px] w-2.5 shrink-0 bg-[var(--rule-bronze)]" />
+                  <span>{cert.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
+              Education
+            </p>
+            <ul className="mt-3 divide-y divide-[var(--border)]/60 border-t border-[var(--border)] text-[12.5px]">
+              {content.education.map((edu, i) => (
+                <li key={i} className="flex items-baseline justify-between gap-3 py-2">
+                  <span className="text-[var(--ink)]">{edu.degree}</span>
+                  <span className="font-mono-tabular text-[11px] shrink-0 text-[var(--ink-muted)]">
+                    {edu.year}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

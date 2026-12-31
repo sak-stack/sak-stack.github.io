@@ -338,88 +338,86 @@ export function GlobalFootprintMap({
           </g>
         </svg>
 
-        {/* Clean 2-column color-coded interactive legend */}
-        <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-4 sm:grid-cols-2">
-          <div className="space-y-3">
-            <div>
-              <p className="flex items-center gap-2 text-[11px] font-medium" style={{ color: palette.current }}>
+        {/* Clean 3-column color-coded interactive legend */}
+        <div className="mt-4 grid grid-cols-1 gap-5 border-t border-[var(--border)] pt-4 md:grid-cols-12 md:gap-6">
+          <div className="md:col-span-3">
+            <p className="flex items-center gap-2 text-[11px] font-medium" style={{ color: palette.current }}>
+              <span
+                className="inline-flex h-3 w-3 items-center justify-center rounded-full border"
+                style={{ borderColor: palette.current }}
+                aria-hidden="true"
+              >
                 <span
-                  className="inline-flex h-3 w-3 items-center justify-center rounded-full border"
-                  style={{ borderColor: palette.current }}
-                  aria-hidden="true"
-                >
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: palette.current }}
-                  />
-                </span>
-                <span>Current Base</span>
-              </p>
-              <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[13px]">
-                <button
-                  type="button"
-                  onMouseEnter={() => setSelectedId(CURRENT_PLACE.id)}
-                  onMouseLeave={() => setSelectedId(null)}
-                  onClick={() =>
-                    setSelectedId((prev) =>
-                      prev === CURRENT_PLACE.id ? null : CURRENT_PLACE.id
-                    )
-                  }
-                  className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 font-semibold transition-colors ${
-                    selectedId === CURRENT_PLACE.id
-                      ? 'border-[var(--accent)] text-[var(--ink)]'
-                      : 'border-transparent text-[var(--ink)] hover:border-[var(--accent)]'
-                  }`}
-                >
-                  <span>Poland</span>
-                  <span className="font-mono-tabular text-[11px] font-normal text-[var(--ink-muted)]">
-                    (Warsaw)
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <p className="flex items-center gap-2 text-[11px] font-medium text-[var(--ink-muted)]">
-                <span
-                  className="inline-block h-2 w-2 rounded-full"
-                  style={{ backgroundColor: palette.work }}
-                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: palette.current }}
                 />
-                <span>Prior Work</span>
-              </p>
-              <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[12.5px]">
-                {WORK_PLACES.map((place) => {
-                  const isSelected = selectedId === place.id;
-                  return (
-                    <button
-                      key={place.id}
-                      type="button"
-                      onMouseEnter={() => setSelectedId(place.id)}
-                      onMouseLeave={() => setSelectedId(null)}
-                      onClick={() =>
-                        setSelectedId((prev) => (prev === place.id ? null : place.id))
-                      }
-                      className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 transition-colors ${
-                        isSelected
-                          ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
-                          : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      <span
-                        className="inline-block h-2 w-2 rounded-full"
-                        style={{ backgroundColor: palette.work }}
-                        aria-hidden="true"
-                      />
-                      <span>{place.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              </span>
+              <span>Current Base</span>
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[13px]">
+              <button
+                type="button"
+                onMouseEnter={() => setSelectedId(CURRENT_PLACE.id)}
+                onMouseLeave={() => setSelectedId(null)}
+                onClick={() =>
+                  setSelectedId((prev) =>
+                    prev === CURRENT_PLACE.id ? null : CURRENT_PLACE.id
+                  )
+                }
+                className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 font-semibold transition-colors ${
+                  selectedId === CURRENT_PLACE.id
+                    ? 'border-[var(--accent)] text-[var(--ink)]'
+                    : 'border-transparent text-[var(--ink)] hover:border-[var(--accent)]'
+                }`}
+              >
+                <span>Poland</span>
+                <span className="font-mono-tabular text-[11px] font-normal text-[var(--ink-muted)]">
+                  (Warsaw)
+                </span>
+              </button>
             </div>
           </div>
 
-          <div>
+          <div className="md:col-span-3">
+            <p className="flex items-center gap-2 text-[11px] font-medium text-[var(--ink-muted)]">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.work }}
+                aria-hidden="true"
+              />
+              <span>Prior Work</span>
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[12.5px]">
+              {WORK_PLACES.map((place) => {
+                const isSelected = selectedId === place.id;
+                return (
+                  <button
+                    key={place.id}
+                    type="button"
+                    onMouseEnter={() => setSelectedId(place.id)}
+                    onMouseLeave={() => setSelectedId(null)}
+                    onClick={() =>
+                      setSelectedId((prev) => (prev === place.id ? null : place.id))
+                    }
+                    className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 transition-colors ${
+                      isSelected
+                        ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
+                        : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    <span
+                      className="inline-block h-2 w-2 rounded-full"
+                      style={{ backgroundColor: palette.work }}
+                      aria-hidden="true"
+                    />
+                    <span>{place.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="md:col-span-6">
             <p className="flex items-center gap-2 text-[11px] font-medium text-[var(--ink-muted)]">
               <span
                 className="inline-block h-2 w-2 rounded-full"

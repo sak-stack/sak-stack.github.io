@@ -8,6 +8,7 @@ interface HeaderProps {
   motionEnabled?: boolean;
   voiceListening?: boolean;
   onToggleVoice?: () => void;
+  onOpenContacts?: () => void;
 }
 
 const NAV_LINKS = [
@@ -22,6 +23,7 @@ export function Header({
   motionEnabled = true,
   voiceListening = false,
   onToggleVoice,
+  onOpenContacts,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -80,6 +82,15 @@ export function Header({
                 {link.label}
               </a>
             ))}
+            {onOpenContacts && (
+              <button
+                type="button"
+                onClick={onOpenContacts}
+                className="relative cursor-pointer py-1 text-[13px] font-medium text-[var(--ink-secondary)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--ink)] after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-0 after:bg-[var(--accent)] after:transition-[width] after:duration-200 hover:after:w-full"
+              >
+                Contacts
+              </button>
+            )}
           </nav>
 
           {onToggleVoice && (
@@ -168,6 +179,18 @@ export function Header({
                 {link.label}
               </a>
             ))}
+            {onOpenContacts && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenContacts();
+                }}
+                className="flex min-h-[44px] cursor-pointer items-center text-left font-display text-2xl font-medium text-[var(--ink)] hover:text-[var(--accent)]"
+              >
+                Contacts
+              </button>
+            )}
           </nav>
         </div>
       )}

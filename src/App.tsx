@@ -265,6 +265,7 @@ export default function App() {
           motionEnabled={motionEnabled}
           voiceListening={voiceListening}
           onToggleVoice={handleToggleVoice}
+          onOpenContacts={() => setInquiryOpen(true)}
         />
 
         <LiveCasesView

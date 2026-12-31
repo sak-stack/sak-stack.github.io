@@ -467,15 +467,6 @@
   animation: komandoor-eye-lid 6.4s ease-in-out infinite;
 }
 
-@keyframes portrait-eye-lid {
-  0%, 84%, 93%, 100% { transform: translateY(-105%); }
-  88%, 89.5% { transform: translateY(0%); }
-}
-
-.portrait-eye-lid {
-  animation: portrait-eye-lid 5.6s ease-in-out infinite;
-}
-
 .sketch-drift-slow {
   animation: sketch-drift 9s ease-in-out infinite;
 }

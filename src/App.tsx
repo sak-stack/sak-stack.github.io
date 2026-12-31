@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
   Moon,
@@ -12,7 +12,13 @@ import {
 } from './data/portfolioData';
 import { Header } from './components/Header';
 import { AdvisoryModal } from './components/AdvisoryModal';
-import { OwnerEditorDrawer, type EditorTab } from './components/OwnerEditorDrawer';
+import type { EditorTab } from './components/OwnerEditorDrawer';
+
+const OwnerEditorDrawer = lazy(() =>
+  import('./components/OwnerEditorDrawer').then((mod) => ({
+    default: mod.OwnerEditorDrawer,
+  }))
+);
 import { SketchTourGuide } from './components/SketchTourGuide';
 import { LiveCasesView } from './components/LiveCasesView';
 import { ContentProtection } from './components/ContentProtection';
@@ -109,6 +115,15 @@ function getInitialContent(): { data: ExecutiveContent; hasDraft: boolean } {
         ];
         if (legacyHeadlines.includes((parsed.profile.headline ?? '').trim().toLowerCase())) {
           parsed.profile.headline = DEFAULT_CONTENT.profile.headline;
+        }
+        if (parsed.profile.briefPdfUrl === '/assets/aistudio/aistudio_81cda364.pdf') {
+          parsed.profile.briefPdfUrl = '';
+        }
+        if (
+          parsed.profile.credentialLine ===
+          'Agentic AI Business Solution Architect· TOGAF® 9 · CGEIT · Azure Solutions Architect · DORATPro'
+        ) {
+          parsed.profile.credentialLine = DEFAULT_CONTENT.profile.credentialLine;
         }
         return { data: parsed, hasDraft: true };
       }
@@ -360,16 +375,18 @@ export default function App() {
             </button>
           </div>
 
-          <OwnerEditorDrawer
-            open={editorOpen}
-            initialTab={editorTab}
-            content={content}
-            hasUnsavedDraft={contentState.hasDraft}
-            onChange={updateContent}
-            onReset={handleReset}
-            onClose={() => setEditorOpen(false)}
-            onLockOwner={handleLockOwner}
-          />
+          <Suspense fallback={null}>
+            <OwnerEditorDrawer
+              open={editorOpen}
+              initialTab={editorTab}
+              content={content}
+              hasUnsavedDraft={contentState.hasDraft}
+              onChange={updateContent}
+              onReset={handleReset}
+              onClose={() => setEditorOpen(false)}
+              onLockOwner={handleLockOwner}
+            />
+          </Suspense>
         </>
       )}
       </div>

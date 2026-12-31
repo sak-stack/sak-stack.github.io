@@ -54,6 +54,8 @@ export function LiveCasesView({
   const [expandedSector, setExpandedSector] = useState<string | null>(null);
   const [expandedIndustry, setExpandedIndustry] = useState<string | null>(null);
   const [industriesOpen, setIndustriesOpen] = useState(false);
+  const [expandedHonorIdx, setExpandedHonorIdx] = useState<number | null>(null);
+  const [showAllCerts, setShowAllCerts] = useState(false);
   const [showFullRole, setShowFullRole] = useState(false);
 
   const profile = content.profile;
@@ -109,6 +111,47 @@ export function LiveCasesView({
     () => content.certifications.filter((c) => c.featured),
     [content.certifications]
   );
+
+  const certsByGroup = useMemo(() => {
+    const map = new Map<string, typeof content.certifications>();
+    for (const cert of content.certifications) {
+      const list = map.get(cert.group) ?? [];
+      list.push(cert);
+      map.set(cert.group, list);
+    }
+    return Array.from(map.entries());
+  }, [content.certifications]);
+
+  const activeCaseLocations = useMemo(
+    () =>
+      activeCase?.location
+        ? activeCase.location
+            .split(',')
+            .map((part) => part.trim())
+            .filter(Boolean)
+        : [],
+    [activeCase]
+  );
+
+  const jumpToUseCase = (caseId: string) => {
+    setStudioMode('focus');
+    setSelectedId(caseId);
+    setMobileOpenId(caseId);
+    setExpandedSector(null);
+    setShowFullRole(false);
+    window.requestAnimationFrame(() => {
+      const isMobile =
+        typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
+      if (isMobile) {
+        const row = document.getElementById(`use-case-row-${caseId}`);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
+      document.getElementById('use-cases')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const verifiedListHref = safeHref(getLinkedInRecommendationsUrl(profile.linkedin));
   const linkedinHref = safeHref(profile.linkedin);
@@ -202,8 +245,16 @@ export function LiveCasesView({
           <div className="font-mono-tabular text-[11.5px] text-[var(--accent)]">
             Use Case {activeCase.index} · {activeCase.company} ({activeCase.period})
           </div>
-          <div className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-            {activeCase.location}
+          <div className="font-mono-tabular flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
+            <span>{activeCase.location}</span>
+            {activeCaseLocations.length > 0 && (
+              <a
+                href="#footprint"
+                className="border-b border-[var(--border-strong)] text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+              >
+                Map
+              </a>
+            )}
           </div>
         </div>
 
@@ -699,29 +750,127 @@ export function LiveCasesView({
               Recognition &amp; Credentials
             </p>
             <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)] text-[13px]">
-              {content.honors.map((h, i) => (
-                <li key={i} className="py-2.5">
-                  <div className="font-medium text-[var(--ink)]">{h.award}</div>
-                  <div className="mt-0.5 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-                    {h.issuer} · {h.period}
-                  </div>
-                </li>
-              ))}
+              {content.honors.map((h, i) => {
+                const isOpen = expandedHonorIdx === i;
+                const honorHref = safeHref(h.url);
+                const hasExpandable = Boolean(h.detail || honorHref);
+                return (
+                  <li key={i} className="py-2.5">
+                    {hasExpandable ? (
+                      <>
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          onClick={() => setExpandedHonorIdx((prev) => (prev === i ? null : i))}
+                          className="group flex w-full cursor-pointer items-start justify-between gap-2 text-left transition-colors hover:text-[var(--accent)]"
+                        >
+                          <div className="min-w-0">
+                            <div className={`font-medium ${isOpen ? 'text-[var(--accent)]' : 'text-[var(--ink)] group-hover:text-[var(--accent)]'}`}>
+                              {h.award}
+                            </div>
+                            <div className="mt-0.5 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                              {h.issuer} · {h.period}
+                            </div>
+                          </div>
+                          <ChevronDown
+                            className={`mt-1 h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                              isOpen ? 'rotate-180 text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {isOpen && (
+                          <div className="animate-fade-in mt-2 border-l border-[var(--border-strong)] pl-3 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+                            {h.detail && <RichTextView value={h.detail} />}
+                            {honorHref && (
+                              <a
+                                href={honorHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-2 inline-flex items-center gap-1 font-mono-tabular text-[11px] font-medium text-[var(--accent)] hover:underline underline-offset-4"
+                              >
+                                <span>View recognition</span>
+                                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <div className="font-medium text-[var(--ink)]">{h.award}</div>
+                        <div className="mt-0.5 font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                          {h.issuer} · {h.period}
+                        </div>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           <div className="lg:col-span-4">
             <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)] uppercase">
-              Featured Certifications ({content.certifications.length} total)
+              {showAllCerts
+                ? `All Certifications (${content.certifications.length})`
+                : `Featured Certifications (${content.certifications.length} total)`}
             </p>
-            <ul className="mt-3 space-y-1.5 border-t border-[var(--border)] pt-3 text-[13px] text-[var(--ink-secondary)]">
-              {featuredCerts.map((cert, i) => (
-                <li key={i} className="flex items-baseline gap-2">
-                  <span aria-hidden="true" className="h-[1px] w-2.5 shrink-0 bg-[var(--rule-bronze)]" />
-                  <span>{cert.name}</span>
-                </li>
-              ))}
-            </ul>
+            {!showAllCerts ? (
+              <ul className="mt-3 space-y-1.5 border-t border-[var(--border)] pt-3 text-[13px] text-[var(--ink-secondary)]">
+                {featuredCerts.map((cert, i) => (
+                  <li key={i} className="flex items-baseline gap-2">
+                    <span aria-hidden="true" className="h-[1px] w-2.5 shrink-0 bg-[var(--rule-bronze)]" />
+                    <span>{cert.name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="animate-fade-in mt-3 space-y-3 border-t border-[var(--border)] pt-3">
+                {certsByGroup.map(([group, certs]) => (
+                  <div key={group}>
+                    <p className="font-mono-tabular text-[10.5px] uppercase tracking-[0.06em] text-[var(--accent)]">
+                      {group} ({certs.length})
+                    </p>
+                    <ul className="mt-1 space-y-1 text-[12.5px] text-[var(--ink-secondary)]">
+                      {certs.map((cert, idx) => (
+                        <li key={idx} className="flex items-baseline justify-between gap-2">
+                          <span className="flex items-baseline gap-2">
+                            <span aria-hidden="true" className="h-[1px] w-2 shrink-0 bg-[var(--rule-bronze)]/70" />
+                            <span className={cert.featured ? 'font-medium text-[var(--ink)]' : ''}>
+                              {cert.name}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-mono-tabular text-[10.5px] text-[var(--ink-muted)]">
+                            {cert.issuer}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+            {content.certifications.length > featuredCerts.length && (
+              <button
+                type="button"
+                aria-expanded={showAllCerts}
+                onClick={() => setShowAllCerts((prev) => !prev)}
+                className="no-print mt-3 inline-flex cursor-pointer items-center gap-1.5 font-mono-tabular text-[11px] font-medium text-[var(--accent)] transition-colors hover:underline underline-offset-4"
+              >
+                <span>
+                  {showAllCerts
+                    ? 'Show featured only'
+                    : `View all ${content.certifications.length} certifications`}
+                </span>
+                <ChevronDown
+                  className={`h-3 w-3 transition-transform duration-200 ${
+                    showAllCerts ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
           </div>
 
           <div className="lg:col-span-3">
@@ -730,11 +879,18 @@ export function LiveCasesView({
             </p>
             <ul className="mt-3 divide-y divide-[var(--border)]/60 border-t border-[var(--border)] text-[12.5px]">
               {content.education.map((edu, i) => (
-                <li key={i} className="flex items-baseline justify-between gap-3 py-2">
-                  <span className="text-[var(--ink)]">{edu.degree}</span>
-                  <span className="font-mono-tabular text-[11px] shrink-0 text-[var(--ink-muted)]">
-                    {edu.year}
-                  </span>
+                <li key={i} className="py-2.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-medium text-[var(--ink)]">{edu.degree}</span>
+                    <span className="font-mono-tabular text-[11px] shrink-0 text-[var(--ink-muted)]">
+                      {edu.year}
+                    </span>
+                  </div>
+                  {edu.institution && (
+                    <div className="mt-0.5 text-[11.5px] text-[var(--ink-muted)]">
+                      {edu.institution}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -849,18 +1005,7 @@ export function LiveCasesView({
                                 <li key={`${entry.sector}-${prog.id}`}>
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      setStudioMode('focus');
-                                      setSelectedId(prog.id);
-                                      setMobileOpenId(prog.id);
-                                      setExpandedSector(null);
-                                      setShowFullRole(false);
-                                      window.requestAnimationFrame(() => {
-                                        document
-                                          .getElementById('use-cases')
-                                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                      });
-                                    }}
+                                    onClick={() => jumpToUseCase(prog.id)}
                                     className="cursor-pointer text-left transition-colors hover:text-[var(--accent)]"
                                   >
                                     <span className="font-mono-tabular mr-1.5 text-[11px] text-[var(--accent)]">
@@ -907,7 +1052,14 @@ export function LiveCasesView({
             )}
           </div>
 
-          <GlobalFootprintMap dark={dark} motionEnabled={motionEnabled} />
+          <GlobalFootprintMap
+            dark={dark}
+            motionEnabled={motionEnabled}
+            highlightedCountryNames={activeCaseLocations}
+            highlightedCaseLabel={activeCase ? `Use Case ${activeCase.index}` : undefined}
+            useCases={useCases}
+            onSelectUseCase={jumpToUseCase}
+          />
 
           {profile.phones && profile.phones.length > 0 && (() => {
             const sortedPhones = [...profile.phones].sort((a, b) => {

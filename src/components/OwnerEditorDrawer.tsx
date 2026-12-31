@@ -2136,7 +2136,7 @@ export function OwnerEditorDrawer({
 
                   return (
                     <div
-                      key={`${client.name}-${idx}`}
+                      key={idx}
                       draggable
                       onDragStart={(e) => {
                         setDragClientIdx(idx);
@@ -2186,7 +2186,7 @@ export function OwnerEditorDrawer({
                             : ''
                       }`}
                     >
-                      <div className="flex min-w-0 items-center gap-2">
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
                         <span
                           title="Drag to reorder"
                           aria-label={`Drag to reorder ${client.name}`}
@@ -2194,11 +2194,36 @@ export function OwnerEditorDrawer({
                         >
                           <GripVertical className="h-4 w-4" aria-hidden="true" />
                         </span>
-                        <div className="min-w-0 truncate">
-                          <span className="font-medium text-[var(--ink)]">{client.name}</span>
-                          <span className="ml-2 text-[11px] text-[var(--ink-muted)]">
-                            {client.sector}
-                          </span>
+                        <div className="grid min-w-0 flex-1 grid-cols-1 gap-1.5 sm:grid-cols-2">
+                          <input
+                            aria-label={`Client name for row ${idx + 1}`}
+                            value={client.name}
+                            onChange={(e) => {
+                              const next = [...content.clients];
+                              next[idx] = { ...next[idx], name: e.target.value };
+                              onChange({ ...content, clients: next });
+                            }}
+                            className="w-full min-w-0 rounded-sm border border-transparent bg-transparent px-2 py-1 text-[13px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--border)] focus:border-[var(--accent)] focus:bg-[var(--bg)] focus:outline-none"
+                          />
+                          <select
+                            aria-label={`Sector for ${client.name}`}
+                            value={client.sector}
+                            onChange={(e) => {
+                              const next = [...content.clients];
+                              next[idx] = {
+                                ...next[idx],
+                                sector: e.target.value as ClientSector,
+                              };
+                              onChange({ ...content, clients: next });
+                            }}
+                            className="w-full min-w-0 cursor-pointer rounded-sm border border-transparent bg-transparent px-1.5 py-1 text-[11.5px] text-[var(--ink-muted)] transition-colors hover:border-[var(--border)] focus:border-[var(--accent)] focus:bg-[var(--bg)] focus:text-[var(--ink)] focus:outline-none"
+                          >
+                            {CLIENT_SECTORS.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">

@@ -3,14 +3,14 @@
     "name": "Srinivas Arun Komandoor",
     "initials": "SAK",
     "avatarUrl": "https://avatars.githubusercontent.com/u/219034945?v=4",
-    "briefPdfUrl": "/assets/aistudio/aistudio_81cda364.pdf",
+    "briefPdfUrl": "",
     "handle": "sak-stack.github.io",
     "kicker": "Built for complex transformations, trusted when the stakes are highest.",
     "headline": "Every generation of builders inherits a system—and leaves one behind. For me, true scale isn't measured by what survives this quarter, but by whether what I build today earns the trust of tomorrow.",
     "valueProposition": "<p style=\"text-align: justify\">Consulting-oriented transformation pioneer translating complex business priorities into practical technology strategies, client propositions and delivery approaches. Brings international, cross-industry experience spanning advisory, solution shaping, enterprise modernization and stakeholder alignment. Combines architectural credibility with an emphasis on client value, execution confidence and lasting business outcomes.</p>",
     "executiveSummary": "<div style=\"line-height: 1.4\"><p style=\"text-align: justify\">Certified IT Consultant &amp; Delivery Executive bridging enterprise architecture and operational execution across global, cross-industry ecosystems.</p><p style=\"text-align: justify\">Translates complex business priorities into practical technology strategies, winning client propositions, and resilient consult-to-operate transformations. Proven track record of originating strategic advisory deals, steering mission-critical SAP and cloud modernizations, and governing multi-shore outsourcing portfolios.</p><p style=\"text-align: justify\">Trusted by C-suite leaders and industry boards to unite multi-vendor alliances and scale high-trust global teams through servant leadership.</p></div>",
     "location": "Asia, Europe, Middle East, US",
-    "credentialLine": "Agentic AI Business Solution Architect· TOGAF® 9 · CGEIT · Azure Solutions Architect · DORATPro",
+    "credentialLine": "Agentic AI Business Solution Architect · TOGAF® 9 · CGEIT · Azure Solutions Architect · DORA Trained Professional",
     "industries": [
       "Banking & Insurance",
       "Aviation & Logistics",
@@ -150,50 +150,42 @@
   "career": [
     {
       "id": "career-1798482805497",
-      "period": "2021 —> Present",
+      "period": "2021 – Present",
       "company": "Kyndryl",
       "role": "Senior Managing Consultant — Information Technology",
       "location": "Poland, Lithuania, India",
       "summary": "<p>Present:</p><p>A Senior IT Consultant — Engineering Home &amp; IDP designs, implements, and drives adoption of Internal Developer Platforms (IDPs) and centralized \"Engineering Home\" portals (such as Backstage) for client organizations. The role bridges platform engineering, developer experience (DX), and strategic advisory to reduce cognitive load and standardize software delivery.</p><p>Past:</p><p>As a Tribe Lead, you operate at the intersection of hands-on technical leadership, agile delivery management, and strategic client consulting. You lead a cross-functional squad through deep-dive technical assessments of client environments, translate diagnostic findings into actionable, phased execution roadmaps, and serve as a trusted advisor guiding client leadership on modernization, platform evolution, and long-term architectural decisions.</p>",
-      "highlights": [
-        "Key executive outcome delivered."
-      ],
+      "highlights": [],
       "highlightsRich": "<ul><li style=\"text-align: justify\">Design and implement centralized developer portals (Backstage) featuring unified service catalogs, software templates, and technical documentation.</li><li style=\"text-align: justify\">Build paved-road workflows and self-service scaffolding that enable developers to provision infrastructure, spin up environments, and deploy services without manual tickets.</li><li style=\"text-align: justify\">Standardize CI/CD pipelines (GitHub Actions, ADO) and integrate Infrastructure-as-Code and Kubernetes clusters into the platform layer</li><li style=\"text-align: justify\">Embed policy-as-code, RBAC, secrets management, and compliance checks directly into platform templates so security is enforced automatically by default.</li><li style=\"text-align: justify\">Run client office hours, establish feedback loops and usage metrics (DORA, time-to-first-deploy), and coach client platform teams to ensure long-term adoption</li><li style=\"text-align: justify\">Lead discovery workshops, assess developer friction points, and define phased IDP roadmaps aligned with client business and engineering goals.</li><li style=\"text-align: justify\">Lead Cloud &amp; Strategic Outsourced workload migration from anywhere to anywhere – e.g. IBM Cloud, AWS, GCP, On-Premise</li><li style=\"text-align: justify\">Possess a broad knowledge of most technical and business resources and use them to effectively coordinate team members and external resources</li><li style=\"text-align: justify\">Collaborate and hands-on leader to guide essential change efforts and operationalize important People Team and growth programs</li><li style=\"text-align: justify\">Lead the technology &amp; Operations team and have an executive overview of business management across multiple locations</li><li style=\"text-align: justify\">Lead efforts in designing, creating and maintaining the organization’s IT services and steering the development of a reliable IT service to improve the organization's existing IT service infrastructure</li></ul><div style=\"text-align: justify\"><br></div><ul><li style=\"text-align: justify\">Lead squad in conducting comprehensive audits of client architectures, codebases, cloud infrastructure, CI/CD pipelines, and engineering workflows to uncover technical debt, bottlenecks, and security gaps.</li><li style=\"text-align: justify\">Translate complex assessment findings into structured, prioritized delivery roadmaps—balancing quick wins with long-term architectural foundations, clear milestones, resource estimates, and dependency mapping.</li><li style=\"text-align: justify\">Act as the primary technical voice to client stakeholders (CTOs, VPs of Engineering, Product Owners), advising on build-vs.-buy decisions, cloud modernization, platform adoption, and future-state architecture</li><li style=\"text-align: justify\">Guide squad engineers through discovery and implementation phases, ensuring day-to-day sprint goals directly advance the overarching strategic roadmap.</li><li style=\"text-align: justify\">Present architectural recommendations in clear business terms—quantifying ROI, total cost of ownership (TCO), delivery velocity gains, and operational risks to secure executive buy-in.</li><li style=\"text-align: justify\">Establish feedback loops, technical KPIs (such as DORA metrics), and architectural review practices to keep client roadmaps adaptable as business priorities shift.</li></ul>"
     },
     {
       "id": "career-1798482206323",
-      "period": "2015 —> 2021",
+      "period": "2015 – 2021",
       "company": "IBM",
       "role": "Transition & Transformation | Technical Architect",
       "location": "India",
       "summary": "<p style=\"text-align: justify\">Strategy, Business Analysis &amp; Portfolio Management</p><p style=\"text-align: justify\">Cloud Transformation &amp; Client Delivery</p><p style=\"text-align: justify\">Cross-Functional Leadership, Operations &amp; Finance</p>",
-      "highlights": [
-        "Key executive outcome delivered."
-      ],
+      "highlights": [],
       "highlightsRich": "<div style=\"text-align: justify\"><span>Strategy, Business Analysis &amp; Portfolio Management</span></div><ul><li style=\"text-align: justify\">Business Cases &amp; Executive Advisory: Conduct market, financial, and business analyses to develop strategic plans, investment business cases, and data-driven recommendations for senior management.</li><li style=\"text-align: justify\">Portfolio &amp; Solution Lifecycle: Own end-to-end solution roadmaps, managing product phase-in/phase-out plans to proactively eliminate portfolio gaps and overlaps.</li><li style=\"text-align: justify\">Opportunity &amp; Solution Discovery: Identify and evaluate emerging internal and client needs through field research, translating first-of-a-kind custom solutions into standardized, repeatable offerings.</li><li style=\"text-align: justify\">Go-to-Market &amp; Launches: Drive cross-functional consensus on solution release timings and oversee launches to maximize business impact and customer adoption.</li></ul><div style=\"text-align: justify\"><br></div><ul><li style=\"text-align: justify\">Enterprise Cloud Migrations: Led complex SAP and Oracle workload migrations from on-premises and hybrid environments to modern cloud platforms.</li><li style=\"text-align: justify\">Client Experience &amp; Governance: Act as the primary catalyst between clients and delivery teams across all transition phases, optimizing migration timelines, deliverable quality, and client satisfaction.</li><li style=\"text-align: justify\">Delivery &amp; SOW Management: Conduct Statement of Work (SOW) reviews, set clear delivery expectations, and establish standardized transition, transformation, and IT service frameworks.</li></ul><div style=\"text-align: justify\"><br></div><ul><li style=\"text-align: justify\">Matrix &amp; Vendor Coordination: Serve as the key liaison across business units, offering management, and external vendors, leveraging deep technical and business acumen to align resources.</li><li style=\"text-align: justify\">Program &amp; Resource Management: Partner with leadership on strategic resource planning in a matrix organization, assessing workloads and balancing capacity across Project Managers.</li><li style=\"text-align: justify\">Budgeting &amp; Service Infrastructure: Co-develop and administer annual operating budgets while steering the design, implementation, and continuous improvement of reliable IT service infrastructure.</li></ul>"
     },
     {
       "id": "career-1798481296235",
-      "period": "2007 —> 2015",
+      "period": "2007 – 2015",
       "company": "Synowledge | Mobile Aspects | Synowledge",
       "role": "Senior IT Manager | Systems Engineer",
       "location": "India",
       "summary": "<p style=\"text-align: justify\">The Senior IT Manager and Systems Engineer leads IT operations, budgets, and technical staff while remaining hands-on with core infrastructure, security, and reliability. In addition to internal engineering and team leadership, this role serves as a key technical point of contact for clients, driving seamless onboarding, high service satisfaction, and proactive technology consulting.</p>",
-      "highlights": [
-        "Key executive outcome delivered."
-      ],
+      "highlights": [],
       "highlightsRich": "<ul><li style=\"text-align: justify\">Support Sales team on RFI, RFQ and in creation of SOW’s</li><li style=\"text-align: justify\">Managed performance evaluations and career development planning</li><li style=\"text-align: justify\">Mentoring managers through formal channels</li><li style=\"text-align: justify\">Client infrastructure review &amp; integration, implementation</li><li style=\"text-align: justify\">Managed Data Centre operations, Support Business Processes &amp; IT Audits (ISO 27K, 21Part11 CFR)</li><li style=\"text-align: justify\">Followed regulatory compliance practices on IQ &amp; OQ in validating computer applications</li><li style=\"text-align: justify\">Developed &amp; nurtured software development team in product dev</li><li style=\"text-align: justify\">Escalations management, Reviews the status reports of team members across geos and addresses issues as appropriate</li><li style=\"text-align: justify\">Continually seeks and capitalizes upon opportunities to increase internal client satisfaction and deepen client relationships.</li><li style=\"text-align: justify\">Helps to determine new, creative ways to employ teams on projects and distribute responsibilities</li><li style=\"text-align: justify\">Developing solution designs in-line with organizations service integration aspects that are suitable client’s businesses</li><li style=\"text-align: justify\">Develop Implementation plans and roll out, Provide product development support</li><li style=\"text-align: justify\">Managed performance evaluations and career development planning</li><li style=\"text-align: justify\">Mentoring team members through formal channels,</li><li style=\"text-align: justify\">Develop scripts and automate to monitor the health of the systems as part of HFAT</li><li style=\"text-align: justify\">Client interactions to understand their infrastructure and implement necessary minimum infrastructure to enable product integrations</li><li style=\"text-align: justify\">Create, maintain and manage IT Infrastructure across Geos, Manage budgets and vendors</li><li style=\"text-align: justify\">Test &amp; deploy latest Microsoft technology platforms for the product teams use</li><li style=\"text-align: justify\">Managing deadlines so team don’t fall behind on responsibilities, leading to disruptions that could affect the entire company</li><li style=\"text-align: justify\">Leading employee training and making sure job responsibilities, expectations and company-wide goals are communicated clearly</li><li style=\"text-align: justify\">Handling interpersonal conflicts as they arise and ensuring employees are motivated to move forward once a resolution is found.</li></ul>"
     },
     {
       "id": "career-1798481561608",
-      "period": "2000 —> 2007",
+      "period": "2000 – 2007",
       "company": "Multiple Projects",
       "role": "Freelancer",
       "location": "India, Kuwait",
       "summary": "<p><span style=\"text-align: justify\">As an administrator responsible for the daily administration, troubleshooting, and security of Novell network, Windows, Linux&nbsp; environments, directory services, and collaboration tools. This role ensures high system availability, smooth user account management, and reliable file, print, and endpoint operations across the organization.</span></p><p style=\"text-align: justify\"><br></p><p style=\"text-align: justify\">Work under a senior advocate or within a litigation team to handle legal drafting, case law research, court filings, and routine appearances in district courts, civil courts, High Courts, or tribunals</p>",
-      "highlights": [
-        "Key executive outcome delivered."
-      ],
+      "highlights": [],
       "highlightsRich": "<ul><li style=\"text-align: justify\">Directory &amp; Account Management: Administer user accounts, groups, access rights, and organizational structures within Novell eDirectory, ensuring accurate permissions and security compliance.</li><li style=\"text-align: justify\">Server &amp; Network Administration: Install, configure, patch, and maintain Novell Open Enterprise Server (OES), SUSE Linux Enterprise Server (SLES), or legacy NetWare environments to ensure optimal uptime.</li><li style=\"text-align: justify\">Endpoint &amp; Patch Management: Deploy software packages, manage device configurations, and enforce system policies using Novell ZENworks.</li><li style=\"text-align: justify\">Messaging &amp; Collaboration Support: Maintain and troubleshoot email, calendaring, and collaboration workflows within Novell GroupWise.</li><li style=\"text-align: justify\">File, Print &amp; Backup Operations: Manage network file systems (NSS), storage volumes, iPrint services, and routine disaster recovery backups.</li><li style=\"text-align: justify\">Troubleshooting &amp; End-User Support: Serve as an escalation point for Level 2/3 technical issues, diagnose network connectivity or authentication problems, and maintain clear system documentation.</li></ul><div style=\"text-align: justify\"><br></div><div><ul><li style=\"text-align: justify\">Legal Drafting &amp; Pleadings. Prepare first drafts of legal notices, plaints, written statements, replications, affidavits, counter-affidavits, interlocutory applications (IAs), appeals, and review petitions under the Code of Civil Procedure (CPC).</li><li style=\"text-align: justify\">Legal Research &amp; Strategy. Research Supreme Court and High Court precedents, statutory provisions, and limitation timelines using databases like SCC Online&nbsp; to assist seniors with case strategy.</li><li style=\"text-align: justify\">Court Appearances &amp; Mentions. Attend daily court boards to seek adjournments, take pass-overs, mark appearances, mention urgent matters, and argue routine interim applications before civil judges and registrars.</li><li style=\"text-align: justify\">Filing &amp; Registry Follow-ups. Coordinate physical and e-filing of suits and petitions, clear registry defects, pay requisite court fees, and apply for certified copies of orders and decrees. Evidence &amp; Trial Preparation. Compile document lists, index and paginate case files, verify exhibits, and draft examination-in-chief affidavits and cross-examination questions for witnesses.</li><li style=\"text-align: justify\">Client &amp; Case Management. Maintain updated case diaries, track hearing dates and compliance deadlines, and communicate procedural updates to clients.</li></ul></div><div style=\"text-align: justify\"><br></div>"
     }
   ],
@@ -612,7 +604,7 @@
       "useCasePrompt": "Teams face cognitive load, fragmented CI/CD, and manual environment tickets.",
       "programTitle": "Engineering Home & Backstage Developer Portal",
       "company": "Kyndryl",
-      "period": "2025 —> Present",
+      "period": "2025 – Present",
       "location": "Poland, Lithuania",
       "careerMatch": "Kyndryl",
       "mandateIndices": [
@@ -638,7 +630,7 @@
       "useCasePrompt": "Custom client needs must become repeatable, commercially sound service offerings.",
       "programTitle": "Business Cases, Portfolio Lifecycle & SOW Governance",
       "company": "IBM, Kyndryl",
-      "period": "2015 —> Present",
+      "period": "2015 – Present",
       "location": "India, Lithuania, Poland",
       "careerMatch": "IBM",
       "mandateIndices": [
@@ -665,7 +657,7 @@
       "useCasePrompt": "CTOs need objective diagnosis of legacy bottlenecks backed by ROI/TCO clarity.",
       "programTitle": "Tribe Lead Assessments & Modernization Roadmaps",
       "company": "IBM, Kyndryl",
-      "period": "2019 —> 2025",
+      "period": "2019 – 2025",
       "location": "Poland, Lithuania, India",
       "careerMatch": "Kyndryl",
       "mandateIndices": [
@@ -691,7 +683,7 @@
       "useCasePrompt": "Mission-critical ERP and hybrid workloads need low-risk migration to modern cloud.",
       "programTitle": "Enterprise Transition & Transformation Programs",
       "company": "IBM",
-      "period": "2015 —> 2019",
+      "period": "2015 – 2019",
       "location": "India",
       "careerMatch": "IBM",
       "mandateIndices": [
@@ -717,8 +709,8 @@
       "useCaseLabel": "Compliance, Data Centers & IT Ops",
       "useCasePrompt": "Regulated life sciences & clinical systems demand audit readiness and global uptime.",
       "programTitle": "Data Center Ops, Regulatory Validation & HFAT",
-      "company": "Mobile Aspects, Synowledge  & NuNet Technologies",
-      "period": "2007 —> 2015",
+      "company": "Mobile Aspects, Synowledge & NuNet Technologies",
+      "period": "2007 – 2015",
       "location": "India",
       "careerMatch": "Synowledge | Mobile Aspects | Synowledge",
       "mandateIndices": [
@@ -742,7 +734,7 @@
       "useCasePrompt": "Complex enterprise delivery relies on deep infrastructure craft and legal rigor.",
       "programTitle": "Multi-Platform Infrastructure & Litigation Drafting",
       "company": "Multiple Projects",
-      "period": "2000 —> 2007",
+      "period": "2000 – 2007",
       "location": "India, Kuwait",
       "careerMatch": "Multiple Projects",
       "mandateIndices": [

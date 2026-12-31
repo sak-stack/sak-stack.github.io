@@ -4,6 +4,7 @@ import {
   WORLD_DOT_MAP_HEIGHT,
   WORLD_DOT_MAP_WIDTH,
 } from '../data/worldDots';
+import type { UseCaseProgram } from '../data/portfolioData';
 
 type LocationCategory = 'current' | 'work' | 'engagement';
 
@@ -64,14 +65,25 @@ function formatWarsawClock(): string {
 interface GlobalFootprintMapProps {
   dark?: boolean;
   motionEnabled?: boolean;
+  highlightedCountryNames?: string[];
+  highlightedCaseLabel?: string;
+  useCases?: UseCaseProgram[];
+  onSelectUseCase?: (caseId: string) => void;
 }
 
 export function GlobalFootprintMap({
   dark = false,
   motionEnabled = true,
+  highlightedCountryNames = [],
+  highlightedCaseLabel,
+  useCases = [],
+  onSelectUseCase,
 }: GlobalFootprintMapProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [warsawTime, setWarsawTime] = useState<string>(() => formatWarsawClock());
+
+  const selectedId = hoveredId ?? pinnedId;
 
   useEffect(() => {
     const tick = () => setWarsawTime(formatWarsawClock());
@@ -105,7 +117,27 @@ export function GlobalFootprintMap({
     return { baseDots: base, featuredDots: featured, polandCenter: center };
   }, []);
 
+  const highlightedIds = useMemo(() => {
+    const lower = new Set(highlightedCountryNames.map((n) => n.trim().toLowerCase()));
+    const ids = new Set<string>();
+    for (const place of PLACES) {
+      if (lower.has(place.name.toLowerCase())) {
+        ids.add(place.id);
+      }
+    }
+    return ids;
+  }, [highlightedCountryNames]);
+
   const activePlace = selectedId ? PLACE_BY_ID.get(selectedId) ?? null : null;
+
+  const matchingUseCases = useMemo(() => {
+    if (!activePlace || useCases.length === 0) return [];
+    const needle = activePlace.name.toLowerCase();
+    return useCases.filter((u) => u.location.toLowerCase().includes(needle));
+  }, [activePlace, useCases]);
+
+  const setSelectedId = (val: string | null) => setHoveredId(val);
+  const togglePin = (id: string) => setPinnedId((prev) => (prev === id ? null : id));
 
   const palette = dark
     ? {
@@ -137,14 +169,35 @@ export function GlobalFootprintMap({
     <div className="space-y-4">
       <div className="border-y border-[var(--border)] py-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-            Global Footprint
-          </p>
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+              Global Footprint
+            </p>
+            {!activePlace && highlightedCaseLabel && highlightedIds.size > 0 && (
+              <span className="font-mono-tabular text-[11px] text-[var(--accent)]">
+                · Highlighting {highlightedCaseLabel}
+              </span>
+            )}
+          </div>
           <p className="font-mono-tabular min-h-[16px] text-[11px] text-[var(--ink)]">
             {activePlace ? (
-              <span>
-                <span className="font-semibold">{activePlace.name}</span>
-                <span className="text-[var(--ink-muted)]"> — {activePlace.categoryLabel}</span>
+              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span>
+                  <span className="font-semibold">{activePlace.name}</span>
+                  <span className="text-[var(--ink-muted)]"> — {activePlace.categoryLabel}</span>
+                </span>
+                {pinnedId === activePlace.id && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPinnedId(null);
+                      setHoveredId(null);
+                    }}
+                    className="cursor-pointer border-b border-[var(--border-strong)] text-[10.5px] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    Clear
+                  </button>
+                )}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5">
@@ -208,6 +261,7 @@ export function GlobalFootprintMap({
               if (!place) return null;
               const isSelected = selectedId === dot.id;
               const isCurrent = place.category === 'current';
+              const isCaseHighlighted = !selectedId && highlightedIds.has(dot.id);
               const isDimmed = Boolean(selectedId && !isSelected);
 
               return (
@@ -215,14 +269,22 @@ export function GlobalFootprintMap({
                   key={`${dot.id}-${idx}`}
                   cx={dot.x}
                   cy={dot.y}
-                  r={isSelected ? 2.9 : isCurrent ? 2.65 : place.category === 'work' ? 2.0 : 1.9}
-                  fill={getColor(place.category)}
+                  r={
+                    isSelected
+                      ? 3.0
+                      : isCurrent
+                        ? 2.65
+                        : isCaseHighlighted
+                          ? 2.55
+                          : place.category === 'work'
+                            ? 2.0
+                            : 1.9
+                  }
+                  fill={isCaseHighlighted && !isCurrent ? palette.current : getColor(place.category)}
                   opacity={isDimmed ? 0.25 : 1}
                   onMouseEnter={() => setSelectedId(place.id)}
                   onMouseLeave={() => setSelectedId(null)}
-                  onClick={() =>
-                    setSelectedId((prev) => (prev === dot.id ? null : dot.id))
-                  }
+                  onClick={() => togglePin(dot.id)}
                   className="cursor-pointer transition-opacity duration-200"
                 />
               );
@@ -235,7 +297,7 @@ export function GlobalFootprintMap({
             opacity={selectedId && selectedId !== '616' ? 0.4 : 1}
             onMouseEnter={() => setSelectedId('616')}
             onMouseLeave={() => setSelectedId(null)}
-            onClick={() => setSelectedId((prev) => (prev === '616' ? null : '616'))}
+            onClick={() => togglePin('616')}
           >
             {/* Outer target ring */}
             <circle
@@ -338,6 +400,30 @@ export function GlobalFootprintMap({
           </g>
         </svg>
 
+        {/* Cross-linked Use Cases for selected/pinned country */}
+        {activePlace && matchingUseCases.length > 0 && onSelectUseCase && (
+          <div className="animate-fade-in mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)]/70 pt-3 text-[12px]">
+            <span className="font-mono-tabular text-[11px] uppercase tracking-[0.06em] text-[var(--accent)]">
+              Programs in {activePlace.name}
+            </span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {matchingUseCases.map((prog) => (
+                <button
+                  key={prog.id}
+                  type="button"
+                  onClick={() => onSelectUseCase(prog.id)}
+                  className="cursor-pointer border-b border-[var(--border-strong)] pb-0.5 text-left text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <span className="font-mono-tabular mr-1.5 text-[11px] text-[var(--accent)]">
+                    {prog.index}
+                  </span>
+                  <span>{prog.useCaseLabel}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Clean 3-column color-coded interactive legend */}
         <div className="mt-4 grid grid-cols-1 gap-5 border-t border-[var(--border)] pt-4 md:grid-cols-12 md:gap-6">
           <div className="md:col-span-3">
@@ -359,11 +445,7 @@ export function GlobalFootprintMap({
                 type="button"
                 onMouseEnter={() => setSelectedId(CURRENT_PLACE.id)}
                 onMouseLeave={() => setSelectedId(null)}
-                onClick={() =>
-                  setSelectedId((prev) =>
-                    prev === CURRENT_PLACE.id ? null : CURRENT_PLACE.id
-                  )
-                }
+                onClick={() => togglePin(CURRENT_PLACE.id)}
                 className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 font-semibold transition-colors ${
                   selectedId === CURRENT_PLACE.id
                     ? 'border-[var(--accent)] text-[var(--ink)]'
@@ -396,9 +478,7 @@ export function GlobalFootprintMap({
                     type="button"
                     onMouseEnter={() => setSelectedId(place.id)}
                     onMouseLeave={() => setSelectedId(null)}
-                    onClick={() =>
-                      setSelectedId((prev) => (prev === place.id ? null : place.id))
-                    }
+                    onClick={() => togglePin(place.id)}
                     className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 transition-colors ${
                       isSelected
                         ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
@@ -435,9 +515,7 @@ export function GlobalFootprintMap({
                     type="button"
                     onMouseEnter={() => setSelectedId(place.id)}
                     onMouseLeave={() => setSelectedId(null)}
-                    onClick={() =>
-                      setSelectedId((prev) => (prev === place.id ? null : place.id))
-                    }
+                    onClick={() => togglePin(place.id)}
                     className={`inline-flex cursor-pointer items-center gap-1.5 border-b pb-0.5 transition-colors ${
                       isSelected
                         ? 'border-[var(--accent)] font-medium text-[var(--ink)]'
